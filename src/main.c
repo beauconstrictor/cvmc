@@ -121,7 +121,7 @@ int main(int argc, char **argv) {
   int pp_stage   = 0;
   size_t call_stack_depth = DEFAULT_CALL_STACK_DEPTH;
 
-  while ((opt = getopt(argc, argv, "hvo:tp:lcrs:D:V")) != -1) {
+  while ((opt = getopt(argc, argv, "hvo:tp:lcd:rs:D:V")) != -1) {
     switch (opt) {
       case 'h': {
         show_help(argv[0]);
