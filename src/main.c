@@ -38,7 +38,7 @@
              "\t-l  Stop compilation after lexing\n" \
              "\t-pX Stop compilation after a specific preprocessing stage (0 for all)\n" \
              "\t-c  Fully compile program (default)\n" \
-             "\t-i  Immediately interpret program\n" \
+             "\t-r  Compile and run program\n" \
              "\n" \
              "Use '-' in place of paths to use the standard output.\n" \
 
@@ -121,7 +121,7 @@ int main(int argc, char **argv) {
   int pp_stage   = 0;
   size_t call_stack_depth = DEFAULT_CALL_STACK_DEPTH;
 
-  while ((opt = getopt(argc, argv, "hvo:tp:lcis:D:V")) != -1) {
+  while ((opt = getopt(argc, argv, "hvo:tp:lcrs:D:V")) != -1) {
     switch (opt) {
       case 'h': {
         show_help(argv[0]);
@@ -147,7 +147,7 @@ int main(int argc, char **argv) {
       case 'c': {
         mode = MODE_COMPILE;
       } break;
-      case 'i': {
+      case 'r': {
         mode = MODE_INTERPRET;
       } break;
       case 't': {
