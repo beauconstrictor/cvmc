@@ -119,6 +119,15 @@ bool lookup_symbol(const char *s, size_t length, Symbols *syms, long *value) {
 long read_number(const Token *tok, Error *error) {
   char buf[256];
 
+  if (tok->length >= 256) {
+    *error = (Error) {
+      .location = tok->location,
+      .message = "integer literal too large",
+      .set = true,
+    };
+    return -1;
+  }
+
   snprintf(buf, sizeof(buf), "%.*s", (int)tok->length, tok->start);
   char *end;
   errno = 0;
