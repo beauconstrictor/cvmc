@@ -483,7 +483,7 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
         POP(size);
         uint16_t addr;
         POP(addr);
-        if (addr > 65535-size)
+        if (addr+size > 65536)
           return "gets buffer too large";
         assert(sizeof(char) == sizeof(uint8_t));
         char *buf = (char *)(memory + addr);
