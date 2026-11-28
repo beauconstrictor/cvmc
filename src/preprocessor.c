@@ -432,12 +432,21 @@ bool desymbolise(Arena *arena, Tokens *toks, Symbols *syms,
     Token rval = is_array ? toks->items[i+6] : toks->items[i+3];
 
     long size = read_number(&rval, error);
+
+    if (size < 0)
+      GIVE_ERROR("variables cannot have negative sizes", rval);
+
     if (error->set) return false;
     size_t length = 1;
     if (is_array) {
       length = read_number(&toks->items[i+3], error);
       if (error->set) return false;
     }
+
+    if (length < 0)
+      GIVE_ERROR("arrays cannot have negative lengths", tok);
+
+
     size *= length;
 
     if (allocator + size > STATIC_ALLOC_MAX)

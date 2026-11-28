@@ -489,7 +489,7 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
         char *buf = (char *)(memory + addr);
         if (fgets(buf, size, stdin) == NULL && size > 0)
           buf[0] = '\0';
-        else
+        else if (size > 0)
           buf[strcspn(buf, "\n")] = '\0';
 
         inst = (Instruction){

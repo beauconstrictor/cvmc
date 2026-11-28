@@ -157,7 +157,6 @@ int main(int argc, char **argv) {
         verbose = true;
       } break;
       case 'd': {
-        mode = MODE_PREPROCESS;
         if (strlen(optarg) > 0)
           call_stack_depth = atoi(optarg);
         else
