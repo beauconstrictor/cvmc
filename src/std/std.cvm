@@ -170,21 +170,21 @@ var errno: errno-t
 var __locals[1024]: byte
 var __locals-len: size-t
 
-{:push-frame* <size -- >
+{:__push-frame* <size -- >
   (get __locals-len)
   add
   (put dup __locals-len)
   (assert (lt (size __locals)) "stack overflow")
 }
 
-{:pop-frame* <size -- >
+{:__drop-frame* <size -- >
   (get __locals-len)
   (sub swap)
   (put dup __locals-len)
   (assert (ge 0) "stack underflow")
 }
 
-{:ref-local* <offset -- >
+{:__ref-local* <offset -- >
   (add (get __locals-len) __locals)
   (sub swap)
 }
