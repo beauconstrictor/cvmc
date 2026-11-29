@@ -1,5 +1,5 @@
 /*
- * preprocessing steps:
+ * desugaring steps:
  *
  * 1. deimportation: insert the contents of imported files (namespacing in the future?)
  * 2. deenumeration: replace all enum statements with consts
@@ -24,7 +24,7 @@
 #include "mmap.h"
 #include "data.h"
 
-#include "preprocessor.h"
+#include "desugarer.h"
 
 bool deparenthesise(Tokens *toks, Error *error) {
   Tokens prefix_words = create_tokens();
@@ -808,28 +808,28 @@ void deunreference_inner(Symbols *referenced, Tokens *toks,
   }
 }
 
-bool preprocessor(Arena *arena, Tokens *toks, Symbols *syms,
+bool desugar(Arena *arena, Tokens *toks, Symbols *syms,
     Error *error, int stage, bool verbose) {
-  VERBOSE("preprocessor", "desugaring imports...");
+  VERBOSE("desugarer", "desugaring imports...");
   if (!deimport(arena, toks, error))          return false;
   if (stage == 1)                             return true;
-  VERBOSE("preprocessor", "desugaring enums...");
+  VERBOSE("desugarer", "desugaring enums...");
   if (!deenumerate(arena, toks, syms, error)) return false;
   if (stage == 2)                             return true;
-  VERBOSE("preprocessor", "desugaring parenthetical expressions...");
+  VERBOSE("desugarer", "desugaring parenthetical expressions...");
   if (!deparenthesise(toks, error))           return false;
   if (stage == 3)                             return true;
-  VERBOSE("preprocessor", "desugaring string literals...");
+  VERBOSE("desugarer", "desugaring string literals...");
   if (!destringify(arena, toks, error))       return false;
   if (stage == 4)                             return true;
-  VERBOSE("preprocessor", "desugaring scopes...");
+  VERBOSE("desugarer", "desugaring scopes...");
   if (!delocalise(arena, toks, error, 0, "",
         false))                               return false;
   if (stage == 5)                             return true;
-  VERBOSE("preprocessor", "desugaring variables and constants...");
+  VERBOSE("desugarer", "desugaring variables and constants...");
   if (!desymbolise(arena, toks, syms, error)) return false;
   if (stage == 6)                             return true;
-  VERBOSE("preprocessor", "desugaring anonymous blocks...");
+  VERBOSE("desugarer", "desugaring anonymous blocks...");
   if (!deanonymify(arena, toks, error))       return false;
   if (stage == 7)                             return true;
 

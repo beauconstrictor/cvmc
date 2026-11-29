@@ -9,7 +9,7 @@
 #include "tokeniser.h"
 #include "assembler.h"
 #include "simulator.h"
-#include "preprocessor.h"
+#include "desugarer.h"
 
 /*
  * TODO:  remove duplicated subroutines (by content, not name)
@@ -21,7 +21,7 @@
 #define USAGE "Usage: %s [OPTION]... [MODE] FILE \n" \
               "Try passing '-h' for more information.\n"
 
-#define HELP "Usage: %s [OPTION]... FILE \n" \
+#define HELP "Usage: %s [OPTION]... [MODE] FILE \n" \
              "Compile CVM programs.\n" \
              "\n" \
              "Options:\n" \
@@ -36,9 +36,8 @@
              "\n" \
              "Modes:\n" \
              "\t-l  Stop compilation after lexing\n" \
-             "\t-pX Stop compilation after a specific preprocessing stage (0 for all)\n" \
-             "\t-c  Fully compile program (default)\n" \
-             "\t-r  Compile and run program\n" \
+             "\t-pX Stop compilation after a specific desugaring stage (0 for all)\n" \
+             "\t-r  Run program after compilation\n" \
              "\n" \
              "Use '-' in place of paths to use the standard output.\n" \
 
@@ -121,7 +120,7 @@ int main(int argc, char **argv) {
   int pp_stage   = 0;
   size_t call_stack_depth = DEFAULT_CALL_STACK_DEPTH;
 
-  while ((opt = getopt(argc, argv, "hvo:tp:lcd:rs:D:V")) != -1) {
+  while ((opt = getopt(argc, argv, "hvo:tp:ld:rs:D:V")) != -1) {
     switch (opt) {
       case 'h': {
         show_help(argv[0]);
@@ -143,9 +142,6 @@ int main(int argc, char **argv) {
           pp_stage = atoi(optarg);
         else
           cli_error(USAGE, argv[0]);
-      } break;
-      case 'c': {
-        mode = MODE_COMPILE;
       } break;
       case 'r': {
         mode = MODE_INTERPRET;
@@ -204,7 +200,7 @@ int main(int argc, char **argv) {
     return 0;
   }
   Symbols vars = {0};
-  if (!preprocessor(&arena, &toks, &vars, &error, pp_stage, verbose)) check_error(&error);
+  if (!desugar(&arena, &toks, &vars, &error, pp_stage, verbose)) check_error(&error);
   if (mode == MODE_PREPROCESS) {
     show_ir(&toks, mode, raw_tokens, dump_syms, argv[0], verbose);
     return 0;
