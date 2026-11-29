@@ -1,15 +1,30 @@
-{:main
-  const a = 0
-  const b = 2
+{:before
+  var a: int
+  var b: int
+
+  (put 5 a)
+  (put 3 b)
+  
+  (add (get a) (get b))
+  (put a)
+
+  (puti (get a)) putl
+}
+
+{:after
+  const after-a = 0
+  const after-b = 2
   (__push-frame 4)
   
-  (put 5 (__ref-local a))
-  (put 3 (__ref-local b))
+  (put 5 (__ref-local after-a))
+  (put 3 (__ref-local after-b))
   
-  (add (get (__ref-local a)) (get (__ref-local b)))
-  (put (__ref-local a))
+  (add (get (__ref-local after-a)) (get (__ref-local after-b)))
+  (put (__ref-local after-a))
 
-  (puti (get (__ref-local a))) putl
+  (puti (get (__ref-local after-a))) putl
 
   (__drop-frame 4)
 }
+
+{:main before}

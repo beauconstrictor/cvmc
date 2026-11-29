@@ -1,13 +1,15 @@
 /*
  * desugaring steps:
  *
- * 1. deimportation: insert the contents of imported files (namespacing in the future?)
- * 2. deenumeration: replace all enum statements with consts
+ * 1. deimportation:      insert the contents of imported files (namespacing in the future?)
+ * 2. deenumeration:      replace all enum statements with consts
  * 3. deparenthesisation: convert prefix expressions to postfix
- * 4. destringification: convert string literals to blocks containing immediate bytes
- * 5. descopification: give all variables global names from their positions
- * 6. desymbolisation: remove constants and variables (resolve to their values)
- * 7. deanonymification: extract nested anonymous blocks into the global scope
+ * 4. destringification:  convert string literals to blocks containing immediate bytes
+ * 5. descopification:    give all variables global names from their positions
+ * 6. desymbolisation:    remove constants and variables (resolve to their values)
+ * 7. delocalisation:     introduce stack frames for local variables
+ * 8. deglobalisation:    statically allocate spaces for global variables
+ * 9. deanonymification:  extract nested anonymous blocks into the global scope
  */
 
 #include <stdio.h>
@@ -265,6 +267,14 @@ bool substitute(Arena *arena, Tokens *toks, Symbols *syms) {
   return true;
 }
 
+bool delocalise(Arena *arena, Tokens *toks, Error *error) {
+  (void)arena;
+  (void)toks;
+  (void)error;
+
+  return true;
+}
+
 bool deenumerate(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
   static char buf[256];
 
@@ -358,9 +368,8 @@ bool desymbolise(Arena *arena, Tokens *toks, Symbols *syms,
     Error *error) {
   static char buf[256]; // for lexeme error message
 
-  size_t allocator = STATIC_ALLOC_START;
-
   size_t i = 0;
+
   while (i < toks->count) {
     Token tok = toks->items[i];
 
@@ -395,11 +404,31 @@ bool desymbolise(Arena *arena, Tokens *toks, Symbols *syms,
 
   if (!substitute(arena, toks, syms)) return false;
 
-  i = 0;
+  return true;
+}
+
+bool deglobalise(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
+  static char buf[256];
+
+  size_t allocator = STATIC_ALLOC_START;
+  size_t nesting = 0;
+  size_t i = 0;
+
   while (i < toks->count) {
     Token tok = toks->items[i];
 
-    if (tok.kind != TOKEN_VAR) {
+    if (tok.kind == TOKEN_LBRACE) {
+      nesting++;
+      i++;
+      continue;
+    }
+    if (tok.kind == TOKEN_RBRACE) {
+      nesting--;
+      i++;
+      continue;
+    }
+
+    if (tok.kind != TOKEN_VAR || nesting > 0) {
       i++;
       continue;
     }
@@ -815,25 +844,39 @@ bool desugar(Arena *arena, Tokens *toks, Symbols *syms,
   VERBOSE("desugarer", "desugaring imports...");
   if (!deimport(arena, toks, error))          return false;
   if (stage == 1)                             return true;
+
   VERBOSE("desugarer", "desugaring enums...");
   if (!deenumerate(arena, toks, syms, error)) return false;
   if (stage == 2)                             return true;
+
   VERBOSE("desugarer", "desugaring parenthetical expressions...");
   if (!deparenthesise(toks, error))           return false;
   if (stage == 3)                             return true;
+
   VERBOSE("desugarer", "desugaring string literals...");
   if (!destringify(arena, toks, error))       return false;
   if (stage == 4)                             return true;
+
   VERBOSE("desugarer", "desugaring lexical scopes...");
   if (!descopify(arena, toks, error, 0, "",
         false))                               return false;
   if (stage == 5)                             return true;
+
   VERBOSE("desugarer", "desugaring variables and constants...");
   if (!desymbolise(arena, toks, syms, error)) return false;
   if (stage == 6)                             return true;
+
+  VERBOSE("desugarer", "desugaring global variables...");
+  if (!deglobalise(arena, toks, syms, error)) return false;
+  if (stage == 7)                             return true;
+
+  VERBOSE("desugarer", "desugaring local variables...");
+  if (!delocalise(arena, toks, error))        return false;
+  if (stage == 8)                             return true;
+
   VERBOSE("desugarer", "desugaring anonymous blocks...");
   if (!deanonymify(arena, toks, error))       return false;
-  if (stage == 7)                             return true;
+  if (stage == 9)                             return true;
 
   return true;
 }
