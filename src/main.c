@@ -16,8 +16,6 @@
  * TODO:  allow vars and consts referenced before definition
  * FIXME: Symbols and Tokens alloc their own memory, outside of the
  *        arena
- * TODO:  make local vars automatically desugar to the stack frame
- *        functions
  */
 
 #define USAGE "Usage: %s [OPTION]... [MODE] FILE \n" \
