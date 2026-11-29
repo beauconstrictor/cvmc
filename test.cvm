@@ -14,5 +14,5 @@ import io
 
   (puti (get (ref-local a))) putl
 
-  (pop-frame 5)
+  (pop-frame 4)
 }

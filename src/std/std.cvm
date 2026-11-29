@@ -188,3 +188,11 @@ var locals-len: size-t
   (add (get locals-len) locals)
   (sub swap)
 }
+
+{:__start
+  (put 0 locals-len)
+
+  main
+
+  (assert (eq (get locals-len) 0) "dangling stack frames")
+}
