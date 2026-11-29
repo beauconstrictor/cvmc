@@ -1,4 +1,4 @@
-{:before
+{:main
   var a: int
   var b: int
 
@@ -10,21 +10,3 @@
 
   (puti (get a)) putl
 }
-
-{:after
-  const after-a = 0
-  const after-b = 2
-  (__push-frame 4)
-  
-  (put 5 (__ref-local after-a))
-  (put 3 (__ref-local after-b))
-  
-  (add (get (__ref-local after-a)) (get (__ref-local after-b)))
-  (put (__ref-local after-a))
-
-  (puti (get (__ref-local after-a))) putl
-
-  (__drop-frame 4)
-}
-
-{:main before}
