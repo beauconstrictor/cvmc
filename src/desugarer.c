@@ -187,7 +187,7 @@ bool descopify(Arena *arena, Tokens *toks, Error *error, size_t start,
     if (tok->kind == TOKEN_VAR && nesting == 0
         && has_next && next->kind == TOKEN_WORD) {
       bool redefined = false;
-      append_token_symbol(&syms, next, 0, &redefined);
+      if (!append_token_symbol(&syms, next, 0, &redefined)) return false;
       if (redefined)
         GIVE_ERROR_WITH_LEXEME("'%.*s' is already defined", *next);
 
@@ -207,7 +207,7 @@ bool descopify(Arena *arena, Tokens *toks, Error *error, size_t start,
 
       if (has_prev && prev->kind == TOKEN_VAR) {
         bool redefined = false;
-        append_token_symbol(&shadowed, tok, 0, &redefined);
+        if (!append_token_symbol(&shadowed, tok, 0, &redefined)) return false;
         if (redefined)
           GIVE_ERROR_WITH_LEXEME("'%.*s' is already defined", *tok);
         continue;
@@ -236,7 +236,8 @@ bool descopify(Arena *arena, Tokens *toks, Error *error, size_t start,
     if (nesting < 0) break;
 
     if (tok.kind != TOKEN_LBRACE) continue;
-    if (nesting == 1) descopify(arena, toks, error, i+1, prefix, true);
+    if (nesting == 1)
+      if (!descopify(arena, toks, error, i+1, prefix, true)) return false;
   }
 
   return true;
@@ -307,7 +308,9 @@ bool read_var_declaration(Tokens *toks, size_t i, Error *error,
     *length = 1;
   }
 
-  if (length < 0)
+  if (*size == 0)
+    GIVE_ERROR("variables cannot have a size of 0", *lval);
+  if (*length < 0)
     GIVE_ERROR("arrays cannot have negative lengths", toks->items[i+3]);
 
   *size *= *length;
@@ -368,8 +371,8 @@ bool delocalise_inner(Arena *arena, Tokens *toks, Error *error, size_t *i) {
           &length)) return false;
 
     bool redefined;
-    append_token_symbol(&sizes, &lval, size, &redefined);
-    append_token_symbol(&offsets, &lval, total_size, &redefined);
+    if (!append_token_symbol(&sizes, &lval, size, &redefined)) return false;
+    if (!append_token_symbol(&offsets, &lval, total_size, &redefined)) return false;
     total_size += size;
 
     if (redefined)
@@ -418,7 +421,7 @@ bool delocalise_inner(Arena *arena, Tokens *toks, Error *error, size_t *i) {
   // then, we append all uses of any variables we identified earlier
   // within the definition with a (__ref-local).
 
-  for (size_t x = start; x < toks->count; x++) {
+  for (size_t x = start; x < toks->count - end; x++) {
     Token tok = toks->items[x];
 
     if (!lookup_symbol(tok.start, tok.length, &offsets, NULL))
@@ -432,9 +435,7 @@ bool delocalise_inner(Arena *arena, Tokens *toks, Error *error, size_t *i) {
     })) return false;
   }
 
-  substitute(arena, toks, &offsets);
-
-  return true;
+  return substitute(arena, toks, &offsets);
 }
 
 
@@ -666,10 +667,14 @@ bool deglobalise(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
     if (has_next) next = toks->items + i+1;
 
     if (tok->kind != TOKEN_WORD) continue;
-    if (!has_next ||
-        (strncmp(next->start, "size", next->length) != 0
-         && strncmp(next->start, "len", next->length) != 0)) continue;
-    
+
+
+    if (!has_next) continue;
+
+    bool is_size = next->length == 4 && memcmp(next->start, "size", 4) == 0;
+    bool is_len = next->length == 3 && memcmp(next->start, "len", 3) == 0;
+    if (!is_size && !is_len) continue;
+        
     if (!lookup_symbol(tok->start, tok->length, syms, NULL))
       GIVE_ERROR_WITH_LEXEME("undefined symbol: '%.*s'", *tok);
 
@@ -876,11 +881,11 @@ bool import(Arena *arena, Tokens *toks, Symbols *imported,
   if (path_len < 0 || path_len >= PATH_MAX) return false;
 
   bool reimported = false;
-  append_symbol((Symbol) {
+  if (!append_symbol((Symbol) {
       .name = name,
       .length = len,
       .value = 0
-  }, imported, &reimported);
+  }, imported, &reimported)) return false;
 
   if (reimported) return true;
 
