@@ -34,9 +34,6 @@ const callable = 2
 enum errno: (success, div-zero)
 var errno: errno-t
 
-var locals[1024]: byte
-var locals-len: size-t
-
 {:if* <condition true -- > (if-else {})}
 {:do-while* <body -- > (while {})}
 {:do* <op r[2] -- > (get dup) (call rot) (put swap)}
@@ -169,6 +166,9 @@ var locals-len: size-t
 }
 {:div* <a b -- a/b> <sets errno> (drop __div-mod)}
 {:mod* <a b -- a%b> <sets errno> (drop (swap __div-mod))}
+
+var __locals[1024]: byte
+var __locals-len: size-t
 
 {:push-frame* <size -- >
   (get locals-len)

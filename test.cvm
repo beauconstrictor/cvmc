@@ -4,15 +4,15 @@ import io
 {:main
   const a = 0
   const b = 2
-  (push-frame 4)
+  (__push-frame 4)
   
-  (put 5 (ref-local a))
-  (put 3 (ref-local b))
+  (put 5 (__ref-local a))
+  (put 3 (__ref-local b))
   
-  (add (get (ref-local a)) (get (ref-local b)))
-  (put (ref-local a))
+  (add (get (__ref-local a)) (get (__ref-local b)))
+  (put (__ref-local a))
 
-  (puti (get (ref-local a))) putl
+  (puti (get (__ref-local a))) putl
 
-  (pop-frame 4)
+  (__pop-frame 4)
 }
