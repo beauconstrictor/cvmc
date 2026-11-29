@@ -2,5 +2,17 @@ import std
 import io
 
 {:main
-  (puti (clamp 16 5 8)) putl
+  const a = 0
+  const b = 2
+  (push-frame 4)
+  
+  (put 5 (ref-local a))
+  (put 3 (ref-local b))
+  
+  (add (get (ref-local a)) (get (ref-local b)))
+  (put (ref-local a))
+
+  (puti (get (ref-local a))) putl
+
+  (pop-frame 5)
 }

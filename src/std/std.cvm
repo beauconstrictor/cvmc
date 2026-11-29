@@ -13,6 +13,7 @@ const int = 2
 const ptr = 2
 const str = 2
 const uint = 2
+const size-t = 2
 const callable = 2
 
 -- some std functions do not have a signature. in this case, the
@@ -32,6 +33,9 @@ const callable = 2
 
 enum errno: (success, div-zero)
 var errno: errno-t
+
+var locals[1024]: byte
+var locals-len: size-t
 
 {:if* <condition true -- > (if-else {})}
 {:do-while* <body -- > (while {})}
@@ -166,3 +170,21 @@ var errno: errno-t
 {:div* <a b -- a/b> <sets errno> (drop __div-mod)}
 {:mod* <a b -- a%b> <sets errno> (drop (swap __div-mod))}
 
+{:push-frame* <size -- >
+  (get locals-len)
+  add
+  (put dup locals-len)
+  (assert (lt (size locals)) "stack overflow")
+}
+
+{:pop-frame* <size -- >
+  (get locals-len)
+  (sub swap)
+  (put dup locals-len)
+  (assert (ge 0) "stack underflow")
+}
+
+{:ref-local* <offset -- >
+  (add (get locals-len) locals)
+  (sub swap)
+}

@@ -29,7 +29,7 @@ clean:
 
 .PHONY: run
 run: $(TARGET)
-	$(TARGET) -r demos/rpn-calculator.cvm
+	$(TARGET) -r test.cvm
 
 .PHONY: test
 test: $(TARGET) | build

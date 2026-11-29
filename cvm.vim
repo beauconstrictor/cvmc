@@ -34,7 +34,7 @@ syntax keyword cvm_builtin
 
 syntax keyword cvm_type
       \ char byte bool i8 u8
-      \ int uint i16 u16 ptr callable str errno-t
+      \ int uint i16 u16 ptr callable str errno-t size-t
 
 highlight link cvm_loop Repeat
 highlight link cvm_if Conditional
