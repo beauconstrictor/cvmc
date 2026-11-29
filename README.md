@@ -44,7 +44,7 @@ The CVM language uses a compact syntax with only a few constructions which compo
 - Statically-allocated variables
 - Enumerations
 
-Most of these features are _syntactic sugar_, meaning they are handled during the compiler's extensive preprocessing phase, where they are removed one-by-one, until the resulting code resembles the VM's bytecode almost exactly. You can inspect the output of the preprocessor at any one of it's many stages, to see how your code is reduced. For more information, see the CLI section.
+Most of these features are _syntactic sugar_, meaning they are handled during the compiler's extensive desugaring phase, where they are removed one-by-one, until the resulting code resembles the VM's bytecode almost exactly. You can inspect the output of the desugarer at any one of it's many stages, to see how your code is reduced. For more information, see the CLI section.
 
 ### Cheap Anonymous Functions
 
@@ -69,7 +69,7 @@ However, you will generally combine anonymous functions with the parenthetical s
 })
 ```
 
-These anonymous functions are referred to as 'cheap' because they take up very little binary size (the same size as the code would be when inlined) and have very little calling overhead, because the language doesn't allocate stack frames for each function call. In effect, anonymous functions have no more cost than any traditional form of control flow, but they allow the VM to understand structured code directly, and make higher-order programming incredibly easy, even in an otherwise extremely low-level language.
+These anonymous functions are referred to as 'cheap' because they take up very little binary size (the same size as the code would be when inlined) and have very little calling overhead. In effect, anonymous functions have no more cost than any traditional form of control flow, but they allow the VM to understand structured code directly, and make higher-order programming incredibly easy, even in an otherwise extremely low-level language.
 
 Wherever an anonymous function is encountered, it is replaced with a push to the address of that function in the binary.
 
@@ -183,7 +183,7 @@ Even string literals in CVM are syntactic sugar: they expand to an anonymous fun
 $ cvmc -h
 ```
 
-These are the preprocessor stages that you can inspect:
+These are the desugaring stages that you can inspect:
 
 1. Import statements are expanded, producing a single token stream
 2. Enumerations are read and subtituted
