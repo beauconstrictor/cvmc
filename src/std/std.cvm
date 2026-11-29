@@ -171,28 +171,28 @@ var __locals[1024]: byte
 var __locals-len: size-t
 
 {:push-frame* <size -- >
-  (get locals-len)
+  (get __locals-len)
   add
-  (put dup locals-len)
-  (assert (lt (size locals)) "stack overflow")
+  (put dup __locals-len)
+  (assert (lt (size __locals)) "stack overflow")
 }
 
 {:pop-frame* <size -- >
-  (get locals-len)
+  (get __locals-len)
   (sub swap)
-  (put dup locals-len)
+  (put dup __locals-len)
   (assert (ge 0) "stack underflow")
 }
 
 {:ref-local* <offset -- >
-  (add (get locals-len) locals)
+  (add (get __locals-len) __locals)
   (sub swap)
 }
 
 {:__start
-  (put 0 locals-len)
+  (put 0 __locals-len)
 
   main
 
-  (assert (eq (get locals-len) 0) "dangling stack frames")
+  (assert (eq (get __locals-len) 0) "dangling stack frames")
 }
