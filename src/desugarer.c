@@ -7,8 +7,8 @@
  * 4. destringification:  convert string literals to blocks containing immediate bytes
  * 5. descopification:    give all variables global names from their positions
  * 6. desymbolisation:    remove constants and variables (resolve to their values)
- * 7. delocalisation:     introduce stack frames for local variables
- * 8. deglobalisation:    statically allocate spaces for global variables
+ * 7. deglobalisation:    statically allocate spaces for global variables
+ * 8. delocalisation:     introduce stack frames for local variables
  * 9. deanonymification:  extract nested anonymous blocks into the global scope
  */
 
@@ -267,13 +267,198 @@ bool substitute(Arena *arena, Tokens *toks, Symbols *syms) {
   return true;
 }
 
+bool read_var_declaration(Tokens *toks, size_t i, Error *error,
+    Token *lval, Token *rval, long *size, long *length) {
+  bool is_array = false;
+
+  if (toks->count >= i + 7
+   && toks->items[i+1].kind == TOKEN_WORD
+   && toks->items[i+2].kind == TOKEN_LSQUARE
+   && toks->items[i+3].kind == TOKEN_NUMBER
+   && toks->items[i+4].kind == TOKEN_RSQUARE
+   && toks->items[i+5].kind == TOKEN_COLON
+   && toks->items[i+6].kind == TOKEN_NUMBER)
+    is_array = true;
+  
+  if (!is_array) {
+    if (toks->count < i + 4)
+      GIVE_ERROR("expected declaration after " VAR_WORD, toks->items[i+0]);
+    if (toks->items[i+1].kind != TOKEN_WORD)
+      GIVE_ERROR("expected declaration after " VAR_WORD, toks->items[i+1]);
+    if (toks->items[i+2].kind != TOKEN_COLON)
+      GIVE_ERROR("expected declaration after " VAR_WORD, toks->items[i+2]);
+    if (toks->items[i+3].kind != TOKEN_NUMBER)
+      GIVE_ERROR("expected declaration after " VAR_WORD, toks->items[i+3]);
+  }
+
+  *lval = toks->items[i+1];
+  *rval = is_array ? toks->items[i+6] : toks->items[i+3];
+
+  *size = read_number(rval, error);
+
+  if (*size < 0)
+    GIVE_ERROR("variables cannot have negative sizes", *rval);
+
+  if (error->set) return false;
+  if (is_array) {
+    *length = read_number(&toks->items[i+3], error);
+    if (error->set) return false;
+  } else {
+    *length = 1;
+  }
+
+  if (length < 0)
+    GIVE_ERROR("arrays cannot have negative lengths", toks->items[i+3]);
+
+  *size *= *length;
+
+
+  for (int x = 0; x < 4; x++)
+    if (!remove_token(toks, i)) return false;
+  if (is_array)
+    for (int x = 0; x < 3; x++)
+      if (!remove_token(toks, i)) return false;
+
+  return true;
+}
+
+bool delocalise_inner(Arena *arena, Tokens *toks, Error *error, size_t *i) {
+  (*i)++;
+  size_t start = *i;
+
+  char buf[256];
+
+  // first, we find all declarations in a definition, counting their
+  // sizes. we then use this to decide the size of the entire stack
+  // frame.
+  
+  int nesting = 0;
+
+  Symbols sizes = {0};
+  size_t total_size = 0;
+  Symbols offsets = {0};
+
+  while (*i < toks->count) {
+    Token tok = toks->items[*i];
+
+    if (tok.kind == TOKEN_LBRACE) {
+      nesting++;
+      (*i)++;
+      continue;
+    }
+    if (tok.kind == TOKEN_RBRACE) {
+      nesting--;
+      if (nesting < 0) break;
+      (*i)++;
+      continue;
+    }
+
+    if (tok.kind != TOKEN_VAR) {
+      (*i)++;
+      continue;
+    }
+
+    Token lval;
+    Token rval;
+
+    long size;
+    long length;
+
+    if (!read_var_declaration(toks, *i, error, &lval, &rval, &size,
+          &length)) return false;
+
+    bool redefined;
+    append_token_symbol(&sizes, &lval, size, &redefined);
+    append_token_symbol(&offsets, &lval, total_size, &redefined);
+    total_size += size;
+
+    if (redefined)
+      GIVE_ERROR_WITH_LEXEME("variable '%.*s' is already defined", tok);
+  }
+
+  // if the size of the entire stack frame is > 0, we do a
+  // (__push-frame) at the start of the definition, and a
+  // (__drop-frame) at the end.
+
+  if (total_size == 0) return true;
+
+  size_t total_size_len = snprintf(NULL, 0, "%zu", total_size);
+  char  *total_size_str = arena_alloc(arena, total_size_len + 1);
+  snprintf(total_size_str, total_size_len+1, "%zu", total_size);
+
+  if (!insert_token(toks, start, (Token) {
+      .kind = TOKEN_WORD,
+      .start = "__push-frame",
+      .length = sizeof("__push-frame") - 1,
+      .location = toks->items[start-1].location,
+  })) return false;
+  if (!insert_token(toks, start, (Token) {
+      .kind = TOKEN_NUMBER,
+      .start = total_size_str,
+      .length = total_size_len,
+      .location = toks->items[start-1].location,
+  })) return false;
+  
+  size_t end = *i + 2;
+
+  if (!insert_token(toks, end, (Token) {
+      .kind = TOKEN_WORD,
+      .start = "__drop-frame",
+      .length = sizeof("__drop-frame") - 1,
+      .location = toks->items[start-1].location,
+  })) return false;
+  if (!insert_token(toks, end, (Token) {
+      .kind = TOKEN_NUMBER,
+      .start = total_size_str,
+      .length = total_size_len,
+      .location = toks->items[start-1].location,
+  })) return false;
+
+
+  // then, we append all uses of any variables we identified earlier
+  // within the definition with a (__ref-local).
+
+  for (size_t x = start; x < toks->count; x++) {
+    Token tok = toks->items[x];
+
+    if (!lookup_symbol(tok.start, tok.length, &offsets, NULL))
+      continue;
+
+    if (!insert_token(toks, x + 1, (Token) {
+        .kind = TOKEN_WORD,
+        .start = "__ref-local",
+        .length = sizeof("__ref-local")-1,
+        .location = toks->items[start-1].location,
+    })) return false;
+  }
+
+  substitute(arena, toks, &offsets);
+
+  return true;
+}
+
+
 bool delocalise(Arena *arena, Tokens *toks, Error *error) {
   (void)arena;
   (void)toks;
   (void)error;
+  
+  size_t i = 0;
+
+  while (i < toks->count) {
+    Token tok = toks->items[i];
+
+    if (tok.kind == TOKEN_DEFINITION) {
+      if (!delocalise_inner(arena, toks, error, &i)) return false;
+    } else {
+      i++;
+    }
+
+  }
 
   return true;
 }
+
 
 bool deenumerate(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
   static char buf[256];
@@ -433,48 +618,32 @@ bool deglobalise(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
       continue;
     }
 
-    bool is_array = false;
+    Token lval;
+    Token rval;
 
-    if (toks->count >= i + 7
-     && toks->items[i+1].kind == TOKEN_WORD
-     && toks->items[i+2].kind == TOKEN_LSQUARE
-     && toks->items[i+3].kind == TOKEN_NUMBER
-     && toks->items[i+4].kind == TOKEN_RSQUARE
-     && toks->items[i+5].kind == TOKEN_COLON
-     && toks->items[i+6].kind == TOKEN_NUMBER)
-      is_array = true;
-    
-    if (!is_array) {
-      if (toks->count < i + 4)
-        GIVE_ERROR("expected declaration after " VAR_WORD, tok);
-      if (toks->items[i+1].kind != TOKEN_WORD)
-        GIVE_ERROR("expected declaration after " VAR_WORD, toks->items[i+1]);
-      if (toks->items[i+2].kind != TOKEN_COLON)
-        GIVE_ERROR("expected declaration after " VAR_WORD, toks->items[i+2]);
-      if (toks->items[i+3].kind != TOKEN_NUMBER)
-        GIVE_ERROR("expected declaration after " VAR_WORD, toks->items[i+3]);
-    }
+    long size;
+    long length;
 
-    Token lval = toks->items[i+1];
-    Token rval = is_array ? toks->items[i+6] : toks->items[i+3];
+    if (!read_var_declaration(toks, i, error, &lval, &rval, &size,
+          &length)) return false;
 
-    long size = read_number(&rval, error);
+    char *sizeof_name = arena_alloc(arena, lval.length + 2);
+    if (sizeof_name == NULL) return false;
+    snprintf(sizeof_name, lval.length + 2, "#%.*s", (int)lval.length, lval.start);
+    if (!append_symbol((Symbol) {
+      .name = sizeof_name,
+      .length = lval.length + 1,
+      .value = size,
+    }, syms, NULL)) return false;
 
-    if (size < 0)
-      GIVE_ERROR("variables cannot have negative sizes", rval);
-
-    if (error->set) return false;
-    size_t length = 1;
-    if (is_array) {
-      length = read_number(&toks->items[i+3], error);
-      if (error->set) return false;
-    }
-
-    if (length < 0)
-      GIVE_ERROR("arrays cannot have negative lengths", tok);
-
-
-    size *= length;
+    char *lenof_name = arena_alloc(arena, lval.length + 2);
+    if (lenof_name == NULL) return false;
+    snprintf(lenof_name, lval.length + 2, "$%.*s", (int)lval.length, lval.start);
+    if (!append_symbol((Symbol) {
+      .name = lenof_name,
+      .length = lval.length + 1,
+      .value = length,
+    }, syms, NULL)) return false;
 
     if (allocator + size > STATIC_ALLOC_MAX)
       GIVE_ERROR("static variable allocation space is exhausted", tok);
@@ -486,32 +655,7 @@ bool deglobalise(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
     if (redefined)
       GIVE_ERROR_WITH_LEXEME("'%.*s' is already defined", tok);
 
-    char *sizeof_name = arena_alloc(arena, lval.length + 2);
-    if (sizeof_name == NULL) return false;
-    snprintf(sizeof_name, lval.length + 2, "#%.*s", (int)lval.length, lval.start);
-
-    if (!append_symbol((Symbol) {
-      .name = sizeof_name,
-      .length = lval.length + 1,
-      .value = size
-    }, syms, NULL)) return false;
-
-    char *lenof_name = arena_alloc(arena, lval.length + 2);
-    if (lenof_name == NULL) return false;
-    snprintf(lenof_name, lval.length + 2, "$%.*s", (int)lval.length, lval.start);
-    if (!append_symbol((Symbol) {
-      .name = lenof_name,
-      .length = lval.length + 1,
-      .value = length
-    }, syms, NULL)) return false;
-
     allocator += size;
-
-    for (int x = 0; x < 4; x++)
-      if (!remove_token(toks, i)) return false;
-    if (is_array)
-      for (int x = 0; x < 3; x++)
-        if (!remove_token(toks, i)) return false;
   }
 
   for (size_t i = 0; i < toks->count; i++) {

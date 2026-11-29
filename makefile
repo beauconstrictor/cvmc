@@ -29,7 +29,7 @@ clean:
 
 .PHONY: run
 run: $(TARGET)
-	$(TARGET) -r test.cvm
+	$(TARGET) -p8 test.cvm
 
 .PHONY: test
 test: $(TARGET) | build
