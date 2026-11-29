@@ -695,6 +695,37 @@ char *read_module(Arena *arena, const char *path) {
   return read_file(arena, path);
 }
 
+bool import(Arena *arena, Tokens *toks, Symbols *imported,
+    const char *name, size_t len, size_t position, Error *error) {
+  char *path = arena_alloc(arena, PATH_MAX);
+  if (path == NULL) return false;
+  Tokens new_toks = {0};
+  size_t path_len = snprintf(path, PATH_MAX, "%.*s.cvm",
+      (int)len, name);
+  if (path_len < 0 || path_len >= PATH_MAX) return false;
+
+  bool reimported = false;
+  append_symbol((Symbol) {
+      .name = path,
+      .length = path_len,
+      .value = 0
+  }, imported, &reimported);
+
+  if (reimported) return true;
+
+  char *source = read_module(arena, path);
+  if (source == NULL) return false;
+
+  if (!lexer(source, path, &new_toks, error)) return false;
+
+  for (size_t x = 0; x < new_toks.count; x++) {
+    Token subtok = new_toks.items[x];
+    if (!insert_token(toks, position++, subtok)) return false;
+  }
+
+  return true;
+}
+
 bool deimport(Arena *arena, Tokens *toks, Error *error) {
   static char buf[256];
 
@@ -707,7 +738,6 @@ bool deimport(Arena *arena, Tokens *toks, Error *error) {
     Token next;
     bool has_next = i < toks->count - 1;
     if (has_next) next = toks->items[i+1];
-
 
     if (tok.kind == TOKEN_REQUIRE) {
       if (!has_next || next.kind != TOKEN_WORD)
@@ -730,40 +760,11 @@ bool deimport(Arena *arena, Tokens *toks, Error *error) {
     else if (next.kind != TOKEN_WORD)
       GIVE_ERROR("expected name after import", next);
 
-    char *path = arena_alloc(arena, PATH_MAX);
-    if (path == NULL) return false;
-    Tokens new_toks = {0};
-    size_t path_len = snprintf(path, PATH_MAX, "%.*s.cvm",
-        (int)next.length, next.start);
-
-    bool already_imported = false;
-    append_token_symbol(&imported, &next, 0, &already_imported);
+    if (!import(arena, toks, &imported, next.start, next.length, i, error)) 
+      GIVE_ERROR_WITH_LEXEME("failed to import '%.*s'", next);
 
     if (!remove_token(toks, i)) return false;
     if (!remove_token(toks, i)) return false;
-
-    if (already_imported) continue;
-
-    bool reimported = false;
-    append_symbol((Symbol) {
-        .name = path,
-        .length = path_len,
-        .value = 0
-    }, &imported, &reimported);
-
-    if (reimported) continue;
-
-    char *source = read_module(arena, path);
-    if (source == NULL) GIVE_ERROR_WITH_LEXEME("no such file: '%.*s'", next);
-
-    if (!lexer(source, path, &new_toks, error)) return false;
-
-    size_t insert = i;
-
-    for (size_t x = 0; x < new_toks.count; x++) {
-      Token subtok = new_toks.items[x];
-      if (!insert_token(toks, insert++, subtok)) return false;
-    }
   }
 
   for (size_t i = 0; i < required.count; i++) {

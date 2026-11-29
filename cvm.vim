@@ -62,7 +62,7 @@ syntax match cvm_definition /{:\zs[a-zA-Z0-9_.-]\+/
 highlight link cvm_definition Define
 
 syntax match cvm_internal /__[a-zA-Z0-9_-]*/
-highlight link cvm_internal Error
+highlight link cvm_internal Constant
 
 syntax keyword cvm_bool true false
 highlight link cvm_bool Boolean
