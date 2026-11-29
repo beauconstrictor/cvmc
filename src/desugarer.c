@@ -66,8 +66,6 @@ bool deparenthesise(Tokens *toks, Error *error) {
 }
 
 bool destringify(Arena *arena, Tokens *toks, Error *error) {
-  (void) error; // doesn't actually produce any errors yet, but will
-
   for (size_t i = 0; i < toks->count; i++) {
     Token tok = toks->items[i];
     if (tok.kind != TOKEN_STRING) continue;
@@ -706,8 +704,8 @@ bool import(Arena *arena, Tokens *toks, Symbols *imported,
 
   bool reimported = false;
   append_symbol((Symbol) {
-      .name = path,
-      .length = path_len,
+      .name = name,
+      .length = len,
       .value = 0
   }, imported, &reimported);
 
@@ -731,6 +729,9 @@ bool deimport(Arena *arena, Tokens *toks, Error *error) {
 
   Symbols imported = {0};
   Tokens required = {0};
+
+  import(arena, toks, &imported, "io", 2, 0, error);
+  import(arena, toks, &imported, "std", 3, 0, error);
 
   size_t i = 0;
   while (i < toks->count) {
@@ -760,11 +761,11 @@ bool deimport(Arena *arena, Tokens *toks, Error *error) {
     else if (next.kind != TOKEN_WORD)
       GIVE_ERROR("expected name after import", next);
 
+    if (!remove_token(toks, i)) return false;
+    if (!remove_token(toks, i)) return false;
+
     if (!import(arena, toks, &imported, next.start, next.length, i, error)) 
       GIVE_ERROR_WITH_LEXEME("failed to import '%.*s'", next);
-
-    if (!remove_token(toks, i)) return false;
-    if (!remove_token(toks, i)) return false;
   }
 
   for (size_t i = 0; i < required.count; i++) {

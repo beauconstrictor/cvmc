@@ -1,6 +1,3 @@
-import std
-import io
-
 {:main
   const a = 0
   const b = 2
