@@ -5,7 +5,7 @@
  * 2. deenumeration: replace all enum statements with consts
  * 3. deparenthesisation: convert prefix expressions to postfix
  * 4. destringification: convert string literals to blocks containing immediate bytes
- * 5. delocalisation: give all variables global names from their positions
+ * 5. descopification: give all variables global names from their positions
  * 6. desymbolisation: remove constants and variables (resolve to their values)
  * 7. deanonymification: extract nested anonymous blocks into the global scope
  */
@@ -144,7 +144,7 @@ bool destringify(Arena *arena, Tokens *toks, Error *error) {
   return true;
 }
 
-bool delocalise(Arena *arena, Tokens *toks, Error *error, size_t start,
+bool descopify(Arena *arena, Tokens *toks, Error *error, size_t start,
     const char *initial_prefix, bool is_nested) {
   (void)error;
 
@@ -236,7 +236,7 @@ bool delocalise(Arena *arena, Tokens *toks, Error *error, size_t start,
     if (nesting < 0) break;
 
     if (tok.kind != TOKEN_LBRACE) continue;
-    if (nesting == 1) delocalise(arena, toks, error, i+1, prefix, true);
+    if (nesting == 1) descopify(arena, toks, error, i+1, prefix, true);
   }
 
   return true;
@@ -823,8 +823,8 @@ bool desugar(Arena *arena, Tokens *toks, Symbols *syms,
   VERBOSE("desugarer", "desugaring string literals...");
   if (!destringify(arena, toks, error))       return false;
   if (stage == 4)                             return true;
-  VERBOSE("desugarer", "desugaring scopes...");
-  if (!delocalise(arena, toks, error, 0, "",
+  VERBOSE("desugarer", "desugaring lexical scopes...");
+  if (!descopify(arena, toks, error, 0, "",
         false))                               return false;
   if (stage == 5)                             return true;
   VERBOSE("desugarer", "desugaring variables and constants...");
