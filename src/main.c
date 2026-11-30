@@ -13,7 +13,6 @@
 
 /*
  * TODO:  remove duplicated subroutines (by content, not name)
- * TODO:  allow vars and consts referenced before definition
  * FIXME: Symbols and Tokens alloc their own memory, outside of the
  *        arena
  * TODO:  use arena_sprintf everywhere
