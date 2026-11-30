@@ -222,10 +222,6 @@ int main(int argc, char **argv) {
   if (!lookup_symbol(ENTRY_POINT, sizeof(ENTRY_POINT)-1, &syms, &main_addr))
     cli_error("missing '" ENTRY_POINT "' entry point", argv[0]);
 
-
-  if (!lookup_symbol(USER_ENTRY_POINT, sizeof(USER_ENTRY_POINT)-1, &syms, NULL))
-    cli_error("missing '" USER_ENTRY_POINT "' entry point", argv[0]);
-
   if (dump_syms) {
     FILE *syms_out = get_handle(symtable, argv[0], false);
     if (syms_out == out) fprintf(out, "\n");
