@@ -1,4 +1,8 @@
-import std
+import basic
+import bit
+import str
+import io
+import is
 
 var count: int
 var pass: int
@@ -44,10 +48,10 @@ var group: str
 {:test-bool
   (put "bool" group)
 
-  (test (eq (bool-of 0) false) "zero")
-  (test (eq (bool-of 1) true) "one")
-  (test (eq (bool-of 2) true) "nonzero")
-  (test (eq (bool-of -1) true) "negative")
+  (test (eq (norm 0) false) "zero")
+  (test (eq (norm 1) true) "one")
+  (test (eq (norm 2) true) "nonzero")
+  (test (eq (norm -1) true) "negative")
 
   (test (eq (not true) false) "not true")
   (test (eq (not false) true) "not false")
