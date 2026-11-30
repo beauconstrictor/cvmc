@@ -28,7 +28,7 @@ represents numbers as signed 16-bit values, with two's complement.
 
 {:prompt "> "}
 
-enum errno: (x-stack)
+enum errno-t: (x-stack)
 
 struct stack: (
   data[16]: int
@@ -46,7 +46,7 @@ var op-stack: stack
 {:push <val -- > <sets errno>
   (if-else (eq (get op-stack stack.top)
                (add op-stack stack.data (size stack.data))) {
-    (put errno.x-stack errno)
+    (put errno-t.x-stack errno)
     drop
   } {
     (put (get op-stack stack.top))
@@ -56,7 +56,7 @@ var op-stack: stack
 
 {:pop < -- val> <sets errno>
   (if-else (eq (get op-stack stack.top) op-stack stack.data) {
-    (put errno.x-stack errno)
+    (put errno-t.x-stack errno)
     -1
   } {
     (put (sub (get op-stack stack.top) int) op-stack stack.top)

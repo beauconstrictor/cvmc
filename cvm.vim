@@ -1,6 +1,7 @@
 syntax clear
 
 setlocal iskeyword+=-
+setlocal iskeyword+=.
 
 syntax keyword cvm_loop
       \ while do-while forever
@@ -24,7 +25,7 @@ syntax keyword cvm_builtin
       \ shl shr b-not b-and b-nand b-or b-nor b-xor
       \ gt lt ge le eq ne ucmp
       \ min max clamp
-      \ not and nand or nor xor norm
+      \ not and nand or nor xor 
       \ dup drop swap over rot nip tuck
       \ clear-errno check-errno
       \ putc puti puti putu puts putl putb
@@ -35,6 +36,9 @@ syntax keyword cvm_builtin
 syntax keyword cvm_type
       \ char byte bool i8 u8
       \ int uint i16 u16 ptr callable str errno-t size-t
+
+syntax keyword cvm_enum
+      \ errno-t.success errno-t.div-zero
 
 highlight link cvm_loop Repeat
 highlight link cvm_if Conditional
@@ -62,7 +66,9 @@ syntax match cvm_definition /{:\zs[a-zA-Z0-9_.-]\+/
 highlight link cvm_definition Define
 
 syntax match cvm_internal /__[a-zA-Z0-9_-]*/
-highlight link cvm_internal Constant
+highlight link cvm_internal Error
+
+highlight link cvm_enum Constant
 
 syntax keyword cvm_bool true false
 highlight link cvm_bool Boolean

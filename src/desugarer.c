@@ -467,20 +467,11 @@ bool deenumerate(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
 
     Token name = toks->items[i+1];
 
-    size_t type_len = name.length + 2;
-    char *type_name = arena_alloc(arena, type_len + 1);
-    snprintf(type_name, type_len + 1, "%.*s-t", (int)name.length,
-        name.start);
-
-    size_t counter_len = type_len + 1;
+    size_t counter_len = name.length + 1;
     char *counter_name = arena_alloc(arena, counter_len + 1);
-    snprintf(counter_name, counter_len + 1, "$%s", type_name);
+    snprintf(counter_name, counter_len + 1, "$%.*s", (int)name.length, name.start);
 
-    if (!append_symbol((Symbol) {
-      .name = type_name,
-      .length = type_len,
-      .value = 2, // all enum-ts are just integer values
-    }, syms, NULL)) return false;
+    if (!append_token_symbol(syms, &name, 2, NULL)) return false;
 
     long enum_count;
     if (!lookup_symbol(counter_name, counter_len, syms,

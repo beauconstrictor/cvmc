@@ -31,8 +31,8 @@ const callable = 2
 -- single error-handling block that supports errors std, 3rd-party
 -- libraries, and your own code, all at once.
 
-enum errno: (success, div-zero)
-var errno: errno-t
+enum errno-t: (success, div-zero)
+var errno: 2
 
 {:if* <condition true -- > (if-else {})}
 {:do-while* <body -- > (while {})}
@@ -61,8 +61,8 @@ var errno: errno-t
 {:at* <arr size idx -- ptr> (add mul)}
 {:clear* <ptr -- > (put 0 swap)}
 
-{:check-errno* < -- errno!=0> (ne (get errno) errno.success)}
-{:clear-errno* < -- errno=0> (put errno.success errno)}
+{:check-errno* < -- errno!=0> (ne (get errno) errno-t.success)}
+{:clear-errno* < -- errno=0> (put errno-t.success errno)}
 
 {:over* <a b -- a b a> swap dup rot swap}
 {:nip* <a b -- b> (drop swap)}
@@ -121,7 +121,7 @@ var errno: errno-t
 
 {:__udiv-mod <a b -- a/b a%b>
   (if-else (eq dup 0) {
-    (put errno.div-zero errno)
+    (put errno-t.div-zero errno)
   } {
     (rot (rot 0))
 
@@ -141,7 +141,7 @@ var errno: errno-t
 
 {:__div-mod
   (if-else (eq dup 0) {
-    (put errno.div-zero errno)
+    (put errno-t.div-zero errno)
   } {
     (sgn over)
     (sgn over)
