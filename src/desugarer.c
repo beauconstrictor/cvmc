@@ -421,7 +421,7 @@ bool delocalise_inner(Arena *arena, Tokens *toks, Error *error, size_t *i) {
   // then, we append all uses of any variables we identified earlier
   // within the definition with a (__ref-local).
 
-  for (size_t x = start; x < toks->count - end; x++) {
+  for (size_t x = start; x < end; x++) {
     Token tok = toks->items[x];
 
     if (!lookup_symbol(tok.start, tok.length, &offsets, NULL))
@@ -433,6 +433,8 @@ bool delocalise_inner(Arena *arena, Tokens *toks, Error *error, size_t *i) {
         .length = sizeof("__ref-local")-1,
         .location = toks->items[start-1].location,
     })) return false;
+
+    end++;
   }
 
   return substitute(arena, toks, &offsets);

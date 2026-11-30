@@ -1,12 +1,21 @@
+{:fib <n -- n'>
+  var n: int
+  (put n)
+
+  (if-else (ge (get n) 2) {
+    (add (fib (sub (get n) 1))
+         (fib (sub (get n) 2)))
+  } {
+    (get n)
+  })
+}
+
 {:main
-  var a: int
-  var b: int
+  var i: int (put i 0)
 
-  (put 5 a)
-  (put 3 b)
-  
-  (add (get a) (get b))
-  (put a)
+  (while {(lt (get i) 10)} {
+    (puti (fib (get i))) putl
+    (do {inc} i)
+  })
 
-  (puti (get a)) putl
 }
