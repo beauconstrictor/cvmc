@@ -1074,48 +1074,49 @@ bool deimport(Arena *arena, Tokens *toks, Error *error) {
 
 bool desugar(Arena *arena, Tokens *toks, Symbols *syms,
     Error *error, int stage, bool verbose) {
-  VERBOSE("desugarer", "desugaring imports...");
+
+  int i = 1;
 
   VERBOSE("desugarer", "desugaring imports...");
   if (!deimport(arena, toks, error))          return false;
-  if (stage == 1)                             return true;
+  if (stage == i++)                           return true;
 
   VERBOSE("desugarer", "desugaring constants...");
   if (!desymbolise(arena, toks, syms, error)) return false;
-  if (stage == 2)                             return true;
+  if (stage == i++)                           return true;
 
   VERBOSE("desugarer", "desugaring enums...");
   if (!deenumerate(arena, toks, syms, error)) return false;
-  if (stage == 3)                             return true;
+  if (stage == i++)                           return true;
 
   VERBOSE("desugarer", "desugaring structs...");
-  if (!destruct(arena, toks, syms, error)) return false;
-  if (stage == 4)                             return true;
+  if (!destruct(arena, toks, syms, error))    return false;
+  if (stage == i++)                           return true;
 
   VERBOSE("desugarer", "desugaring parenthetical expressions...");
   if (!deparenthesise(toks, error))           return false;
-  if (stage == 5)                             return true;
+  if (stage == i++)                           return true;
 
   VERBOSE("desugarer", "desugaring string literals...");
   if (!destringify(arena, toks, error))       return false;
-  if (stage == 6)                             return true;
+  if (stage == i++)                           return true;
 
   VERBOSE("desugarer", "desugaring lexical scopes...");
   if (!descopify(arena, toks, error, 0, "",
         false))                               return false;
-  if (stage == 7)                             return true;
+  if (stage == i++)                           return true;
 
   VERBOSE("desugarer", "desugaring global variables...");
   if (!deglobalise(arena, toks, syms, error)) return false;
-  if (stage == 8)                             return true;
+  if (stage == i++)                           return true;
 
   VERBOSE("desugarer", "desugaring local variables...");
   if (!delocalise(arena, toks, error))        return false;
-  if (stage == 9)                             return true;
+  if (stage == i++)                           return true;
 
   VERBOSE("desugarer", "desugaring anonymous blocks...");
   if (!deanonymify(arena, toks, error))       return false;
-  if (stage == 10)                            return true;
+  if (stage == i++)                           return true;
 
   return true;
 }
