@@ -16,6 +16,10 @@
  * FIXME: Symbols and Tokens alloc their own memory, outside of the
  *        arena
  * TODO:  add loads more checks to verify_syntax
+ * TODO:  local variables inside anonymous blocks should create their
+ *        own stack frames, and then increment all the offsets for
+ *        locals from outer scopes during the duration of that scope
+ *        by the size of the new stack frame
  */
 
 #define USAGE "Usage: %s [OPTION]... [MODE] FILE \n" \
