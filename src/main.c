@@ -16,6 +16,9 @@
  * TODO:  allow vars and consts referenced before definition
  * FIXME: Symbols and Tokens alloc their own memory, outside of the
  *        arena
+ * TODO:  use arena_sprintf everywhere
+ * FIXME: (len enum-t) should give the number of options.
+ *        (size enum-t) should give 2, along with just enum-t
  */
 
 #define USAGE "Usage: %s [OPTION]... [MODE] FILE \n" \
@@ -217,7 +220,11 @@ int main(int argc, char **argv) {
 
   long main_addr;
   if (!lookup_symbol(ENTRY_POINT, sizeof(ENTRY_POINT)-1, &syms, &main_addr))
-    cli_error("missing 'main' entry point", argv[0]);
+    cli_error("missing '" ENTRY_POINT "' entry point", argv[0]);
+
+
+  if (!lookup_symbol(USER_ENTRY_POINT, sizeof(USER_ENTRY_POINT)-1, &syms, NULL))
+    cli_error("missing '" USER_ENTRY_POINT "' entry point", argv[0]);
 
   if (dump_syms) {
     FILE *syms_out = get_handle(symtable, argv[0], false);

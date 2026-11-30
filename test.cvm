@@ -1,24 +1,20 @@
 import basic
 import io
 
-{:fib <n -- n'>
-  var n: int
-  (put n)
-
-  (if-else (ge (get n) 2) {
-    (add (fib (sub (get n) 1))
-         (fib (sub (get n) 2)))
-  } {
-    (get n)
-  })
-}
+struct point: (
+  x: int
+  y: int
+)
 
 {:main
-  var i: int (put i 0)
+  var p: point
+  
+  (put 5 p point.x)
+  (put 3 p point.y)
 
-  (while {(lt (get i) 10)} {
-    (puti (fib (get i))) putl
-    (do {inc} i)
-  })
-
+  (puts "point is at (")
+  (puti (get p point.x))
+  (puts ", ")
+  (puti (get p point.y))
+  (puts ").") putl
 }

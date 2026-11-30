@@ -1,15 +1,16 @@
 /*
  * desugaring steps:
  *
- * 1. deimportation:      insert the contents of imported files (namespacing in the future?)
- * 2. deenumeration:      replace all enum statements with consts
- * 3. deparenthesisation: convert prefix expressions to postfix
- * 4. destringification:  convert string literals to blocks containing immediate bytes
- * 5. descopification:    give all variables global names from their positions
- * 6. desymbolisation:    remove constants and variables (resolve to their values)
- * 7. deglobalisation:    statically allocate spaces for global variables
- * 8. delocalisation:     introduce stack frames for local variables
- * 9. deanonymification:  extract nested anonymous blocks into the global scope
+ * 1.       deimportation: insert the contents of imported files (namespacing in the future?)
+ * 2.     desymbolisation: remove constants (resolve to their values)
+ * 3.       deenumeration: replace all enum statements with consts
+ * 4.         destruction: replace all struct statements with consts and definitions
+ * 5.  deparenthesisation: convert prefix expressions to postfix
+ * 6.   destringification: convert string literals to blocks containing immediate bytes
+ * 7.     descopification: give all variables global names from their positions
+ * 8.     deglobalisation: statically allocate spaces for global variables
+ * 9.      delocalisation: introduce stack frames for local variables
+ * 10.  deanonymification: extract nested anonymous blocks into the global scope
  */
 
 #include <stdio.h>
@@ -146,8 +147,6 @@ bool destringify(Arena *arena, Tokens *toks, Error *error) {
 
 bool descopify(Arena *arena, Tokens *toks, Error *error, size_t start,
     const char *initial_prefix, bool is_nested) {
-  (void)error;
-
   static char buf[256];
 
   char prefix[1024] = "";
@@ -315,7 +314,6 @@ bool read_var_declaration(Tokens *toks, size_t i, Error *error,
 
   *size *= *length;
 
-
   for (int x = 0; x < 4; x++)
     if (!remove_token(toks, i)) return false;
   if (is_array)
@@ -325,7 +323,8 @@ bool read_var_declaration(Tokens *toks, size_t i, Error *error,
   return true;
 }
 
-bool delocalise_inner(Arena *arena, Tokens *toks, Error *error, size_t *i) {
+static bool delocalise_inner(Arena *arena, Tokens *toks, Error *error,
+    size_t *i) {
   (*i)++;
   size_t start = *i;
 
@@ -442,10 +441,6 @@ bool delocalise_inner(Arena *arena, Tokens *toks, Error *error, size_t *i) {
 
 
 bool delocalise(Arena *arena, Tokens *toks, Error *error) {
-  (void)arena;
-  (void)toks;
-  (void)error;
-  
   size_t i = 0;
 
   while (i < toks->count) {
@@ -461,7 +456,6 @@ bool delocalise(Arena *arena, Tokens *toks, Error *error) {
 
   return true;
 }
-
 
 bool deenumerate(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
   static char buf[256];
@@ -541,6 +535,144 @@ bool deenumerate(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
   }
 
   return substitute(arena, toks, syms);
+}
+
+bool destruct(Arena *arena, Tokens *toks, Symbols *syms,
+    Error *error) {
+  static char buf[256];
+  
+  size_t i = 0;
+
+  while (i < toks->count) {
+    Token tok = toks->items[i];
+
+    if (tok.kind != TOKEN_STRUCT) {
+      i++;
+      continue;
+    }
+
+    if (toks->count < i + 4
+        || toks->items[i+1].kind != TOKEN_WORD
+        || toks->items[i+2].kind != TOKEN_COLON
+        || toks->items[i+3].kind != TOKEN_LPARA)
+      GIVE_ERROR_WITH_LEXEME("expected struct definition after '%.*s'", tok);
+
+    size_t total_size = 0;
+    size_t field_count = 0;
+
+    Token struct_name = toks->items[i+1];
+
+    for (int x = 0; x < 4; x++)
+      if (!remove_token(toks, i)) return false;
+    
+
+    // TODO: create an eof token, so that this consuming thing can't
+    //       jump out of bounds
+
+    while (toks->items[i].kind != TOKEN_RPARA) {
+
+      Token name = toks->items[i];
+
+      if (name.kind != TOKEN_WORD)
+        GIVE_ERROR_WITH_LEXEME("expected field name, got '%.*s'", name);
+      if (!remove_token(toks, i)) return false;
+
+      size_t length = 1;
+
+      Token brack = toks->items[i];
+      if (brack.kind == TOKEN_LSQUARE) {
+        if (!remove_token(toks, i)) return false;
+        Token length_tok = toks->items[i];
+        if (length_tok.kind != TOKEN_NUMBER)
+          GIVE_ERROR_WITH_LEXEME("expected a number, got '%.*s'", length_tok);
+        if (!remove_token(toks, i)) return false;
+        Token closing_brack = toks->items[i];
+        if (closing_brack.kind != TOKEN_RSQUARE)
+          GIVE_ERROR_WITH_LEXEME("expected ']', got '%.*s'", closing_brack);
+        if (!remove_token(toks, i)) return false;
+        length = read_number(&length_tok, error);
+        if (error->set) return error;
+      }
+
+      Token colon = toks->items[i];
+      if (colon.kind != TOKEN_COLON)
+        GIVE_ERROR_WITH_LEXEME("expected ':', got '%.*s'", colon);
+      if (!remove_token(toks, i)) return false;
+
+      size_t size = 1;
+
+      Token size_tok = toks->items[i];
+      if (size_tok.kind != TOKEN_NUMBER)
+        GIVE_ERROR_WITH_LEXEME("expected a number, got '%.*s'", size_tok);
+      if (!remove_token(toks, i)) return false;
+      size = read_number(&size_tok, error) * length;
+      if (error->set) return error;
+
+      char* field_name = arena_sprintf(arena, "%.*s.%.*s",
+          (int)struct_name.length, struct_name.start,
+          (int)name.length, name.start);
+      char *offset = arena_sprintf(arena, "%zu", total_size);
+
+      if (!insert_token(toks, i++, (Token) {
+        .kind = TOKEN_LBRACE,
+        .start = "{",
+        .length = 1,
+      })) return false;
+      if (!insert_token(toks, i++, (Token) {
+        .kind = TOKEN_DEFINITION,
+        .start = field_name,
+        .length = strlen(field_name),
+      })) return false;
+      if (!insert_token(toks, i++, (Token) {
+        .kind = TOKEN_NUMBER,
+        .start = offset,
+        .length = strlen(offset),
+      })) return false;
+      if (!insert_token(toks, i++, (Token) {
+        .kind = TOKEN_WORD,
+        .start = "add",
+        .length = 3,
+      })) return false;
+      if (!insert_token(toks, i++, (Token) {
+        .kind = TOKEN_RBRACE,
+        .start = "{",
+        .length = 3,
+      })) return false;
+
+
+      total_size += size;
+      field_count++;
+    }
+
+    char *len_sym  = arena_sprintf(arena, "$%.*s",
+        (int)struct_name.length, struct_name.start);
+    char *size_sym = arena_sprintf(arena, "#%.*s",
+        (int)struct_name.length, struct_name.start);
+
+    bool redefined;
+    append_symbol((Symbol) {
+      .name = struct_name.start,
+      .length = struct_name.length,
+      .value = total_size,
+    }, syms, &redefined);
+    append_symbol((Symbol) {
+      .name = size_sym,
+      .length = strlen(size_sym),
+      .value = total_size,
+    }, syms, NULL);
+    append_symbol((Symbol) {
+      .name = len_sym,
+      .length = strlen(len_sym),
+      .value = field_count,
+    }, syms, NULL);
+
+    if (redefined)
+      GIVE_ERROR_WITH_LEXEME("struct '%.*s' is already defined", struct_name);
+
+    if (!remove_token(toks, i)) return false;
+  }
+
+  return true;
 }
 
 bool verify_symbol_name(Token *tok, Error *error) {
@@ -956,75 +1088,50 @@ bool deimport(Arena *arena, Tokens *toks, Error *error) {
   return true;
 }
 
-void deunreference_inner(Symbols *referenced, Tokens *toks,
-    const char *func, size_t len) {
-  if (lookup_symbol(func, len, referenced, NULL)) return;
-
-  Token definition;
-  bool found = false;
-  size_t idx = 0;
-  for (size_t i = 0; i < toks->count; i++) {
-    definition = toks->items[i];
-    if (definition.kind != TOKEN_DEFINITION) continue;
-    if (definition.start[definition.length-1] == '*') definition.length--;
-    if (definition.length != len
-        || memcmp(definition.start, func, len) != 0)
-      continue;
-    found = true;
-    idx = i;
-    break;
-  }
-  if (!found) return;
-
-  bool redefined;
-  append_token_symbol(referenced, &definition, 0, &redefined);
-
-  for (size_t i = idx; i < toks->count; i++) {
-    Token tok = toks->items[i];
-    if (tok.kind != TOKEN_WORD) continue;
-    if (tok.kind == TOKEN_LBRACE) break;
-    deunreference_inner(referenced, toks, tok.start, tok.length);
-  }
-}
-
 bool desugar(Arena *arena, Tokens *toks, Symbols *syms,
     Error *error, int stage, bool verbose) {
+  VERBOSE("desugarer", "desugaring imports...");
+
   VERBOSE("desugarer", "desugaring imports...");
   if (!deimport(arena, toks, error))          return false;
   if (stage == 1)                             return true;
 
+  VERBOSE("desugarer", "desugaring constants...");
+  if (!desymbolise(arena, toks, syms, error)) return false;
+  if (stage == 2)                             return true;
+
   VERBOSE("desugarer", "desugaring enums...");
   if (!deenumerate(arena, toks, syms, error)) return false;
-  if (stage == 2)                             return true;
+  if (stage == 3)                             return true;
+
+  VERBOSE("desugarer", "desugaring structs...");
+  if (!destruct(arena, toks, syms, error)) return false;
+  if (stage == 4)                             return true;
 
   VERBOSE("desugarer", "desugaring parenthetical expressions...");
   if (!deparenthesise(toks, error))           return false;
-  if (stage == 3)                             return true;
+  if (stage == 5)                             return true;
 
   VERBOSE("desugarer", "desugaring string literals...");
   if (!destringify(arena, toks, error))       return false;
-  if (stage == 4)                             return true;
+  if (stage == 6)                             return true;
 
   VERBOSE("desugarer", "desugaring lexical scopes...");
   if (!descopify(arena, toks, error, 0, "",
         false))                               return false;
-  if (stage == 5)                             return true;
-
-  VERBOSE("desugarer", "desugaring variables and constants...");
-  if (!desymbolise(arena, toks, syms, error)) return false;
-  if (stage == 6)                             return true;
+  if (stage == 7)                             return true;
 
   VERBOSE("desugarer", "desugaring global variables...");
   if (!deglobalise(arena, toks, syms, error)) return false;
-  if (stage == 7)                             return true;
+  if (stage == 8)                             return true;
 
   VERBOSE("desugarer", "desugaring local variables...");
   if (!delocalise(arena, toks, error))        return false;
-  if (stage == 8)                             return true;
+  if (stage == 9)                             return true;
 
   VERBOSE("desugarer", "desugaring anonymous blocks...");
   if (!deanonymify(arena, toks, error))       return false;
-  if (stage == 9)                             return true;
+  if (stage == 10)                            return true;
 
   return true;
 }

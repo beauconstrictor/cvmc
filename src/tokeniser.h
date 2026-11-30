@@ -8,6 +8,7 @@
 
 #define REQUIRE_WORD "require"
 #define IMPORT_WORD "import"
+#define STRUCT_WORD "struct"
 #define CONST_WORD "const"
 #define ENUM_WORD "enum"
 #define VAR_WORD "var"
@@ -23,6 +24,7 @@
   X(LBRACE) \
   X(RBRACE) \
   X(ASSIGN) \
+  X(STRUCT) \
   X(LPARA) \
   X(RPARA) \
   X(CONST) \

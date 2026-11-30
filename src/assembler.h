@@ -8,6 +8,7 @@
 #include "tokeniser.h"
 
 #define ENTRY_POINT "__start"
+#define USER_ENTRY_POINT "main"
 
 #define OPCODE_RET   0x00
 #define OPCODE_CALL  0x01

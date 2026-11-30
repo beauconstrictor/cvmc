@@ -1,6 +1,7 @@
 #include <errno.h>
 #include <stdlib.h>
 #include <assert.h>
+#include <stdarg.h>
 #include <string.h>
 #include <unistd.h>
 #include <stdbool.h>
@@ -235,3 +236,28 @@ Colours get_colours(void) {
     };
 }
 
+char *arena_sprintf(Arena *arena, const char *fmt, ...) {
+    va_list args;
+    va_start(args, fmt);
+
+    va_list args_copy;
+    va_copy(args_copy, args);
+    int size = vsnprintf(NULL, 0, fmt, args_copy);
+    va_end(args_copy);
+
+    if (size < 0) {
+        va_end(args);
+        return NULL;
+    }
+
+    char *buffer = arena_alloc(arena, (size_t)size + 1);
+    if (!buffer) {
+        va_end(args);
+        return NULL;
+    }
+
+    vsnprintf(buffer, (size_t)size + 1, fmt, args);
+    va_end(args);
+
+    return buffer;
+}
