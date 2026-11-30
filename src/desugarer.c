@@ -635,7 +635,7 @@ bool destruct(Arena *arena, Tokens *toks, Symbols *syms,
       })) return false;
       if (!insert_token(toks, i++, (Token) {
         .kind = TOKEN_RBRACE,
-        .start = "{",
+        .start = "}",
         .length = 3,
       })) return false;
 
