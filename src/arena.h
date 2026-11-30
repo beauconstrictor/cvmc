@@ -17,5 +17,6 @@ typedef struct {
 
 void *arena_alloc(Arena *arena, size_t size);
 void arena_free(Arena *arena);
+char *arena_sprintf(Arena *arena, const char *fmt, ...);
 
 #endif // ARENA_H

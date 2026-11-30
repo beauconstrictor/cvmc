@@ -70,6 +70,4 @@ char *read_file(Arena *arena, const char *path);
 bool colour_allowed(void);
 Colours get_colours(void);
 
-char *arena_sprintf(Arena *arena, const char *fmt, ...);
-
 #endif // PARSER_H
