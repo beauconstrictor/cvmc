@@ -17,8 +17,6 @@
  * FIXME: Symbols and Tokens alloc their own memory, outside of the
  *        arena
  * TODO:  use arena_sprintf everywhere
- * FIXME: (len enum-t) should give the number of options.
- *        (size enum-t) should give 2, along with just enum-t
  * TODO:  add loads more checks to verify_syntax
  * TODO:  more user friendly error message for missing main
  */

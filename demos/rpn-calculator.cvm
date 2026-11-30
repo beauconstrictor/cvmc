@@ -103,7 +103,7 @@ var stack.top: ptr
   })
 }
 
-{:main
+{:test
   init-stack
 
   (puts "cvmc/demos - RPN Calculator") putl
@@ -119,4 +119,9 @@ var stack.top: ptr
       (evaluate buf)
     })
   })
+}
+
+{:main
+  (evaluate "3 4 +")
+  break
 }

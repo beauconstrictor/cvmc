@@ -1,20 +1,9 @@
 import basic
 import io
 
-struct point: (
-  x: int
-  y: int
-)
+enum point: (x, y)
 
 {:main
   var p: point
   
-  (put 5 p point.x)
-  (put 3 p point.y)
-
-  (puts "point is at (")
-  (puti (get p point.x))
-  (puts ", ")
-  (puti (get p point.y))
-  (puts ").") putl
 }

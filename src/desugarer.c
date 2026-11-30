@@ -639,15 +639,9 @@ bool destruct(Arena *arena, Tokens *toks, Symbols *syms,
         .length = 3,
       })) return false;
 
-
       total_size += size;
       field_count++;
     }
-
-    char *len_sym  = arena_sprintf(arena, "$%.*s",
-        (int)struct_name.length, struct_name.start);
-    char *size_sym = arena_sprintf(arena, "#%.*s",
-        (int)struct_name.length, struct_name.start);
 
     bool redefined;
     append_symbol((Symbol) {
@@ -655,16 +649,6 @@ bool destruct(Arena *arena, Tokens *toks, Symbols *syms,
       .length = struct_name.length,
       .value = total_size,
     }, syms, &redefined);
-    append_symbol((Symbol) {
-      .name = size_sym,
-      .length = strlen(size_sym),
-      .value = total_size,
-    }, syms, NULL);
-    append_symbol((Symbol) {
-      .name = len_sym,
-      .length = strlen(len_sym),
-      .value = field_count,
-    }, syms, NULL);
 
     if (redefined)
       GIVE_ERROR_WITH_LEXEME("struct '%.*s' is already defined", struct_name);
