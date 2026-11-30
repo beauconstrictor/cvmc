@@ -1,3 +1,6 @@
+import basic
+import io
+
 {:main
   (puts "Hello, world!") putl
 }

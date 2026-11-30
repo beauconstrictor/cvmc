@@ -1,4 +1,4 @@
-require std
+require basic
 
 {:send* <s -- end> (while {getc} {}) dec}
 {:slen* <s -- len> (sub dup send swap)}

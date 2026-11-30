@@ -20,7 +20,7 @@ build/%.h: src/std/%.cvm | build
 build/%.o: src/%.c $(STDS) | build
 	$(CC) $(CFLAGS) $(DEPFLAGS) -Isrc -c $< -o $@
 
-$(TARGET): build/std.h $(OBJS)
+$(TARGET): $(STDS) $(OBJS)
 	$(CC) -g $(OBJS) -o $@
 
 .PHONY: clean

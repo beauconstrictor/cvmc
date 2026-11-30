@@ -1,4 +1,4 @@
-require std
+require basic
 
 {:puts* <s -- > (while {(dup getc)} {putc}) drop drop}
 {:putb* <b -- > (if-else {(puts "true")} {(puts "false")})}

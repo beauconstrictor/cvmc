@@ -857,7 +857,7 @@ char *read_module(Arena *arena, const char *path) {
         is_std = true; \
       }
 
-  STD_MODULE(std)
+  STD_MODULE(basic)
   STD_MODULE(bit)
   STD_MODULE(str)
   STD_MODULE(is)
@@ -909,9 +909,6 @@ bool deimport(Arena *arena, Tokens *toks, Error *error) {
 
   Symbols imported = {0};
   Tokens required = {0};
-
-  import(arena, toks, &imported, "io", 2, 0, error);
-  import(arena, toks, &imported, "std", 3, 0, error);
 
   size_t i = 0;
   while (i < toks->count) {

@@ -1,3 +1,6 @@
+import basic
+import io
+
 {:fib <n -- n'>
   var n: int
   (put n)
