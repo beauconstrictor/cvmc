@@ -89,9 +89,9 @@ var stack.top: ptr
 {:evaluate <buf -- > <sets errno>
   (clear-errno)
 
-  (do-while {
+  (drop (do-while {
     (dup (execute-token))
-  })
+  }))
 
   (if-else (check-errno) {
     (puts "error") putl
@@ -103,7 +103,7 @@ var stack.top: ptr
   })
 }
 
-{:test
+{:main
   init-stack
 
   (puts "cvmc/demos - RPN Calculator") putl
@@ -119,9 +119,4 @@ var stack.top: ptr
       (evaluate buf)
     })
   })
-}
-
-{:main
-  (evaluate "3 4 +")
-  break
 }

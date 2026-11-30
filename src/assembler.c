@@ -228,6 +228,9 @@ bool assemble(FILE *f, Symbols *syms, Symbols *vars, Tokens *toks,
         verbose))
     return false;
 
+  if (!lookup_symbol(USER_ENTRY_POINT, sizeof(USER_ENTRY_POINT)-1, syms, NULL))
+    cli_error("missing required function: '" USER_ENTRY_POINT "'", "cvmc");
+
   static char buf[256];
   long pc;
   bool should_emit = true;

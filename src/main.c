@@ -18,7 +18,6 @@
  *        arena
  * TODO:  use arena_sprintf everywhere
  * TODO:  add loads more checks to verify_syntax
- * TODO:  more user friendly error message for missing main
  */
 
 #define USAGE "Usage: %s [OPTION]... [MODE] FILE \n" \

@@ -558,7 +558,6 @@ bool destruct(Arena *arena, Tokens *toks, Symbols *syms,
       GIVE_ERROR_WITH_LEXEME("expected struct definition after '%.*s'", tok);
 
     size_t total_size = 0;
-    size_t field_count = 0;
 
     Token struct_name = toks->items[i+1];
 
@@ -640,7 +639,6 @@ bool destruct(Arena *arena, Tokens *toks, Symbols *syms,
       })) return false;
 
       total_size += size;
-      field_count++;
     }
 
     bool redefined;
