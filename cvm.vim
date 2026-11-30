@@ -24,7 +24,7 @@ syntax keyword cvm_builtin
       \ shl shr b-not b-and b-nand b-or b-nor b-xor
       \ gt lt ge le eq ne ucmp
       \ min max clamp
-      \ not and nand or nor xor bool-of
+      \ not and nand or nor xor norm
       \ dup drop swap over rot nip tuck
       \ clear-errno check-errno
       \ putc puti puti putu puts putl putb

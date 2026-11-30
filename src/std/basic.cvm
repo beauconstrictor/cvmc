@@ -42,7 +42,7 @@ var errno: errno-t
 
 {:assert* <condition msg -- /> <debugger use only> (if-else swap {drop} {throw})}
 
-{:bool-of* <a -- not not a> (if-else {true} {false})}
+{:norm* <a -- not not a> (if-else {true} {false})}
 {:not* <a -- not a> (if-else {false} {true})}
 {:and* <a b -- a and b> (if-else {(if-else {true} {false})} {drop false})}
 {:nand* <a b -- a nand b> (not and)}
