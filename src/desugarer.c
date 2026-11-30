@@ -193,6 +193,7 @@ bool descopify(Arena *arena, Tokens *toks, Error *error, size_t start,
       if (is_nested) {   
         char *prefixed = arena_sprintf(arena, "%s.%.*s", prefix,
             (int)next->length, next->start);
+        if (prefixed == NULL) return false;
         next->length = strlen(prefixed);
         next->start  = prefixed;
       }
@@ -213,6 +214,7 @@ bool descopify(Arena *arena, Tokens *toks, Error *error, size_t start,
       }
 
       char *prefixed = arena_sprintf(arena, "%s.%.*s", prefix, (int)tok->length, tok->start);
+      if (prefixed == NULL) return false;
       tok->length = strlen(prefixed);
       tok->start  = prefixed;
     }
@@ -246,6 +248,7 @@ bool substitute(Arena *arena, Tokens *toks, Symbols *syms) {
     if (!lookup_symbol(tok.start, tok.length, syms, &value)) continue;
 
     char *s = arena_sprintf(arena, "%ld", value);
+    if (s == NULL) return false;
 
     if (!remove_token(toks, i)) return false;
     if (!insert_token(toks, i, (Token) {
@@ -377,6 +380,7 @@ static bool delocalise_inner(Arena *arena, Tokens *toks, Error *error,
   if (total_size == 0) return true;
 
   char *total_size_str = arena_sprintf(arena, "%zu", total_size);
+  if (total_size_str == NULL) return false;
 
   if (!insert_token(toks, start, (Token) {
       .kind = TOKEN_WORD,
@@ -499,6 +503,7 @@ bool deenumerate(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
       char *value_name = arena_sprintf(arena, "%.*s.%.*s",
           (int)name.length, name.start, (int)ele.length,
           ele.start);
+      if (value_name == NULL) return false;
 
       bool redefined = false;
       if (!append_symbol((Symbol) {
@@ -596,7 +601,9 @@ bool destruct(Arena *arena, Tokens *toks, Symbols *syms,
       char* field_name = arena_sprintf(arena, "%.*s.%.*s",
           (int)struct_name.length, struct_name.start,
           (int)name.length, name.start);
+      if (field_name == NULL) return false;
       char *offset = arena_sprintf(arena, "%zu", total_size);
+      if (offset == NULL) return false;
 
       if (!insert_token(toks, i++, (Token) {
         .kind = TOKEN_LBRACE,
@@ -784,6 +791,7 @@ bool deglobalise(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
     remove_token(toks, i+1);
 
     char *name = arena_sprintf(arena, "%c%.*s", prefix, (int)tok->length, tok->start);
+    if (name == NULL) return false;
     tok->start = name;
     tok->length = strlen(name);
   }
@@ -910,6 +918,7 @@ bool deanonymify(Arena *arena, Tokens *toks, Error *error) {
   // token stream
   for (size_t i = 0; i < blocks.count; i++) {
     char *name = arena_sprintf(arena, ANON_PREFIX "%zu", i);
+    if (name == NULL) return false;
 
     if (!append_token((Token) {
       .kind = TOKEN_LBRACE,
