@@ -15,7 +15,6 @@
  * TODO:  remove duplicated subroutines (by content, not name)
  * FIXME: Symbols and Tokens alloc their own memory, outside of the
  *        arena
- * TODO:  use arena_sprintf everywhere
  * TODO:  add loads more checks to verify_syntax
  */
 
