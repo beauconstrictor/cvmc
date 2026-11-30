@@ -30,29 +30,37 @@ represents numbers as signed 16-bit values, with two's complement.
 
 enum errno: (x-stack)
 
-var buf[256]: char
-var stack[16]: int
-var stack.top: ptr
+struct stack: (
+  data[16]: int
+  top: ptr
+)
 
-{:init-stack < -- > (put stack stack.top)}
+var buf[256]: char
+var op-stack: stack
+
+{:init-stack < -- >
+  (put op-stack stack.data
+       op-stack stack.top)
+}
 
 {:push <val -- > <sets errno>
-  (if-else (eq (get stack.top) (add stack (size stack))) {
+  (if-else (eq (get op-stack stack.top)
+               (add op-stack stack.data (size stack.data))) {
     (put errno.x-stack errno)
     drop
   } {
-    (put (get stack.top))
-    (put (add (get stack.top) int) stack.top)
+    (put (get op-stack stack.top))
+    (put (add (get op-stack stack.top) int) op-stack stack.top)
   })
 }
 
 {:pop < -- val> <sets errno>
-  (if-else (eq (get stack.top) stack) {
+  (if-else (eq (get op-stack stack.top) op-stack stack.data) {
     (put errno.x-stack errno)
     -1
   } {
-    (put (sub (get stack.top) int) stack.top)
-    (get (get stack.top))
+    (put (sub (get op-stack stack.top) int) op-stack stack.top)
+    (get (get op-stack stack.top))
   })
 }
 

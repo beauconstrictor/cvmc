@@ -598,12 +598,30 @@ bool destruct(Arena *arena, Tokens *toks, Symbols *syms,
       size = read_number(&size_tok, error) * length;
       if (error->set) return error;
 
-      char* field_name = arena_sprintf(arena, "%.*s.%.*s",
+      char *field_name = arena_sprintf(arena, "%.*s.%.*s",
           (int)struct_name.length, struct_name.start,
           (int)name.length, name.start);
       if (field_name == NULL) return false;
       char *offset = arena_sprintf(arena, "%zu", total_size);
       if (offset == NULL) return false;
+
+      char *size_name = arena_sprintf(arena, "#%s", field_name);
+      char *len_name = arena_sprintf(arena, "$%s", field_name);
+
+      bool redefined = false;
+      append_symbol((Symbol) {
+        .name = size_name,
+        .length = strlen(size_name),
+        .value = size,
+      }, syms, &redefined);
+      append_symbol((Symbol) {
+        .name = len_name,
+        .length = strlen(len_name),
+        .value = length,
+      }, syms, NULL);
+
+      if (redefined)
+        GIVE_ERROR_WITH_LEXEME("duplicate struct field: '%.*s'", name);
 
       if (!insert_token(toks, i++, (Token) {
         .kind = TOKEN_LBRACE,
@@ -642,12 +660,12 @@ bool destruct(Arena *arena, Tokens *toks, Symbols *syms,
     }, syms, &redefined);
 
     if (redefined)
-      GIVE_ERROR_WITH_LEXEME("struct '%.*s' is already defined", struct_name);
+      GIVE_ERROR_WITH_LEXEME("'%.*s' is already defined", struct_name);
 
     if (!remove_token(toks, i)) return false;
   }
 
-  return true;
+  return substitute(arena, toks, syms);
 }
 
 bool verify_symbol_name(Token *tok, Error *error) {
@@ -784,16 +802,22 @@ bool deglobalise(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
     bool is_len = next->length == 3 && memcmp(next->start, "len", 3) == 0;
     if (!is_size && !is_len) continue;
         
-    if (!lookup_symbol(tok->start, tok->length, syms, NULL))
-      GIVE_ERROR_WITH_LEXEME("undefined symbol: '%.*s'", *tok);
-
     char prefix = next->start[0] == 's' ? '#' : '$';
-    remove_token(toks, i+1);
 
     char *name = arena_sprintf(arena, "%c%.*s", prefix, (int)tok->length, tok->start);
     if (name == NULL) return false;
+
+    if (!lookup_symbol(name, strlen(name), syms, NULL)) {
+      snprintf(buf, sizeof(buf), "cannot take %.*s of: '%.*s'",
+          (int)next->length, next->start,
+          (int)tok->length, tok->start);
+      GIVE_ERROR(buf, *tok);
+    }
+
     tok->start = name;
     tok->length = strlen(name);
+
+    remove_token(toks, i+1);
   }
 
   return substitute(arena, toks, syms);
