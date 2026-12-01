@@ -572,7 +572,7 @@ bool destruct(Arena *arena, Tokens *toks, Symbols *syms,
           GIVE_ERROR_WITH_LEXEME("expected ']', got '%.*s'", closing_brack);
         if (!remove_token(toks, i)) return false;
         length = read_number(&length_tok, error);
-        if (error->set) return error;
+        if (error->set) return false;
       }
 
       Token colon = toks->items[i];
@@ -587,7 +587,7 @@ bool destruct(Arena *arena, Tokens *toks, Symbols *syms,
         GIVE_ERROR_WITH_LEXEME("expected a number, got '%.*s'", size_tok);
       if (!remove_token(toks, i)) return false;
       size = read_number(&size_tok, error) * length;
-      if (error->set) return error;
+      if (error->set) return false;
 
       char *field_name = arena_sprintf(arena, "%.*s.%.*s",
           (int)struct_name.length, struct_name.start,
@@ -637,7 +637,7 @@ bool destruct(Arena *arena, Tokens *toks, Symbols *syms,
       if (!insert_token(toks, i++, (Token) {
         .kind = TOKEN_RBRACE,
         .start = "}",
-        .length = 3,
+        .length = 1,
       })) return false;
 
       total_size += size;

@@ -55,6 +55,8 @@ bool verify_syntax(Tokens *toks, Error *error, Symbols *custom_opcodes) {
     bool has_next = i < toks->count - 1;
     if (has_next) next = toks->items[i+1];
 
+    if (tok.kind == TOKEN_EOF)
+      continue;
     if (tok.kind != TOKEN_LBRACE && nesting < 1)
       GIVE_ERROR_WITH_LEXEME("unexpected word outside of definition: '%.*s'", tok);
 

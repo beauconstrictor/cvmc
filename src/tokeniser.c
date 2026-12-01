@@ -348,6 +348,17 @@ bool lexer(const char *s, const char *path, Tokens *toks, Error *error) {
 
   if (start < s) FLUSH_TOK(TOKEN_WORD);
 
+  append_token((Token) {
+    .kind = TOKEN_EOF,
+    .start = "EOF",
+    .length = 3,
+    .location = (Location) {
+      .line = line,
+      .col = s - linestart + 1,
+      .path = path,
+    }
+  }, toks);
+
   #undef FLUSH_TOK
   #undef FLUSH_WITH_BRACK
   #undef EXHAUST

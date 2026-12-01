@@ -33,7 +33,8 @@
   X(ADDR) \
   X(ENUM) \
   X(BYTE) \
-  X(VAR)
+  X(VAR) \
+  X(EOF)
 
 #define X(name) TOKEN_##name,
 
