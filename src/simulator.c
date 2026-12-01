@@ -470,7 +470,8 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
       case OPCODE_PUTC: {
         uint16_t val;
         POP(val);
-        putchar(val);
+        fputc(val, stdout);
+        fflush(stdout);
 
         inst = (Instruction){
           .mnemonic = "putc",

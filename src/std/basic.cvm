@@ -118,6 +118,27 @@ var errno: 2
   drop nip
 }
 
+{:sqrt* <a -- a'>
+  var low: int
+  var high: int
+  var n: int
+
+  (put 0 low)
+  (put dup n)
+  (put high)
+
+  (while {(lt (get low) (get high))} {
+    (div (inc (add (get low) (get high))) 2)
+
+    (if-else (le (pow dup 2) (get n)) {
+      (put low)
+    } {
+      (put dec high)
+    })
+  })
+
+  (get low)
+}
 
 {:__udiv-mod <a b -- a/b a%b>
   (if-else (eq dup 0) {
