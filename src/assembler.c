@@ -4,7 +4,6 @@
 
 #include "tokeniser.h"
 #include "parser.h"
-#include "mmap.h"
 
 #include "assembler.h"
 
@@ -156,10 +155,14 @@ Symbols find_referenced(Tokens *toks, Symbols *custom_opcodes) {
 }
 
 bool arrange_definitions(Symbols *syms, Symbols *vars, Tokens *toks,
-    Error *error, Symbols *custom_opcodes, bool verbose) {
+    Error *error, Symbols *custom_opcodes, bool verbose, Symbols *machine) {
   static char buf[256];
 
-  uint16_t pc = CODE_MIN;
+  long region;
+  lookup_symbol("code", 4, machine, &region);
+  uint16_t code_end = (region >> 00) & 0xffff;
+  uint16_t pc = (region >> 16) & 0xffff;
+
   bool is_addr_of = false;
 
   VERBOSE("assembler", "eliminating unreferenced functions...");
@@ -168,7 +171,7 @@ bool arrange_definitions(Symbols *syms, Symbols *vars, Tokens *toks,
   for (size_t i = 0; i < toks->count; i++) {
     Token tok = toks->items[i];
 
-    if (pc > CODE_MAX) {
+    if (pc > code_end) {
       if (i + 1 >= toks->count)
         GIVE_ERROR("insufficient space for code allocation", tok);
     }
@@ -221,13 +224,13 @@ bool arrange_definitions(Symbols *syms, Symbols *vars, Tokens *toks,
 }
 
 bool assemble(FILE *f, Symbols *syms, Symbols *vars, Tokens *toks,
-    Error *error, Symbols *custom_opcodes, bool verbose) {
+    Error *error, Symbols *custom_opcodes, bool verbose, Symbols *machine) {
   #define EMIT_BYTE(byte) fprintf(f,"%02x ", byte &   0xff);
   #define EMIT_WORD(word) fprintf(f,"%02x %02x ", (word & 0xff00) >> 8, word & 0xff);
 
   VERBOSE("assembler", "arranging subroutine addresses");
   if (!arrange_definitions(syms, vars, toks, error, custom_opcodes,
-        verbose))
+        verbose, machine))
     return false;
 
   if (!lookup_symbol(USER_ENTRY_POINT, sizeof(USER_ENTRY_POINT)-1, syms, NULL))

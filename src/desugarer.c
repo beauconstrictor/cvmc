@@ -24,7 +24,6 @@
 #include "assembler.h"
 #include "parser.h"
 #include "errors.h"
-#include "mmap.h"
 #include "data.h"
 
 #include "desugarer.h"
@@ -711,10 +710,15 @@ bool desymbolise(Arena *arena, Tokens *toks, Symbols *syms,
   return true;
 }
 
-bool deglobalise(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
+bool deglobalise(Arena *arena, Tokens *toks, Symbols *syms,
+    Error *error, Symbols *machine) {
   static char buf[256];
+  
+  long region;
+  lookup_symbol("data", 4, machine, &region);
+  size_t alloc_end = (region >> 00) & 0xffff;
+  size_t allocator = (region >> 16) & 0xffff;
 
-  size_t allocator = STATIC_ALLOC_START;
   size_t nesting = 0;
   size_t i = 0;
 
@@ -764,7 +768,7 @@ bool deglobalise(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
       .value = length,
     }, syms, NULL)) return false;
 
-    if (allocator + size > STATIC_ALLOC_MAX)
+    if (allocator + size > alloc_end)
       GIVE_ERROR("static variable allocation space is exhausted", tok);
   
     if (!verify_symbol_name(&lval, error)) return false;
@@ -1073,7 +1077,7 @@ bool deimport(Arena *arena, Tokens *toks, Error *error) {
 }
 
 bool desugar(Arena *arena, Tokens *toks, Symbols *syms,
-    Error *error, int stage, bool verbose) {
+    Error *error, int stage, bool verbose, Symbols *machine) {
 
   int i = 1;
 
@@ -1107,7 +1111,7 @@ bool desugar(Arena *arena, Tokens *toks, Symbols *syms,
   if (stage == i++)                           return true;
 
   VERBOSE("desugarer", "desugaring global variables...");
-  if (!deglobalise(arena, toks, syms, error)) return false;
+  if (!deglobalise(arena, toks, syms, error, machine)) return false;
   if (stage == i++)                           return true;
 
   VERBOSE("desugarer", "desugaring local variables...");

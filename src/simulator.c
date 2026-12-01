@@ -124,9 +124,10 @@ void dump_inst(Arena *arena, FILE *f, Instruction *inst,
 
 DebuggerMode debugger(Arena *arena, Instruction inst, DStack *dstack,
     Symbols *syms) {
+  static char buf[256];
+
   #define COMMAND(name) \
     (strcmp(buf, name) == 0 || (buf[0] == name[0] && buf[1] == '\0'))
-
   fflush(stdout);
 
   Colours cols = get_colours();
@@ -138,7 +139,6 @@ DebuggerMode debugger(Arena *arena, Instruction inst, DStack *dstack,
   fprintf(stderr, "%stype 'help' for help %s%s(dbg) %s", cols.dim,
       cols.reset, cols.bold, cols.reset);
 
-  static char buf[256];
   char inp[256];
   fgets(inp, sizeof(inp), stdin);
   inp[strcspn(inp, "\n")] = '\0';
@@ -167,6 +167,7 @@ DebuggerMode debugger(Arena *arena, Instruction inst, DStack *dstack,
 const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
     uint8_t *memory, int memsize, Symbols *syms, size_t stack_depth,
     size_t max_depth) {
+  char buf[256];
 
   int name_len;
   const char *name = get_name(arena, addr, &name_len, syms);
@@ -539,7 +540,8 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
           .op_count = 0,
         };
 
-        THROW("unsupported opcode");
+        snprintf(buf, sizeof(buf), "unsupported opcode: 0x%02x", opcode);
+        THROW(buf);
       } break;
     }
 

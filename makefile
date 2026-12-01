@@ -17,7 +17,10 @@ build:
 build/%.h: src/std/%.cvm | build
 	xxd -i $< $@
 
-build/%.o: src/%.c $(STDS) | build
+build/s6.h: src/machine/s6.txt
+	xxd -i $< $@
+
+build/%.o: src/%.c $(STDS) build/s6.h | build
 	$(CC) $(CFLAGS) $(DEPFLAGS) -Isrc -c $< -o $@
 
 $(TARGET): $(STDS) $(OBJS)
@@ -33,7 +36,7 @@ run: $(TARGET)
 
 .PHONY: test
 test: $(TARGET) | build
-	stdbuf -oL $(TARGET) -r demos/tests.cvm 2>&1 | tee build/tests.txt
+	stdbuf -oL $(TARGET) -r demos/tests.cvm -m s6.txt 2>&1 | tee build/tests.txt
 
 .PHONY: dbg
 dbg: $(TARGET)

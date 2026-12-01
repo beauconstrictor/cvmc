@@ -1,0 +1,2 @@
+data = 0800 3fff
+code = 4000 6fff

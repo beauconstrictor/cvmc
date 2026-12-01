@@ -5,11 +5,14 @@
 #include <stdlib.h>
 #include <limits.h>
 
+#include "config.h"
 #include "parser.h"
 #include "tokeniser.h"
 #include "assembler.h"
 #include "simulator.h"
 #include "desugarer.h"
+
+#include "defs.h"
 
 /*
  * TODO:  remove duplicated subroutines (by content, not name)
@@ -29,19 +32,21 @@
              "Compile CVM programs.\n" \
              "\n" \
              "Options:\n" \
-             "\t-h  Show this message and exit\n" \
-             "\t-v  Show version number and license information\n" \
-             "\t-V  Show verbose compiler output\n" \
-             "\t-t  Format IR as raw tokens\n" \
-             "\t-s  File to write a table of function addresses to\n" \
-             "\t-o  File to write binary or IR to\n" \
-             "\t-d  Maximum allowed call stack depth in the interpreter\n" \
-             "\t-DX Pass 'MNEMONIC=OPCODE to define a new opcode\n" \
-             "\n" \
+             "\t-h     Show this message and exit\n" \
+             "\t-v     Show version number and license information\n" \
+             "\t-V     Show verbose compiler output\n" \
+             "\t-t     Format IR as raw tokens\n" \
+             "\t-s     File to write a table of function addresses to\n" \
+             "\t-o     File to write binary or IR to\n" \
+             "\t-d     Maximum allowed call stack depth in the interpreter\n" \
+             "\t-m     File to read machine definition from (default: 's6')\n" \
              "Modes:\n" \
-             "\t-l  Stop compilation after lexing\n" \
-             "\t-pX Stop compilation after a specific desugaring stage (0 for all)\n" \
-             "\t-r  Run program after compilation\n" \
+             "\t-l     Stop compilation after lexing\n" \
+             "\t-pX    Stop compilation after a specific desugaring stage (0 for all)\n" \
+             "\t-r     Run program after compilation\n" \
+             "\n" \
+             "Built-in definitions:\n" \
+             "\t's6'  Targets the Ozpex S6\n" \
              "\n" \
              "Use '-' in place of paths to use the standard output.\n" \
 
@@ -110,21 +115,39 @@ void dump_symbols(Symbols *syms, FILE *f) {
   }
 }
 
+Symbols load_machine_definition(Arena *arena, const char *path, const char *binary) {
+  char *s;
+
+  if (strcmp(path, "s6") == 0) {
+    s = arena_alloc(arena, src_machine_s6_txt_len+1);
+    memcpy(s, src_machine_s6_txt, src_machine_s6_txt_len);
+    s[src_machine_s6_txt_len] = '\0';
+  } else {
+    s = read_file(arena, path);
+    if (s == NULL)
+      cli_error("unable to read machine definition", binary);
+  }
+
+  return read_config(s);
+}
+
 int main(int argc, char **argv) {
   int opt;
 
   char output[PATH_MAX] = "a.out";
   char symtable[PATH_MAX];
   CompilationMode mode = MODE_COMPILE;
-  Symbols custom_opcodes = {0};
   Arena arena = {0};
   bool raw_tokens = false;
   bool dump_syms  = false;
   bool verbose    = false;
   int pp_stage   = 0;
   size_t call_stack_depth = DEFAULT_CALL_STACK_DEPTH;
+  Symbols custom_opcodes = {0};
+  Symbols machine = {0};
+  bool machine_specified = false;
 
-  while ((opt = getopt(argc, argv, "hvo:tp:ld:rs:D:V")) != -1) {
+  while ((opt = getopt(argc, argv, "hvo:tp:ld:rs:m:V")) != -1) {
     switch (opt) {
       case 'h': {
         show_help(argv[0]);
@@ -166,25 +189,33 @@ int main(int argc, char **argv) {
         dump_syms = true;
         snprintf(symtable, sizeof(symtable), "%s", optarg);
       } break;
-      case 'D': {
-        char *mnemonic = arena_alloc(&arena, 32);
-        int opcode;
-        bool redefined;
-        if (sscanf(optarg, "%31[^1=]=%d", mnemonic, &opcode) != 2)
-          cli_error(USAGE, argv[0]);
-        if (opcode < 0)
-          cli_error("defined opcode must be positive", argv[0]);
-        if (opcode > 0xff)
-          cli_error("defined opcode must be a single byte", argv[0]);
-        append_symbol((Symbol){
-            .name = mnemonic,
-            .length = strlen(mnemonic),
-            .value = opcode,
-        }, &custom_opcodes, &redefined);
-        if (redefined)
-          cli_error("an instruction cannoth have multiple definitions", argv[0]);
+      case 'm': {
+        machine = load_machine_definition(&arena, optarg, argv[0]);
+        machine_specified = true;
       } break;
     }
+  }
+
+  if (!machine_specified)
+    machine = load_machine_definition(&arena, "s6", argv[0]);
+
+  if (!lookup_symbol("code", 4, &machine, NULL))
+    cli_error("machine definition missing required range: code", argv[0]);
+  if (!lookup_symbol("data", 4, &machine, NULL))
+    cli_error("machine definition missing required range: data", argv[0]);
+
+  for (size_t i = 0; i < machine.count; i++) {
+    Symbol sym = machine.items[i];
+    if (sym.length == 4 && (
+        strncmp(sym.name, "code", 4) ||
+        strncmp(sym.name, "data", 4)
+    )) continue;
+    if (sym.value < 0x00 | sym.value > 0xff)
+      cli_error("opcodes for custom instructions must be in the range 0x00-0xff", argv[0]);
+    bool redefined;
+    append_symbol(sym, &custom_opcodes, &redefined);
+    if (redefined)
+      cli_error("duplicate custom instruction instruction definitions are not allowed", argv[0]);
   }
 
   if (argc - optind != 1)
@@ -204,7 +235,8 @@ int main(int argc, char **argv) {
     return 0;
   }
   Symbols vars = {0};
-  if (!desugar(&arena, &toks, &vars, &error, pp_stage, verbose)) check_error(&error);
+  if (!desugar(&arena, &toks, &vars, &error, pp_stage, verbose,
+        &machine)) check_error(&error);
   if (mode == MODE_PREPROCESS) {
     show_ir(&toks, mode, raw_tokens, dump_syms, argv[0], verbose);
     return 0;
@@ -216,7 +248,7 @@ int main(int argc, char **argv) {
   FILE *out = get_handle(output, argv[0], false);
 
   if (!assemble(out, &syms, &vars, &toks, &error, &custom_opcodes,
-        verbose))
+        verbose, &machine))
     check_error(&error);
 
   long main_addr;
@@ -229,6 +261,8 @@ int main(int argc, char **argv) {
     dump_symbols(&vars, syms_out);
     fprintf(syms_out, "\n");
     dump_symbols(&syms, syms_out);
+    fprintf(syms_out, "\n");
+    dump_symbols(&machine, syms_out);
   }
   
   if (out != stdout) fclose(out);
