@@ -36,7 +36,7 @@ run: $(TARGET)
 
 .PHONY: test
 test: $(TARGET) | build
-	stdbuf -oL $(TARGET) -r demos/tests.cvm -m s6.txt 2>&1 | tee build/tests.txt
+	stdbuf -oL $(TARGET) -r demos/tests.cvm 2>&1 | tee build/tests.txt
 
 .PHONY: dbg
 dbg: $(TARGET)
