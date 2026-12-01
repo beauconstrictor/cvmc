@@ -1,5 +1,5 @@
-#ifndef PREPROCESSOR_H
-#define PREPROCESSOR_H
+#ifndef DESUGARER_H
+#define DESUGARER_H
 
 #include "tokeniser.h"
 #include "parser.h"
@@ -11,4 +11,4 @@
 bool desugar(Arena *arena, Tokens *toks, Symbols *syms,
     Error *error, int stage, bool verbose, Symbols *machine);
 
-#endif // PREPROCESSOR_H
+#endif // DESUGARER_H
