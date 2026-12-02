@@ -118,6 +118,9 @@ var errno: 2
   drop nip
 }
 
+-- TODO: completely broken for large numbers
+-- TODO: make this unsigned, as it would be pointless to have it
+--       supported negative numbers anywy, as it would just set errno
 {:sqrt* <a -- a'>
   var low: int
   var high: int

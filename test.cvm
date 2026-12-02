@@ -1,9 +1,18 @@
 import basic
 import io
 
-enum point: (x, y)
+var i: int
 
 {:main
-  var p: point
-  
+  (put 1 i)
+
+  (while {(lt (get i) 100)} {
+    (puti (get i))
+    (putc ' ')
+    (puti (sqrt (pow (get i) 2)))
+    (putc ' ')
+    (puti (pow (get i) 2))
+    putl
+    (do {inc} i)
+  })
 }

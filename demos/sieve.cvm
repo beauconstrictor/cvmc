@@ -1,22 +1,27 @@
 import basic
 import io
 
+-- TODO: (sqrt) isn't popping its stack frame. that means this program
+--       doesn't work if the variables here are locals, and produces
+--       'dangling stack frames' currently.
+
 const limit      = 1000
 
 {:main
   var sieve[limit]: bool
 
-  var lim_sqrt: int
-
   var i: int
   var j: int
 
-  (puts "calculating primes up to ") (puti limit)
+  var sqrt_limit: int
+
+  (put (sqrt limit) sqrt_limit)
+
+  (puts "calculating primes up to ") (puti limit) 
 
   (put 2 i)
-  (put (sqrt limit) lim_sqrt)
 
-  (while {(lt (get i) (get lim_sqrt))} {
+  (while {(lt (get i) (get sqrt_limit))} {
     (if (not (load (at sieve bool (get i)))) {
       (put (pow (get i) 2) j)
       (while {(lt (get j) limit)} {
@@ -25,7 +30,7 @@ const limit      = 1000
       })
     })
 
-    (puts ".")
+    (putc '.')
 
     (do {inc} i)
   })
