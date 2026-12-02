@@ -30,8 +30,10 @@
 
 bool deparenthesise(Tokens *toks, Error *error) {
   Tokens prefix_words = create_tokens();
+  
+  size_t i = 0;
 
-  for (size_t i = 0; i < toks->count; i++) {
+  while (i < toks->count) {
     Token tok = toks->items[i];
 
     if (tok.kind == TOKEN_LPARA) {
@@ -41,7 +43,7 @@ bool deparenthesise(Tokens *toks, Error *error) {
       if (!append_token(toks->items[i+1], &prefix_words)) return false;
       if (!remove_token(toks, i)) return false;
       if (!remove_token(toks, i)) return false;
-      i -= 2;
+      i--;
     } else if (tok.kind == TOKEN_RPARA) {
       if (!remove_token(toks, i--)) return false;
       if (prefix_words.count == 0)
@@ -55,6 +57,8 @@ bool deparenthesise(Tokens *toks, Error *error) {
         return false;
       if (!insert_token(toks, i+1, word)) return false;
 
+      i += 2;
+    } else {
       i++;
     }
   }
