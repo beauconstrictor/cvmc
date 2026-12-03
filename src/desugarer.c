@@ -251,7 +251,14 @@ bool descopify(Arena *arena, Tokens *toks, Error *error, size_t start,
 bool substitute(Arena *arena, Tokens *toks, Symbols *syms) {
   for (size_t i = 0; i < toks->count; i++) {
     Token tok = toks->items[i];
+
     if (tok.kind != TOKEN_WORD) continue;
+
+    bool has_prev = toks->count >= i;
+    if (has_prev) {
+      Token prev = toks->items[i-1];
+      if (prev.kind == TOKEN_VAR) continue;
+    }
 
     long value;
     if (!lookup_symbol(tok.start, tok.length, syms, &value)) continue;
@@ -693,9 +700,10 @@ bool desymbolise(Arena *arena, Tokens *toks, Symbols *syms,
 
     if (toks->count < i + 4
         || toks->items[i+1].kind != TOKEN_WORD
-        || toks->items[i+2].kind != TOKEN_ASSIGN
-        || toks->items[i+3].kind != TOKEN_NUMBER)
+        || toks->items[i+2].kind != TOKEN_ASSIGN)
       GIVE_ERROR("expected assignment after " CONST_WORD, tok);
+    if (toks->items[i+3].kind != TOKEN_NUMBER)
+      GIVE_ERROR_WITH_LEXEME("expected a number after '=' but got '%.*s'", toks->items[i+3]);
 
     Token lval  = toks->items[i+1];
     Token rval = toks->items[i+3];
