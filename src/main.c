@@ -34,12 +34,12 @@
              "Options:\n" \
              "\t-h     Show this message and exit\n" \
              "\t-v     Show version number and license information\n" \
-             "\t-V     Show verbose compiler output\n" \
-             "\t-t     Format IR as raw tokens\n" \
-             "\t-s     File to write a table of function addresses to\n" \
-             "\t-o     File to write binary or IR to\n" \
-             "\t-d     Maximum allowed call stack depth in the interpreter\n" \
-             "\t-m     File to read machine definition from (default: 's6')\n" \
+             "\t-V     Enable ouptut\n" \
+             "\t-t     When displaying IR, format as raw tokens\n" \
+             "\t-s:    File to write a table of symbols values, sizes and lengths and assembled function addresses to\n" \
+             "\t-o:    File to write binary/IR to\n" \
+             "\t-d     Debugger's maximum call stack depth\n" \
+             "\t-m:    Machine definition file to use. Defaults to S6 if unspecified.\n" \
              "Modes:\n" \
              "\t-l     Stop compilation after lexing\n" \
              "\t-pX    Stop compilation after a specific desugaring stage (0 for all)\n" \
