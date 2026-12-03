@@ -3,8 +3,6 @@ import io
 
 var i: int
 
-const n = 2
-
 {:main
   (put 1 i)
 

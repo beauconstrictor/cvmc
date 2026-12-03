@@ -2,12 +2,12 @@
  * desugaring steps:
  *
  * 1.       deimportation: insert the contents of imported files (namespacing in the future?)
- * 2.     desymbolisation: remove constants (resolve to their values)
- * 3.       deenumeration: replace all enum statements with consts
- * 4.         destruction: replace all struct statements with consts and definitions
- * 5.  deparenthesisation: convert prefix expressions to postfix
- * 6.   destringification: convert string literals to blocks containing immediate bytes
- * 7.     descopification: give all variables global names from their positions
+ * 2.     descopification: give all variables global names from their positions
+ * 3.     desymbolisation: remove constants (resolve to their values)
+ * 4.       deenumeration: replace all enum statements with consts
+ * 5.         destruction: replace all struct statements with consts and definitions
+ * 6.  deparenthesisation: convert prefix expressions to postfix
+ * 7.   destringification: convert string literals to blocks containing immediate bytes
  * 8.     deglobalisation: statically allocate spaces for global variables
  * 9.      delocalisation: introduce stack frames for local variables
  * 10.  deanonymification: extract nested anonymous blocks into the global scope
@@ -1103,6 +1103,11 @@ bool desugar(Arena *arena, Tokens *toks, Symbols *syms,
   if (!deimport(arena, toks, error))          return false;
   if (stage == i++)                           return true;
 
+  VERBOSE("desugarer", "desugaring lexical scopes...");
+  if (!descopify(arena, toks, error, 0, "",
+        false))                               return false;
+  if (stage == i++)                           return true;
+
   VERBOSE("desugarer", "desugaring constants...");
   if (!desymbolise(arena, toks, syms, error)) return false;
   if (stage == i++)                           return true;
@@ -1121,11 +1126,6 @@ bool desugar(Arena *arena, Tokens *toks, Symbols *syms,
 
   VERBOSE("desugarer", "desugaring string literals...");
   if (!destringify(arena, toks, error))       return false;
-  if (stage == i++)                           return true;
-
-  VERBOSE("desugarer", "desugaring lexical scopes...");
-  if (!descopify(arena, toks, error, 0, "",
-        false))                               return false;
   if (stage == i++)                           return true;
 
   VERBOSE("desugarer", "desugaring global variables...");
