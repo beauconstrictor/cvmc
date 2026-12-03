@@ -168,6 +168,12 @@ bool descopify(Arena *arena, Tokens *toks, Error *error, size_t start,
 
   int nesting = 0;
 
+  // gathers all definitions in the scope and prefixes the name with
+  // the scope's name. then substitutes this new name to all
+  // references of the variable, except where a variable with the same
+  // name has been defined in a descendant scope that that reference
+  // is in. then recursively processes all nested scopes.
+
   for (size_t i = start; i < toks->count; i++) {
     Token *tok = toks->items + i;
 
