@@ -808,7 +808,6 @@ bool deglobalise(Arena *arena, Tokens *toks, Symbols *syms,
 
     if (tok->kind != TOKEN_WORD) continue;
 
-
     if (!has_next) continue;
 
     bool is_size = next->length == 4 && memcmp(next->start, "size", 4) == 0;
