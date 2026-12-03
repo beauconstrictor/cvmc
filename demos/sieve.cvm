@@ -1,18 +1,18 @@
 import basic
 import io
 
--- TODO: (sqrt) isn't popping its stack frame. that means this program
---       doesn't work if the variables here are locals, and produces
---       'dangling stack frames' currently.
+-- TODO: something is going on here. so far, all i can tell is that
+--       it works if the variables are static, but not local. i have
+--       checked and the stack frames seem to be pushed and popped
+--       correctly. i suspect either __ref-local itself, or the
+--       desugarer's insertion of it is at fault. 
 
 const limit      = 100
 
 {:main
   var sieve[limit]: bool
-
   var i: int
   var j: int
-
   var sqrt_limit: int
 
   (put (sqrt limit) sqrt_limit)
@@ -38,6 +38,8 @@ const limit      = 100
   putl
 
   (put 2 i)
+
+  (throw "done")
 
   (while {(lt (get i) limit)} {
     (if (not (load (at sieve bool (get i)))) {
