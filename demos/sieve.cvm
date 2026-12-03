@@ -5,7 +5,7 @@ import io
 --       doesn't work if the variables here are locals, and produces
 --       'dangling stack frames' currently.
 
-const limit      = 1000
+const limit      = 100
 
 {:main
   var sieve[limit]: bool

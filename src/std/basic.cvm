@@ -31,7 +31,7 @@ const callable = 2
 -- single error-handling block that supports errors std, 3rd-party
 -- libraries, and your own code, all at once.
 
-enum errno-t: (success, div-zero)
+enum errno-t: (success, div-zero, root-neg)
 var errno: 2
 
 {:if* <condition true -- > (if-else {})}
@@ -118,29 +118,35 @@ var errno: 2
   drop nip
 }
 
--- TODO: completely broken for large numbers
--- TODO: make this unsigned, as it would be pointless to have it
---       supported negative numbers anywy, as it would just set errno
-{:sqrt* <a -- a'>
-  var low: int
-  var high: int
-  var n: int
+{:sqrt* <a -- a'> <!root-neg>
+  var n: int   (put n)
+  var i: int   (put 0 i)
 
-  (put 0 low)
-  (put dup n)
-  (put high)
-
-  (while {(lt (get low) (get high))} {
-    (div (inc (add (get low) (get high))) 2)
-
-    (if-else (le (pow dup 2) (get n)) {
-      (put low)
-    } {
-      (put dec high)
+  (if-else (lt (get n) 0) {
+    (put errno-t.root-neg errno)
+  } {
+    (while {(le (mul (inc (get i)) dup) (get n))} {
+      (do {inc} i)
     })
   })
 
-  (get low)
+  (get i)
+}
+
+{:nroot* <a n -- a'> <!root-neg>
+  var exp: int (put exp)
+  var n: int   (put n)
+  var i: int   (put 0 i)
+
+  (if-else (lt (get n) 0) {
+    (put errno-t.root-neg errno)
+  } {
+    (while {(le (pow (inc (get i)) (get exp)) (get n))} {
+      (do {inc} i)
+    })
+  })
+
+  (get i)
 }
 
 {:__udiv-mod <a b -- a/b a%b>
@@ -160,8 +166,8 @@ var errno: 2
     drop
   })
 }
-{:udiv* <a b -- a/b> <sets errno> (drop __udiv-mod)}
-{:umod* <a b -- a%b> <sets errno> (drop (swap __udiv-mod))}
+{:udiv* <a b -- a/b> <!div-zero> (drop __udiv-mod)}
+{:umod* <a b -- a%b> <!div-zero> (drop (swap __udiv-mod))}
 
 {:__div-mod
   (if-else (eq dup 0) {
@@ -188,8 +194,8 @@ var errno: 2
     (swap (set-sgn rot rot swap))
   })
 }
-{:div* <a b -- a/b> <sets errno> (drop __div-mod)}
-{:mod* <a b -- a%b> <sets errno> (drop (swap __div-mod))}
+{:div* <a b -- a/b> <!div-zero> (drop __div-mod)}
+{:mod* <a b -- a%b> <!div-zero> (drop (swap __div-mod))}
 
 var __locals[1024]: byte
 var __locals-len: size-t

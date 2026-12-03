@@ -21,7 +21,7 @@ syntax keyword cvm_keyword
 syntax keyword cvm_builtin
       \ call
       \ neg abs sgn set-sgn
-      \ add sub inc dec mul div udiv mod umod pow
+      \ add sub inc dec mul div udiv mod umod pow sqrt nroot
       \ shl shr b-not b-and b-nand b-or b-nor b-xor
       \ gt lt ge le eq ne ucmp
       \ min max clamp
@@ -38,7 +38,7 @@ syntax keyword cvm_type
       \ int uint i16 u16 ptr callable str errno-t size-t
 
 syntax keyword cvm_enum
-      \ errno-t.success errno-t.div-zero
+      \ errno-t.success errno-t.div-zero errno-t.root-neg
 
 highlight link cvm_loop Repeat
 highlight link cvm_if Conditional
