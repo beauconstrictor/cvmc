@@ -3,6 +3,9 @@ import io
 
 var i: int
 
+const n = 5
+var n: int
+
 {:main
   (put 1 i)
 

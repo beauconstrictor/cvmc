@@ -794,7 +794,7 @@ bool deglobalise(Arena *arena, Tokens *toks, Symbols *syms,
     if (!append_token_symbol(syms, &lval, allocator, &redefined)) return false;
 
     if (redefined)
-      GIVE_ERROR_WITH_LEXEME("'%.*s' is already defined", tok);
+      GIVE_ERROR_WITH_LEXEME("'%.*s' is already defined", lval);
 
     allocator += size;
   }
