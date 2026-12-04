@@ -254,7 +254,7 @@ bool substitute(Arena *arena, Tokens *toks, Symbols *syms) {
 
     if (tok.kind != TOKEN_WORD) continue;
 
-    bool has_prev = toks->count >= i;
+    bool has_prev = i > 0;
     if (has_prev) {
       Token prev = toks->items[i-1];
       if (prev.kind == TOKEN_VAR) continue;
@@ -387,6 +387,10 @@ static bool delocalise_inner(Arena *arena, Tokens *toks, Error *error,
 
     if (redefined)
       GIVE_ERROR_WITH_LEXEME("variable '%.*s' is already defined", tok);
+  }
+
+  for (size_t x = 0; x < offsets.count; x++) {
+      offsets.items[x].value = total_size - offsets.items[x].value;
   }
 
   // if the size of the entire stack frame is > 0, we do a
