@@ -105,7 +105,7 @@ var errno: 2
 }
 
 {:pow* <a b -- a^b> <!pow-neg>
-  (if-else {(lt dup 0)} {
+  (if-else (lt dup 0) {
     (put errno-t.pow-neg errno) 
     drop
   } {
@@ -202,6 +202,8 @@ var errno: 2
 
 var __locals[1024]: byte
 var __locals-len: size-t
+
+-- TODO: make it automatically zero-initialise new frames
 
 {:__push-frame* <size -- >
   (get __locals-len)
