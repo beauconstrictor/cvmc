@@ -1,6 +1,5 @@
-import basic
 import io
 
 {:main
-  (puts "Hello, world!") putl
+  (io.puts "Hello, world!\n")
 }

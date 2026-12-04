@@ -22,16 +22,23 @@ syntax keyword cvm_builtin
       \ call
       \ neg abs sgn set-sgn
       \ add sub inc dec mul div udiv mod umod pow sqrt nroot
-      \ shl shr b-not b-and b-nand b-or b-nor b-xor
+      \
+      \ bit.shl bit.shr bit.b-not bit.b-and bit.b-nand bit.b-or bit
+      \ b-nor bit.b-xor
+      \
       \ gt lt ge le eq ne ucmp
       \ min max clamp
       \ not and nand or nor xor 
       \ dup drop swap over rot nip tuck
+      \
       \ clear-errno check-errno
-      \ putc puti puti putu puts putl putb
-      \ gets getc geti
-      \ slen send scpy scmp
-      \ isdigit islower isupper isalpha isalnum isspace
+      \
+      \ io.putc io.puti io.puti io.putu io.puts io.putl io.putb
+      \ io.gets io.getc io.geti
+      \
+      \ str.length str.end str.copy str.cmp
+      \
+      \ is.digit is.lower is.upper is.alpha is.alnum is.space
 
 syntax keyword cvm_type
       \ char byte bool i8 u8

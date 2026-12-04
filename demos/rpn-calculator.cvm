@@ -1,4 +1,3 @@
-import basic
 import str
 import bit
 import io
@@ -65,7 +64,7 @@ var op-stack: stack
 }
 
 {:execute-token <token -- end> <sets errno>
-  (geti dup)
+  (io.geti dup)
   rot rot
   tuck
   
@@ -79,13 +78,13 @@ var op-stack: stack
     (if (eq dup '^') {(push (pow pop pop swap))})
     (if (eq dup '/') {(push (div pop pop swap))})
     (if (eq dup '%') {(push (mod pop pop swap))})
-    (if (eq dup '<') {(push (shl pop pop swap))})
-    (if (eq dup '>') {(push (shr pop pop swap))})
-    (if (eq dup '&') {(push (b-and pop pop swap))})
-    (if (eq dup '|') {(push (b-or pop pop swap))})
-    (if (eq dup 'x') {(push (b-xor pop pop swap))})
+    (if (eq dup '<') {(push (bit.shl pop pop swap))})
+    (if (eq dup '>') {(push (bit.shr pop pop swap))})
+    (if (eq dup '&') {(push (bit.b-and pop pop swap))})
+    (if (eq dup '|') {(push (bit.b-or pop pop swap))})
+    (if (eq dup 'x') {(push (bit.b-xor pop pop swap))})
 
-    (if (eq dup '~') {(push (b-not pop))})
+    (if (eq dup '~') {(push (bit.b-not pop))})
 
     (if-else (eq '\0') {drop 0} {inc})
   } {
@@ -102,27 +101,26 @@ var op-stack: stack
   }))
 
   (if-else (check-errno) {
-    (puts "error") putl
+    (io.puts "error!\n")
   } {
     pop
     init-stack
     (push dup)
-    (putc '=') puti putl
+    (io.putc '=') io.puti io.putl
   })
 }
 
 {:main
   init-stack
 
-  (puts "cvmc/demos - RPN Calculator") putl
-  (puts "Type 'help' for help.") putl
-  putl
+  (io.puts "cvmc/demos - RPN Calculator\n")
+  (io.puts "Type 'help' for help.\n\n")
 
   (forever {
-    (puts prompt)
-    (gets buf (size buf))
-    (if-else (scmp buf "help") {
-      (puts help)
+    (io.puts prompt)
+    (io.gets buf (size buf))
+    (if-else (str.cmp buf "help") {
+      (io.puts help)
     } {
       (evaluate buf)
     })

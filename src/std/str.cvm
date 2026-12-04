@@ -1,7 +1,7 @@
-{:send <s -- end> (while {getc} {}) dec}
-{:slen <s -- len> (sub dup send swap)}
+{:end <s -- end> (do-while {(load dup) swap inc swap}) dec}
+{:length <s -- len> (sub dup end swap)}
 
-{:scpy <src dst -- >
+{:copy <src dst -- >
   var dst: str
   (put dst)
 
@@ -11,8 +11,8 @@
   })
 }
 
-{:scmp <a b -- eq> 
-  (if-else (ne (slen over) (slen over)) {
+{:cmp <a b -- eq> 
+  (if-else (ne (length over) (length over)) {
     drop drop
     false
   } {
@@ -21,7 +21,7 @@
       (eq (load over) (load over))
     })
     drop
-    (ge (send (dup dec)))
+    (ge (end (dup dec)))
   })
 }
 
