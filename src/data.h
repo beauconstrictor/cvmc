@@ -1,7 +1,7 @@
 #ifndef DATA_H
 #define DATA_H
 
-#include "../build/basic.h"
+#include "../build/prelude.h"
 #include "../build/bit.h"
 #include "../build/str.h"
 #include "../build/is.h"

@@ -1,23 +1,23 @@
 import io
 
-const limit = 1000
+const n = 1000
 
 {:main
-  var sieve[limit]: bool
+  var sieve[n]: bool
   var i: int
   var j: int
-  var sqrt_limit: int
+  var sqrt_n: int
 
-  (put (sqrt limit) sqrt_limit)
+  (put (sqrt n) sqrt_n)
 
-  (io.puts "calculating primes up to ") (io.puti limit) 
+  (io.puts "calculating primes up to ") (io.puti n) 
 
   (put 2 i)
 
-  (while {(le (get i) (get sqrt_limit))} {
+  (while {(le (get i) (get sqrt_n))} {
     (if (not (load (at sieve bool (get i)))) {
       (put (pow (get i) 2) j)
-      (while {(lt (get j) limit)} {
+      (while {(lt (get j) n)} {
         (store true (at sieve bool (get j)))
         (do {(add (get i))} j)
       })
@@ -32,7 +32,7 @@ const limit = 1000
 
   (put 2 i)
 
-  (while {(lt (get i) limit)} {
+  (while {(lt (get i) n)} {
     (if (not (load (at sieve bool (get i)))) {
       (io.puti (get i)) io.putl
     })

@@ -1,3 +1,6 @@
+-- this is the 'prelude', so it is automatically imported in all
+-- programs, without namespacing.
+
 const true = 1
 const false = 0
 
@@ -119,8 +122,8 @@ var errno: 2
 }
 
 {:sqrt* <a -- a'> <!root-neg>
-  var n: int   (put n)
-  var i: int   (put 0 i)
+  var n: int (put n)
+  var i: int (put 0 i)
 
   (if-else (lt (get n) 0) {
     (put errno-t.root-neg errno)

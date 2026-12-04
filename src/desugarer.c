@@ -1062,7 +1062,7 @@ char *read_module(Arena *arena, const char *path) {
         is_std = true; \
       }
 
-  STD_MODULE(basic)
+  STD_MODULE(prelude)
   STD_MODULE(bit)
   STD_MODULE(str)
   STD_MODULE(is)
@@ -1101,7 +1101,8 @@ bool import(Arena *arena, Tokens *toks, Symbols *imported,
   if (source == NULL) return false;
 
   if (!lexer(source, path, &new_toks, error)) return false;
-  if (perform_namespacing) namespace(arena, &new_toks, name, len);
+  if (perform_namespacing)
+    if (!namespace(arena, &new_toks, name, len)) return false;
 
   for (size_t x = 0; x < new_toks.count; x++) {
     Token subtok = new_toks.items[x];
@@ -1117,7 +1118,7 @@ bool deimport(Arena *arena, Tokens *toks, Error *error) {
   Symbols imported = {0};
   Tokens required = {0};
 
-  import(arena, toks, &imported, "basic", 5, 0, error, false);
+  if (!import(arena, toks, &imported, "prelude", 7, 0, error, false)) return false;
 
   size_t i = 0;
   while (i < toks->count) {
@@ -1130,8 +1131,7 @@ bool deimport(Arena *arena, Tokens *toks, Error *error) {
       if (!has_next || next.kind != TOKEN_WORD)
         GIVE_ERROR_WITH_LEXEME("expected module name after '%.*s'", tok);
 
-      insert_token(&required, 0, next);
-
+      if (!insert_token(&required, 0, next)) return false;
       if (!remove_token(toks, i)) return false;
       if (!remove_token(toks, i)) return false;
       continue;
