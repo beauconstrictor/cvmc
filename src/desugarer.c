@@ -28,6 +28,67 @@
 
 #include "desugarer.h"
 
+bool namespace(Arena *arena, Tokens *toks, const char *namespace, size_t len) {
+  if (strlen(namespace) == 0) return true;
+
+  Symbols syms = {0};
+
+  for (size_t i = 0; i < toks->count; i++) {
+    Token *tok = toks->items + i;
+    Token *name = NULL;
+
+    if (tok->kind == TOKEN_IMPORT) {
+      i++;
+      continue;
+    }
+
+    switch (tok->kind) {
+      case TOKEN_DEFINITION:
+        name = tok;
+        break;
+
+      case TOKEN_VAR:
+      case TOKEN_ENUM:
+      case TOKEN_CONST:
+      case TOKEN_STRUCT:
+        if (i + 1 < toks->count)
+            name = &toks->items[i + 1];
+        break;
+
+      default:
+        continue;
+    }
+
+    append_token_symbol(&syms, name, 0, NULL);
+    char *namespaced = arena_sprintf(arena, "%.*s.%.*s", (int)len,
+        namespace, (int)name->length, name->start);
+    if (namespaced == NULL) return false;
+    name->start = namespaced;
+    name->length = strlen(namespaced);
+  }
+
+  size_t nesting = 0;
+
+  for (size_t i = 0; i < toks->count; i++) {
+    Token *tok = toks->items + i;
+
+    if (tok->kind == TOKEN_LBRACE) nesting++;
+    if (tok->kind == TOKEN_RBRACE) nesting--;
+
+    if (tok->kind != TOKEN_WORD) continue;
+    if (nesting == 0) continue;
+    if (!lookup_symbol(tok->start, tok->length, &syms, NULL)) continue;
+
+    char *namespaced = arena_sprintf(arena, "%.*s.%.*s", (int)len,
+        namespace, (int)tok->length, tok->start);
+    if (namespaced == NULL) return false;
+    tok->start = namespaced;
+    tok->length = strlen(namespaced);
+  }
+
+  return true;
+}
+
 bool deparenthesise(Tokens *toks, Error *error) {
   Tokens prefix_words = create_tokens();
   
@@ -389,6 +450,9 @@ static bool delocalise_inner(Arena *arena, Tokens *toks, Error *error,
       GIVE_ERROR_WITH_LEXEME("variable '%.*s' is already defined", tok);
   }
 
+  // __ref-local measures offsets from the end of the frame but , as
+  // of now, we have recorded them from the start, so we reverse them
+  // here
   for (size_t x = 0; x < offsets.count; x++) {
       offsets.items[x].value = total_size - offsets.items[x].value;
   }
@@ -1015,7 +1079,8 @@ char *read_module(Arena *arena, const char *path) {
 }
 
 bool import(Arena *arena, Tokens *toks, Symbols *imported,
-    const char *name, size_t len, size_t position, Error *error) {
+    const char *name, size_t len, size_t position, Error *error,
+    bool perform_namespacing) {
   char *path = arena_alloc(arena, PATH_MAX);
   if (path == NULL) return false;
   Tokens new_toks = {0};
@@ -1036,6 +1101,7 @@ bool import(Arena *arena, Tokens *toks, Symbols *imported,
   if (source == NULL) return false;
 
   if (!lexer(source, path, &new_toks, error)) return false;
+  if (perform_namespacing) namespace(arena, &new_toks, name, len);
 
   for (size_t x = 0; x < new_toks.count; x++) {
     Token subtok = new_toks.items[x];
@@ -1050,6 +1116,8 @@ bool deimport(Arena *arena, Tokens *toks, Error *error) {
 
   Symbols imported = {0};
   Tokens required = {0};
+
+  import(arena, toks, &imported, "basic", 5, 0, error, false);
 
   size_t i = 0;
   while (i < toks->count) {
@@ -1082,7 +1150,8 @@ bool deimport(Arena *arena, Tokens *toks, Error *error) {
     if (!remove_token(toks, i)) return false;
     if (!remove_token(toks, i)) return false;
 
-    if (!import(arena, toks, &imported, next.start, next.length, i, error)) 
+    if (!import(arena, toks, &imported, next.start, next.length, i,
+          error, true)) 
       GIVE_ERROR_WITH_LEXEME("failed to import '%.*s'", next);
   }
 

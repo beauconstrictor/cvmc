@@ -1,10 +1,9 @@
-require basic
+{:putc <c -- > __putc}
+{:puts <s -- > (while {(dup getc)} {putc}) drop drop}
+{:putb <b -- > (if-else {(puts "true")} {(puts "false")})}
+{:putl < -- > (putc '\n')}
 
-{:puts* <s -- > (while {(dup getc)} {putc}) drop drop}
-{:putb* <b -- > (if-else {(puts "true")} {(puts "false")})}
-{:putl* < -- > (putc '\n')}
-
-{:puti* <n -- >
+{:puti <n -- >
   (if (lt dup 0) {
     (putc '-')
   })
@@ -21,17 +20,18 @@ require basic
   })
 }
 
-{:putu* <n -- >
+{:putu <n -- >
   (if (gt (ucmp dup 9)) {
     (puti (udiv dup 10))
   })
   (putc (add (umod 10) '0'))
 }
 
-{:__isdigit* <c -- c'> (and (ge dup '0') (le over '9')) nip}
+{:__isdigit <c -- c'> (and (ge dup '0') (le over '9')) nip}
 
-{:getc* <buf -- after c> (load dup) swap inc swap}
-{:geti* <buf -- after i>
+{:gets <buf size -- > __gets}
+{:getc <buf -- after c> (load dup) swap inc swap}
+{:geti <buf -- after i>
   var acc: int
   var is-neg: bool
   var is-hyphen: bool

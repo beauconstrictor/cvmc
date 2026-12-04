@@ -1,13 +1,6 @@
-import basic
 import io
 
--- TODO: something is going on here. so far, all i can tell is that
---       it works if the variables are static, but not local. i have
---       checked and the stack frames seem to be pushed and popped
---       correctly. i suspect either __ref-local itself, or the
---       desugarer's insertion of it is at fault. 
-
-const limit      = 100
+const limit = 1000
 
 {:main
   var sieve[limit]: bool
@@ -17,7 +10,7 @@ const limit      = 100
 
   (put (sqrt limit) sqrt_limit)
 
-  (puts "calculating primes up to ") (puti limit) 
+  (io.puts "calculating primes up to ") (io.puti limit) 
 
   (put 2 i)
 
@@ -26,27 +19,22 @@ const limit      = 100
       (put (pow (get i) 2) j)
       (while {(lt (get j) limit)} {
         (store true (at sieve bool (get j)))
-        (get j)
-        (get i)
-        add
-        (put j)
+        (do {(add (get i))} j)
       })
     })
 
-    (putc '.')
+    (io.putc '.')
 
-    (get i)
-    inc
-    (put i)
+    (do {inc} i)
   })
 
-  putl
+  io.putl
 
   (put 2 i)
 
   (while {(lt (get i) limit)} {
     (if (not (load (at sieve bool (get i)))) {
-      (puti (get i)) putl
+      (io.puti (get i)) io.putl
     })
     (do {inc} i)
   })

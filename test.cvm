@@ -1,12 +1,11 @@
-import basic
-import io
+const int = 2
 
-var i: int
+var what: int
+
+{:__start
+  main test
+}
 
 {:main
-  (put 1 i)
-
-  (while {(lt (get i) 100)} {
-    (puti (sqrt 32400)) putl
-  })
+  what
 }

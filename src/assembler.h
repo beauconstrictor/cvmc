@@ -60,8 +60,8 @@
   X("load",    OPCODE_LOAD)  \
   X("store",   OPCODE_STORE) \
                              \
-  X("putc",    OPCODE_PUTC)  \
-  X("gets",    OPCODE_GETS)  \
+  X("__putc",    OPCODE_PUTC)  \
+  X("__gets",    OPCODE_GETS)  \
                              \
   X("throw",   OPCODE_THROW) \
   X("break",   OPCODE_BREAK) \

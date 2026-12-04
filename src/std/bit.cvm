@@ -1,7 +1,5 @@
-require basic
-
-{:shl* <n count -- n shl count> (mul (pow 2 swap))}
-{:shr* <n count -- n shr count> (udiv (pow 2 swap))}
+{:shl <n count -- n shl count> (mul (pow 2 swap))}
+{:shr <n count -- n shr count> (udiv (pow 2 swap))}
 
 {:__bitwise <a b op -- n>
   var op: callable
@@ -37,9 +35,9 @@ require basic
 }
 
 {:b-not <n -- ~n> (sub neg 1)}
-{:b-and* <a b -- a b-and b>   (__bitwise {and})}
-{:b-nand* <a b -- a b-nand b> (__bitwise {nand})}
-{:b-or* <a b -- a b-or b>     (__bitwise {or})}
-{:b-nor* <a b -- a b-nor b>   (__bitwise {nor})}
-{:b-xor* <a b -- a b-xor b>   (__bitwise {xor})}
+{:b-and <a b -- a b-and b>   (__bitwise {and})}
+{:b-nand <a b -- a b-nand b> (__bitwise {nand})}
+{:b-or <a b -- a b-or b>     (__bitwise {or})}
+{:b-nor <a b -- a b-nor b>   (__bitwise {nor})}
+{:b-xor <a b -- a b-xor b>   (__bitwise {xor})}
 
