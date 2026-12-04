@@ -46,6 +46,7 @@ syntax keyword cvm_type
 
 syntax keyword cvm_enum
       \ errno-t.success errno-t.div-zero errno-t.root-neg
+      \ errno-t.pow-neg
 
 highlight link cvm_loop Repeat
 highlight link cvm_if Conditional

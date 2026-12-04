@@ -31,7 +31,7 @@ const callable = 2
 -- single error-handling block that supports errors std, 3rd-party
 -- libraries, and your own code, all at once.
 
-enum errno-t: (success, div-zero, root-neg)
+enum errno-t: (success, div-zero, root-neg, pow-neg)
 var errno: 2
 
 {:if* <condition true -- > (if-else {})}
@@ -90,7 +90,6 @@ var errno: 2
   })
 }
 
--- signed AND unsigned
 {:mul* <a b -- a*b>
   (if (gt over over) {swap})
 
@@ -105,17 +104,21 @@ var errno: 2
   drop nip
 }
 
--- i believe this is signed and unsigned. deserves THOROUGH testing
-{:pow* <a b -- a^b>
-  (swap 1)
+{:pow* <a b -- a^b> <!pow-neg>
+  (if-else {(lt dup 0)} {
+    (put errno-t.pow-neg errno) 
+    drop
+  } {
+    (swap 1)
 
-  (while {dup} {
-    rot rot
-    swap dup rot mul
-    rot dec
+    (while {dup} {
+      rot rot
+      swap dup rot mul
+      rot dec
+    })
+    
+    drop nip
   })
-  
-  drop nip
 }
 
 {:sqrt* <a -- a'> <!root-neg>
