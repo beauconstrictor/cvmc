@@ -1,6 +1,3 @@
--- this is the 'prelude', so it is automatically imported in all
--- programs, without namespacing.
-
 const true = 1
 const false = 0
 
