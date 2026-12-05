@@ -1,6 +1,9 @@
 {:shl <n count -- n shl count> (mul (pow 2 swap))}
 {:shr <n count -- n shr count> (udiv (pow 2 swap))}
 
+{:sl1 <n -- n shl count> (mul 2)}
+{:sr1 <n -- n shr count> (udiv 2)}
+
 {:__bitwise <a b op -- n>
   var op: func
   var a: int
@@ -26,8 +29,8 @@
     })
 
     (do {(add dup)} weight)
-    (do {(shr 1)} a)
-    (do {(shr 1)} b)
+    (do {(sr1)} a)
+    (do {(sr1)} b)
     (do {inc} i)
   })
 

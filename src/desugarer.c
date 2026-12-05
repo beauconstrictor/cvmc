@@ -34,9 +34,16 @@ bool namespace(Arena *arena, Tokens *toks, const char *namespace, size_t len) {
 
   Symbols syms = {0};
 
+  size_t nesting = 0;
+
   for (size_t i = 0; i < toks->count; i++) {
     Token *tok = toks->items + i;
     Token *name = NULL;
+
+    if (tok->kind == TOKEN_LBRACE) nesting++;
+    if (tok->kind == TOKEN_RBRACE) nesting--;
+
+    if (nesting > 0 && tok->kind != TOKEN_DEFINITION) continue;
 
     if (tok->kind == TOKEN_IMPORT) {
       i++;
@@ -68,16 +75,11 @@ bool namespace(Arena *arena, Tokens *toks, const char *namespace, size_t len) {
     name->length = strlen(namespaced);
   }
 
-  size_t nesting = 0;
 
   for (size_t i = 0; i < toks->count; i++) {
     Token *tok = toks->items + i;
 
-    if (tok->kind == TOKEN_LBRACE) nesting++;
-    if (tok->kind == TOKEN_RBRACE) nesting--;
-
     if (tok->kind != TOKEN_WORD) continue;
-    if (nesting == 0) continue;
     if (!lookup_symbol(tok->start, tok->length, &syms, NULL)) continue;
 
     char *namespaced = arena_sprintf(arena, "%.*s.%.*s", (int)len,
@@ -247,10 +249,9 @@ bool descopify(Arena *arena, Tokens *toks, Error *error, size_t start,
     Token *prev;
     if (has_prev) prev = toks->items + i-1;
 
-    if (tok->kind == TOKEN_LBRACE)
-      nesting++;
-    if (tok->kind == TOKEN_RBRACE)
-      nesting--;
+    if (tok->kind == TOKEN_LBRACE) nesting++;
+    if (tok->kind == TOKEN_RBRACE) nesting--;
+
     if (nesting < 0) break;
     if (nesting == 0) shadowed = (Symbols){0};
 
@@ -451,7 +452,7 @@ bool is_a_reflection(Token *tok) {
 
   CHECK_FUNCTION("width")
   CHECK_FUNCTION("size")
-  CHECK_FUNCTION("length")
+  CHECK_FUNCTION("len")
 
   #undef CHECK_FUNCTION
 
@@ -608,10 +609,18 @@ bool delocalise(Arena *arena, Tokens *toks, Error *error) {
 bool deenumerate(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
   static char buf[256];
 
+  size_t nesting = 0;
+
   for (size_t i = 0; i < toks->count; i++) {
     Token tok = toks->items[i];
 
+    if (tok.kind == TOKEN_LBRACE) nesting++;
+    if (tok.kind == TOKEN_RBRACE) nesting--;
+
     if (tok.kind != TOKEN_ENUM) continue;
+
+    if (nesting > 0)
+      GIVE_ERROR("struct definitions are not allowed inside functions", tok);
 
     if (toks->count < i + 4
         || toks->items[i+1].kind != TOKEN_WORD
@@ -679,13 +688,21 @@ bool destruct(Arena *arena, Tokens *toks, Symbols *syms,
   
   size_t i = 0;
 
+  size_t nesting = 0;
+
   while (i < toks->count) {
     Token tok = toks->items[i];
+
+    if (tok.kind == TOKEN_LBRACE) nesting++;
+    if (tok.kind == TOKEN_RBRACE) nesting--;
 
     if (tok.kind != TOKEN_STRUCT) {
       i++;
       continue;
     }
+
+    if (nesting > 0)
+      GIVE_ERROR("struct definitions are not allowed inside functions", tok);
 
     if (toks->count < i + 4
         || toks->items[i+1].kind != TOKEN_WORD

@@ -41,14 +41,14 @@ var op-stack: stack
        op-stack stack.top)
 }
 
-{:push <val -- > <sets errno>
+{:push <val -- > <!x-stack>
   (if-else (eq (get op-stack stack.top)
                (add op-stack stack.data (size stack.data))) {
     (put errno-t.x-stack errno)
     drop
   } {
     (put (get op-stack stack.top))
-    (put (add (get op-stack stack.top) int) op-stack stack.top)
+    (put (add (get op-stack stack.top) (width stack.data)) op-stack stack.top)
   })
 }
 
@@ -57,12 +57,12 @@ var op-stack: stack
     (put errno-t.x-stack errno)
     -1
   } {
-    (put (sub (get op-stack stack.top) int) op-stack stack.top)
+    (put (sub (get op-stack stack.top) (width stack.data)) op-stack stack.top)
     (get (get op-stack stack.top))
   })
 }
 
-{:execute-token <token -- end> <sets errno>
+{:execute-token <token -- end> <!*>
   (io.geti dup)
   rot rot
   tuck
@@ -93,7 +93,7 @@ var op-stack: stack
   })
 }
 
-{:evaluate <buf -- > <sets errno>
+{:evaluate <buf -- > <!*>
   (clear-errno)
 
   (drop (do-while {
