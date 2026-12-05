@@ -1,0 +1,18 @@
+import io
+
+{:fib <a b -- b a+b>
+  dup rot add
+}
+
+{:main
+  var i: int
+
+  0
+  1
+
+  (while {(lt (get i) 10)} {
+    (io.puti over) io.putl
+    fib
+    (do {inc} i)
+  })
+}
