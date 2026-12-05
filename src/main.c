@@ -217,10 +217,10 @@ int main(int argc, char **argv) {
 
   for (size_t i = 0; i < machine.count; i++) {
     Symbol sym = machine.items[i];
-    if ((sym.length == 4 && !strncmp(sym.name, "code", 4)) ||
-        (sym.length == 4 && !strncmp(sym.name, "data", 4)) ||
-        (sym.length == 4 && !strncmp(sym.name, "heap", 4)) ||
-        (sym.length == 6 && !strncmp(sym.name, "locals", 6)))
+    if ((sym.length == 4 && !memcmp(sym.name, "code", 4)) ||
+        (sym.length == 4 && !memcmp(sym.name, "data", 4)) ||
+        (sym.length == 4 && !memcmp(sym.name, "heap", 4)) ||
+        (sym.length == 6 && !memcmp(sym.name, "locals", 6)))
       continue;
 
     if (sym.value < 0x00 | sym.value > 0xff)

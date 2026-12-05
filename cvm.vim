@@ -10,7 +10,7 @@ syntax keyword cvm_if
       \ if if-else match cases
 
 syntax keyword cvm_keyword
-      \ size len
+      \ width size len
       \ var const enum struct
       \ import require
       \ get put load store at clear

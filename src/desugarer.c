@@ -1,16 +1,17 @@
 /*
  * desugaring steps:
  *
- * 1.       deimportation: insert the contents of imported files (namespacing in the future?)
- * 2.     descopification: give all variables global names from their positions
- * 3.     desymbolisation: remove constants (resolve to their values)
- * 4.       deenumeration: replace all enum statements with consts
- * 5.         destruction: replace all struct statements with consts and definitions
- * 6.  deparenthesisation: convert prefix expressions to postfix
- * 7.   destringification: convert string literals to blocks containing immediate bytes
- * 8.     deglobalisation: statically allocate spaces for global variables
- * 9.      delocalisation: introduce stack frames for local variables
- * 10.  deanonymification: extract nested anonymous blocks into the global scope
+ * 1.        deimportation: insert the contents of imported files (namespacing in the future?)
+ * 2.      descopification: give all variables global names from their positions
+ * 3.      desymbolisation: remove constants (resolve to their values)
+ * 4.        deenumeration: replace all enum statements with consts
+ * 5.          destruction: replace all struct statements with consts and definitions
+ * 6.   deparenthesisation: convert prefix expressions to postfix
+ * 7.    destringification: convert string literals to blocks containing immediate bytes
+ * 8.   dereflectification: evaluate compile-time reflection expressions
+ * 9.      deglobalisation: statically allocate spaces for global variables
+ * 10.      delocalisation: introduce stack frames for local variables
+ * 11.   deanonymification:  extract nested anonymous blocks into the global scope
  */
 
 #include <stdio.h>
@@ -339,8 +340,46 @@ bool substitute(Arena *arena, Tokens *toks, Symbols *syms) {
   return true;
 }
 
+bool verify_symbol_name(Token *tok, Error *error) {
+  if (memchr(tok->start, '@', tok->length))
+    GIVE_ERROR("'@' is not allowed in symbol names", *tok);
+  if (memchr(tok->start, '#', tok->length))
+    GIVE_ERROR("'#' is not allowed in symbol names", *tok);
+  if (memchr(tok->start, '$', tok->length))
+    GIVE_ERROR("'$' is not allowed in symbol names", *tok);
+
+  return true;
+}
+
+bool add_variable_sizes(Arena *arena, Symbols *syms, const char *name,
+    size_t width, size_t size, size_t length) {
+  char *width_name = arena_sprintf(arena, "@%s", name);
+  char *size_name = arena_sprintf(arena, "#%s", name);
+  char *len_name = arena_sprintf(arena, "$%s", name);
+
+  bool redefined = false;
+  append_symbol((Symbol) {
+    .name = width_name,
+    .length = strlen(width_name),
+    .value = width,
+  }, syms, &redefined);
+  append_symbol((Symbol) {
+    .name = size_name,
+    .length = strlen(size_name),
+    .value = size,
+  }, syms, NULL);
+  append_symbol((Symbol) {
+    .name = len_name,
+    .length = strlen(len_name),
+    .value = length,
+  }, syms, NULL);
+
+  return !redefined;
+}
+
 bool read_var_declaration(Tokens *toks, size_t i, Error *error,
-    Token *lval, Token *rval, long *size, long *length) {
+    Token *lval, Token *rval, size_t *_width, size_t *_size,
+    size_t *_length, bool destroy, size_t *tok_count) {
   bool is_array = false;
 
   if (toks->count >= i + 7
@@ -366,37 +405,61 @@ bool read_var_declaration(Tokens *toks, size_t i, Error *error,
   *lval = toks->items[i+1];
   *rval = is_array ? toks->items[i+6] : toks->items[i+3];
 
-  *size = read_number(rval, error);
+  if (!verify_symbol_name(lval, error)) return false;
 
-  if (*size < 0)
-    GIVE_ERROR("variables cannot have negative sizes", *rval);
+  size_t width = read_number(rval, error);
+  size_t length = 1;
 
   if (error->set) return false;
   if (is_array) {
-    *length = read_number(&toks->items[i+3], error);
+    length = read_number(&toks->items[i+3], error);
     if (error->set) return false;
-  } else {
-    *length = 1;
   }
 
-  if (*size == 0)
+  size_t size = width * length;
+
+  if (size == 0)
     GIVE_ERROR("variables cannot have a size of 0", *lval);
-  if (*length < 0)
+  if (length < 0)
     GIVE_ERROR("arrays cannot have negative lengths", toks->items[i+3]);
+  if (size < 0)
+    GIVE_ERROR("variables cannot have negatives sizes", *lval);
 
-  *size *= *length;
+  if (tok_count != NULL) {
+    *tok_count = 4;
+    if (is_array) *tok_count += 3;
+  }
 
-  for (int x = 0; x < 4; x++)
-    if (!remove_token(toks, i)) return false;
-  if (is_array)
-    for (int x = 0; x < 3; x++)
+  if (destroy) {
+    for (int x = 0; x < 4; x++)
       if (!remove_token(toks, i)) return false;
+    if (is_array)
+      for (int x = 0; x < 3; x++)
+        if (!remove_token(toks, i)) return false;
+  }
+
+  if (_width != NULL) *_width = width;
+  if (_size != NULL) *_size = size;
+  if (_length != NULL) *_length = length;
 
   return true;
 }
 
-static bool delocalise_inner(Arena *arena, Tokens *toks, Error *error,
-    size_t *i) {
+bool is_a_reflection(Token *tok) {
+  #define CHECK_FUNCTION(name) \
+    if (tok->length == sizeof(name)-1 && memcmp(tok->start, name, sizeof(name)-1) == 0) return true;
+
+  CHECK_FUNCTION("width")
+  CHECK_FUNCTION("size")
+  CHECK_FUNCTION("length")
+
+  #undef CHECK_FUNCTION
+
+  return false;
+}
+
+static bool delocalise_inner(Arena *arena, Tokens *toks,
+    Error *error, size_t *i) {
   (*i)++;
   size_t start = *i;
 
@@ -435,11 +498,12 @@ static bool delocalise_inner(Arena *arena, Tokens *toks, Error *error,
     Token lval;
     Token rval;
 
-    long size;
-    long length;
+    size_t width;
+    size_t size;
+    size_t length;
 
-    if (!read_var_declaration(toks, *i, error, &lval, &rval, &size,
-          &length)) return false;
+    if (!read_var_declaration(toks, *i, error, &lval, &rval, &width,
+          &size, &length, true, NULL)) return false;
 
     bool redefined;
     if (!append_token_symbol(&sizes, &lval, size, &redefined)) return false;
@@ -500,6 +564,12 @@ static bool delocalise_inner(Arena *arena, Tokens *toks, Error *error,
 
   for (size_t x = start; x < end; x++) {
     Token tok = toks->items[x];
+
+    bool has_next = toks->count > x+1;
+    Token *next;
+    if (has_next) next = toks->items + x+1;
+
+    if (has_next && is_a_reflection(next)) continue;
 
     if (!lookup_symbol(tok.start, tok.length, &offsets, NULL))
       continue;
@@ -664,13 +734,12 @@ bool destruct(Arena *arena, Tokens *toks, Symbols *syms,
         GIVE_ERROR_WITH_LEXEME("expected ':', got '%.*s'", colon);
       if (!remove_token(toks, i)) return false;
 
-      size_t size = 1;
-
       Token size_tok = toks->items[i];
       if (size_tok.kind != TOKEN_NUMBER)
         GIVE_ERROR_WITH_LEXEME("expected a number, got '%.*s'", size_tok);
       if (!remove_token(toks, i)) return false;
-      size = read_number(&size_tok, error) * length;
+      size_t width = read_number(&size_tok, error);
+      size_t size = width * length;
       if (error->set) return false;
 
       char *field_name = arena_sprintf(arena, "%.*s.%.*s",
@@ -680,22 +749,7 @@ bool destruct(Arena *arena, Tokens *toks, Symbols *syms,
       char *offset = arena_sprintf(arena, "%zu", total_size);
       if (offset == NULL) return false;
 
-      char *size_name = arena_sprintf(arena, "#%s", field_name);
-      char *len_name = arena_sprintf(arena, "$%s", field_name);
-
-      bool redefined = false;
-      append_symbol((Symbol) {
-        .name = size_name,
-        .length = strlen(size_name),
-        .value = size,
-      }, syms, &redefined);
-      append_symbol((Symbol) {
-        .name = len_name,
-        .length = strlen(len_name),
-        .value = length,
-      }, syms, NULL);
-
-      if (redefined)
+      if (!add_variable_sizes(arena, syms, field_name, width, size, length))
         GIVE_ERROR_WITH_LEXEME("duplicate struct field: '%.*s'", name);
 
       if (!insert_token(toks, i++, (Token) {
@@ -741,15 +795,6 @@ bool destruct(Arena *arena, Tokens *toks, Symbols *syms,
   }
 
   return substitute(arena, toks, syms);
-}
-
-bool verify_symbol_name(Token *tok, Error *error) {
-  if (memchr(tok->start, '#', tok->length))
-    GIVE_ERROR("'#' is not allowed in symbol names", *tok);
-  if (memchr(tok->start, '$', tok->length))
-    GIVE_ERROR("'$' is not allowed in symbol names", *tok);
-
-  return true;
 }
 
 bool desymbolise(Arena *arena, Tokens *toks, Symbols *syms,
@@ -830,34 +875,16 @@ bool deglobalise(Arena *arena, Tokens *toks, Symbols *syms,
     Token lval;
     Token rval;
 
-    long size;
-    long length;
+    size_t width;
+    size_t size;
+    size_t length;
 
-    if (!read_var_declaration(toks, i, error, &lval, &rval, &size,
-          &length)) return false;
-
-    char *sizeof_name = arena_alloc(arena, lval.length + 2);
-    if (sizeof_name == NULL) return false;
-    snprintf(sizeof_name, lval.length + 2, "#%.*s", (int)lval.length, lval.start);
-    if (!append_symbol((Symbol) {
-      .name = sizeof_name,
-      .length = lval.length + 1,
-      .value = size,
-    }, syms, NULL)) return false;
-
-    char *lenof_name = arena_alloc(arena, lval.length + 2);
-    if (lenof_name == NULL) return false;
-    snprintf(lenof_name, lval.length + 2, "$%.*s", (int)lval.length, lval.start);
-    if (!append_symbol((Symbol) {
-      .name = lenof_name,
-      .length = lval.length + 1,
-      .value = length,
-    }, syms, NULL)) return false;
+    if (!read_var_declaration(toks, i, error, &lval, &rval, &width, &size,
+          &length, true, NULL)) return false;
 
     if (allocator + size > alloc_end)
       GIVE_ERROR("static variable allocation space is exhausted", tok);
   
-    if (!verify_symbol_name(&lval, error)) return false;
     bool redefined = false;
     if (!append_token_symbol(syms, &lval, allocator, &redefined)) return false;
 
@@ -867,6 +894,31 @@ bool deglobalise(Arena *arena, Tokens *toks, Symbols *syms,
     allocator += size;
   }
 
+  return substitute(arena, toks, syms);
+}
+
+bool dereflectify(Arena *arena, Symbols *syms, Tokens *toks, Error *error) {
+  char buf[256];
+
+  for (size_t i = 0; i < toks->count; i++) {
+    Token tok = toks->items[i];
+    if (tok.kind != TOKEN_VAR) continue;
+
+    Token lval;
+    Token rval;
+
+    size_t width;
+    size_t size;
+    size_t length;
+
+    size_t tok_count; 
+
+    read_var_declaration(toks, i, error, &lval, &rval, &width, &size,
+        &length, false, &tok_count);
+    add_variable_sizes(arena, syms, arena_sprintf(arena, "%.*s",
+          (int)lval.length, lval.start), width, size, length);
+  }
+
   for (size_t i = 0; i < toks->count; i++) {
     Token *tok = toks->items + i;
 
@@ -874,15 +926,16 @@ bool deglobalise(Arena *arena, Tokens *toks, Symbols *syms,
     Token *next;
     if (has_next) next = toks->items + i+1;
 
-    if (tok->kind != TOKEN_WORD) continue;
-
     if (!has_next) continue;
+    if (tok->kind != TOKEN_WORD) continue;
+    if (!is_a_reflection(next)) continue;
 
-    bool is_size = next->length == 4 && memcmp(next->start, "size", 4) == 0;
-    bool is_len = next->length == 3 && memcmp(next->start, "len", 3) == 0;
-    if (!is_size && !is_len) continue;
-        
-    char prefix = next->start[0] == 's' ? '#' : '$';
+    char prefix;
+    switch (*next->start) {
+      case 'w': prefix = '@'; break;
+      case 's': prefix = '#'; break;
+      case 'l': prefix = '$'; break;
+    }
 
     char *name = arena_sprintf(arena, "%c%.*s", prefix, (int)tok->length, tok->start);
     if (name == NULL) return false;
@@ -897,7 +950,7 @@ bool deglobalise(Arena *arena, Tokens *toks, Symbols *syms,
     tok->start = name;
     tok->length = strlen(name);
 
-    remove_token(toks, i+1);
+    if (!remove_token(toks, i+1)) return false;
   }
 
   return substitute(arena, toks, syms);
@@ -1173,45 +1226,49 @@ bool desugar(Arena *arena, Tokens *toks, Symbols *syms,
   int i = 1;
 
   VERBOSE("desugarer", "desugaring imports...");
-  if (!deimport(arena, toks, error))          return false;
-  if (stage == i++)                           return true;
+  if (!deimport(arena, toks, error))           return false;
+  if (stage == i++)                            return true;
 
   VERBOSE("desugarer", "desugaring lexical scopes...");
   if (!descopify(arena, toks, error, 0, "",
-        false))                               return false;
-  if (stage == i++)                           return true;
+        false))                                return false;
+  if (stage == i++)                            return true;
 
   VERBOSE("desugarer", "desugaring constants...");
-  if (!desymbolise(arena, toks, syms, error)) return false;
-  if (stage == i++)                           return true;
+  if (!desymbolise(arena, toks, syms, error))  return false;
+  if (stage == i++)                            return true;
 
   VERBOSE("desugarer", "desugaring enums...");
-  if (!deenumerate(arena, toks, syms, error)) return false;
-  if (stage == i++)                           return true;
+  if (!deenumerate(arena, toks, syms, error))  return false;
+  if (stage == i++)                            return true;
 
   VERBOSE("desugarer", "desugaring structs...");
-  if (!destruct(arena, toks, syms, error))    return false;
-  if (stage == i++)                           return true;
+  if (!destruct(arena, toks, syms, error))     return false;
+  if (stage == i++)                            return true;
 
   VERBOSE("desugarer", "desugaring parenthetical expressions...");
-  if (!deparenthesise(toks, error))           return false;
-  if (stage == i++)                           return true;
+  if (!deparenthesise(toks, error))            return false;
+  if (stage == i++)                            return true;
 
   VERBOSE("desugarer", "desugaring string literals...");
-  if (!destringify(arena, toks, error))       return false;
-  if (stage == i++)                           return true;
+  if (!destringify(arena, toks, error))        return false;
+  if (stage == i++)                            return true;
+
+  VERBOSE("desugarer", "desugaring compile-time reflections...");
+  if (!dereflectify(arena, syms, toks, error)) return false;
+  if (stage == i++)                            return true;
 
   VERBOSE("desugarer", "desugaring global variables...");
   if (!deglobalise(arena, toks, syms, error, machine)) return false;
-  if (stage == i++)                           return true;
+  if (stage == i++)                            return true;
 
   VERBOSE("desugarer", "desugaring local variables...");
-  if (!delocalise(arena, toks, error))        return false;
-  if (stage == i++)                           return true;
+  if (!delocalise(arena, toks, error))         return false;
+  if (stage == i++)                            return true;
 
   VERBOSE("desugarer", "desugaring anonymous blocks...");
-  if (!deanonymify(arena, toks, error))       return false;
-  if (stage == i++)                           return true;
+  if (!deanonymify(arena, toks, error))        return false;
+  if (stage == i++)                            return true;
 
   return true;
 }
