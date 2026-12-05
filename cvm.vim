@@ -23,6 +23,8 @@ syntax keyword cvm_builtin
       \ neg abs sgn set-sgn
       \ add sub inc dec mul div udiv mod umod pow sqrt nroot
       \
+      \ memset
+      \
       \ bit.shl bit.shr bit.b-not bit.b-and bit.b-nand bit.b-or bit
       \ b-nor bit.b-xor
       \

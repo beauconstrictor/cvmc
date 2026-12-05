@@ -28,8 +28,8 @@ const callable = 2
 -- and use (check-errno); if it is set, your function failed.
 
 -- you can define your own errno values, allowing you to have a
--- single error-handling block that supports errors std, 3rd-party
--- libraries, and your own code, all at once.
+-- single error-handling block that supports errors from the std,
+-- 3rd-party libraries, and your own code, all at once.
 
 enum errno-t: (success, div-zero, root-neg, pow-neg)
 var errno: 2
@@ -60,6 +60,16 @@ var errno: 2
 
 {:at* <arr size idx -- ptr> (add mul)}
 {:clear* <ptr -- > (put 0 swap)}
+
+{:memset <buf size c -- >
+  var c: byte (put c)
+  (add over) swap
+  (while {(gt over over)} {
+    (store (get c) over)
+    inc
+  })
+  drop
+}
 
 {:check-errno* < -- errno!=0> (ne (get errno) errno-t.success)}
 {:clear-errno* < -- errno=0> (put errno-t.success errno)}
@@ -205,7 +215,20 @@ var __locals-len: size-t
 
 -- TODO: make it automatically zero-initialise new frames
 
+
+{:__memz <buf size -- >
+  (add over) swap
+  (while {(gt over over)} {
+    (store 1 over)
+    inc
+  })
+  drop
+}
+
+
 {:__push-frame* <size -- >
+  break
+  (__memz (add __locals (get __locals-len)) over)
   (get __locals-len)
   add
   (put dup __locals-len)

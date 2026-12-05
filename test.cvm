@@ -1,11 +1,19 @@
-const int = 2
+import io
 
-var what: int
+{:test1
+  var buf[16]: char
+  (memset buf 16 1)
+}
 
-{:__start
-  main test
+{:test2
+  var buf[16]: char
+  (while 0 {(lt dup 16)} {
+    (io.puti (at buf char rot))
+    inc
+  })
 }
 
 {:main
-  what
+  test1
+  test2
 }
