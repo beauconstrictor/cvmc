@@ -21,7 +21,7 @@ syntax keyword cvm_keyword
 syntax keyword cvm_builtin
       \ call
       \ neg abs sgn set-sgn
-      \ add sub inc dec mul div udiv mod umod pow sqrt nroot
+      \ add sub inc dec mul div-mod div mod udiv-mod udiv umod pow sqrt nroot
       \
       \ memset
       \
