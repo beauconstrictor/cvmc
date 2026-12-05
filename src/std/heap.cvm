@@ -9,5 +9,8 @@ extend errno-t: (no-mem)
 
   (if (ge (get heap-ptr) (size heap)) {
     (put errno-t.no-mem errno)
+    drop null
   })
 }
+
+{:free <ptr -- > drop}

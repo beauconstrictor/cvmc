@@ -88,6 +88,9 @@ highlight link cvm_enum Constant
 syntax keyword cvm_bool true false
 highlight link cvm_bool Boolean
 
+syntax keyword cvm_null null
+highlight link cvm_null Constant
+
 highlight link cvm_type Type
 
 highlight link cvm_std_module Type

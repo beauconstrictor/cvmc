@@ -16,6 +16,8 @@ const uint = 2
 const func = 2
 const size-t = 2
 
+const null = 0
+
 -- some std functions do not have a signature. in this case, the
 -- function is 'internal', and should not be used.
 
