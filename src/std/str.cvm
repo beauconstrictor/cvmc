@@ -1,7 +1,7 @@
 {:end <s -- end> (do-while {(load dup) swap inc swap}) dec}
 {:length <s -- len> (sub dup end swap)}
 
-{:copy <src dst -- >
+{:cpy <src dst -- >
   var dst: str
   (put dst)
 
