@@ -13,8 +13,8 @@ const int = 2
 const ptr = 2
 const str = 2
 const uint = 2
+const func = 2
 const size-t = 2
-const callable = 2
 
 -- some std functions do not have a signature. in this case, the
 -- function is 'internal', and should not be used.

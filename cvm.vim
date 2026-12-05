@@ -44,7 +44,7 @@ syntax keyword cvm_builtin
 
 syntax keyword cvm_type
       \ char byte bool i8 u8
-      \ int uint i16 u16 ptr callable str errno-t size-t
+      \ int uint i16 u16 ptr func str errno-t size-t
 
 syntax keyword cvm_enum
       \ errno-t.success errno-t.div-zero errno-t.root-neg
