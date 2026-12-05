@@ -18,7 +18,7 @@ supported operations:
 - '>': shift right
 - '&': bitwise and
 - '|': bitwise or
-- 'x': bitwise xor
+- '@': bitwise xor
 - '~': bitwise not (only takes a single operand)
 
 for the bitwise operators, it is worth knowing that this calculator
@@ -71,6 +71,7 @@ var op-stack: stack
     drop
     (load dup)
     (drop rot)
+
     (if (eq dup '+') {(push (add pop pop swap))})
     (if (eq dup '-') {(push (sub pop pop swap))})
     (if (eq dup '*') {(push (mul pop pop swap))})
@@ -81,7 +82,7 @@ var op-stack: stack
     (if (eq dup '>') {(push (bit.shr pop pop swap))})
     (if (eq dup '&') {(push (bit.b-and pop pop swap))})
     (if (eq dup '|') {(push (bit.b-or pop pop swap))})
-    (if (eq dup 'x') {(push (bit.b-xor pop pop swap))})
+    (if (eq dup '@') {(push (bit.b-xor pop pop swap))})
 
     (if (eq dup '~') {(push (bit.b-not pop))})
 
