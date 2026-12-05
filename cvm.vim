@@ -49,6 +49,8 @@ syntax keyword cvm_type
 syntax keyword cvm_enum
       \ errno-t.success errno-t.div-zero errno-t.root-neg
       \ errno-t.pow-neg
+      \
+      \ errno-t.no-mem
 
 syntax keyword cvm_std_module
       \ str bit io heap is

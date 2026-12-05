@@ -27,7 +27,7 @@ represents numbers as signed 16-bit values, with two's complement.
 
 {:prompt "> "}
 
-enum errno-t: (x-stack)
+extend errno-t: (x-stack)
 
 struct stack: (
   data[16]: int
