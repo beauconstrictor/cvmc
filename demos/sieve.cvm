@@ -1,13 +1,15 @@
 import io
+import heap
 
 const limit = 100
 
 {:main
-  var sieve[limit]: bool
+  var sieve: ptr
   var i: int
   var j: int
   var sqrt_limit: int
 
+  (put (heap.alloc limit) sieve)
   (put (sqrt limit) sqrt_limit)
 
   (io.puts "calculating primes up to ") (io.puti limit) 
@@ -15,10 +17,10 @@ const limit = 100
   (put 2 i)
 
   (while {(le (get i) (get sqrt_limit))} {
-    (if (not (load (at sieve bool (get i)))) {
+    (if (not (load (at (get sieve) bool (get i)))) {
       (put (pow (get i) 2) j)
       (while {(lt (get j) limit)} {
-        (store true (at sieve bool (get j)))
+        (store true (at (get sieve) bool (get j)))
         (do {(add (get i))} j)
       })
     })
@@ -33,7 +35,7 @@ const limit = 100
   (put 2 i)
 
   (while {(lt (get i) limit)} {
-    (if (not (load (at sieve bool (get i)))) {
+    (if (not (load (at (get sieve) bool (get i)))) {
       (io.puti (get i)) io.putl
     })
     (do {inc} i)

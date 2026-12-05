@@ -1063,6 +1063,7 @@ char *read_module(Arena *arena, const char *path) {
       }
 
   STD_MODULE(prelude)
+  STD_MODULE(heap)
   STD_MODULE(bit)
   STD_MODULE(str)
   STD_MODULE(is)

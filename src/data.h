@@ -2,6 +2,7 @@
 #define DATA_H
 
 #include "../build/prelude.h"
+#include "../build/heap.h"
 #include "../build/bit.h"
 #include "../build/str.h"
 #include "../build/is.h"

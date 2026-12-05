@@ -1,0 +1,3 @@
+{:alloc <size -- ptr>
+  (throw "the heap is not implemented yet")
+}
