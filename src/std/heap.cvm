@@ -1,3 +1,6 @@
+var heap[__heap-size]: byte
+
 {:alloc <size -- ptr>
-  (throw "the heap is not implemented yet")
+  -- (throw "the heap is not implemented yet")
+  heap
 }

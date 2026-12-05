@@ -219,6 +219,7 @@ int main(int argc, char **argv) {
     Symbol sym = machine.items[i];
     if ((sym.length == 4 && !strncmp(sym.name, "code", 4)) ||
         (sym.length == 4 && !strncmp(sym.name, "data", 4)) ||
+        (sym.length == 4 && !strncmp(sym.name, "heap", 4)) ||
         (sym.length == 6 && !strncmp(sym.name, "locals", 6)))
       continue;
 
@@ -250,6 +251,7 @@ int main(int argc, char **argv) {
   Symbols vars = {0};
 
   COPY_MACHINE_CONSTANT("locals", "__call-stack-size")
+  COPY_MACHINE_CONSTANT("heap",   "__heap-size")
 
   if (!desugar(&arena, &toks, &vars, &error, pp_stage, verbose,
         &machine)) check_error(&error);

@@ -1,4 +1,5 @@
 locals = 0400
+heap   = 2000
 
 code = 0800 3fff
 data = 4000 6fff
