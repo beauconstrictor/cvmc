@@ -11,7 +11,7 @@ syntax keyword cvm_if
 
 syntax keyword cvm_keyword
       \ width size len
-      \ var const enum struct
+      \ var const enum extend struct
       \ import require
       \ get put load store at clear
       \ do doc

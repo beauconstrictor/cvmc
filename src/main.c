@@ -23,6 +23,7 @@
  *        own stack frames, and then increment all the offsets for
  *        locals from outer scopes during the duration of that scope
  *        by the size of the new stack frame
+ * TODO:  implement a proper first-fit allocator in heap
  */
 
 #define USAGE "Usage: %s [OPTION]... [MODE] FILE \n" \

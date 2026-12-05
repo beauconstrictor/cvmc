@@ -1,6 +1,13 @@
 var heap[__heap-size]: byte
+var heap-ptr: size-t
+
+extend errno-t: (no-mem)
 
 {:alloc <size -- ptr>
-  -- (throw "the heap is not implemented yet")
-  heap
+  (add (get heap-ptr) heap) swap
+  (put (add (get heap-ptr)) heap-ptr)
+
+  (if (ge (get heap-ptr) (size heap)) {
+    (put errno-t.no-mem errno)
+  })
 }

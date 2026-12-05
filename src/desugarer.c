@@ -617,7 +617,7 @@ bool deenumerate(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
     if (tok.kind == TOKEN_LBRACE) nesting++;
     if (tok.kind == TOKEN_RBRACE) nesting--;
 
-    if (tok.kind != TOKEN_ENUM) continue;
+    if (tok.kind != TOKEN_ENUM && tok.kind != TOKEN_EXTEND) continue;
 
     if (nesting > 0)
       GIVE_ERROR("struct definitions are not allowed inside functions", tok);
@@ -717,10 +717,6 @@ bool destruct(Arena *arena, Tokens *toks, Symbols *syms,
     for (int x = 0; x < 4; x++)
       if (!remove_token(toks, i)) return false;
     
-
-    // TODO: create an eof token, so that this consuming thing can't
-    //       jump out of bounds
-
     while (toks->items[i].kind != TOKEN_RPARA) {
 
       Token name = toks->items[i];

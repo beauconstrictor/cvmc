@@ -8,6 +8,7 @@
 
 #define REQUIRE_WORD "require"
 #define IMPORT_WORD "import"
+#define EXTEND_WORD "extend"
 #define STRUCT_WORD "struct"
 #define CONST_WORD "const"
 #define ENUM_WORD "enum"
@@ -19,6 +20,7 @@
   X(RSQUARE) \
   X(REQUIRE) \
   X(IMPORT) \
+  X(EXTEND) \
   X(NUMBER) \
   X(STRING) \
   X(LBRACE) \
