@@ -634,7 +634,11 @@ bool deenumerate(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
     char *counter_name = arena_alloc(arena, counter_len + 1);
     snprintf(counter_name, counter_len + 1, "$%.*s", (int)name.length, name.start);
 
-    if (!append_token_symbol(syms, &name, 2, NULL)) return false;
+    bool redefined;
+    if (!append_token_symbol(syms, &name, 2, &redefined)) return false;
+
+    if (tok.kind == TOKEN_ENUM && redefined)
+      GIVE_ERROR_WITH_LEXEME("'%.*s' is already defined", name);
 
     long enum_count;
     if (!lookup_symbol(counter_name, counter_len, syms,
