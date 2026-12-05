@@ -32,7 +32,7 @@ clean:
 
 .PHONY: run
 run: $(TARGET)
-	$(TARGET) -r test/a.cvm
+	$(TARGET) -r demos/sieve.cvm
 
 .PHONY: test
 test: $(TARGET) | build
