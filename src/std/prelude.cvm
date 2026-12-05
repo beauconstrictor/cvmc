@@ -210,7 +210,7 @@ var errno: 2
 {:div* <a b -- a/b> <!div-zero> (drop div-mod)}
 {:mod* <a b -- a%b> <!div-zero> (drop (swap div-mod))}
 
-var __locals[1024]: byte
+var __locals[__call-stack-size]: byte
 var __locals-len: size-t
 
 {:__memz <buf size -- >

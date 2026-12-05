@@ -206,10 +206,13 @@ int main(int argc, char **argv) {
 
   for (size_t i = 0; i < machine.count; i++) {
     Symbol sym = machine.items[i];
-    if (sym.length == 4 && (
-        strncmp(sym.name, "code", 4) ||
-        strncmp(sym.name, "data", 4)
-    )) continue;
+    if ((sym.length == 4 &&
+         (!strncmp(sym.name, "code", 4) ||
+          !strncmp(sym.name, "data", 4))) ||
+        (sym.length == 6 &&
+         !strncmp(sym.name, "locals", 6)))
+      continue;
+
     if (sym.value < 0x00 | sym.value > 0xff)
       cli_error("opcodes for custom instructions must be in the range 0x00-0xff", argv[0]);
     bool redefined;
@@ -235,6 +238,16 @@ int main(int argc, char **argv) {
     return 0;
   }
   Symbols vars = {0};
+
+  long locals_size;
+  if (!lookup_symbol("locals", 6, &machine, &locals_size))
+    cli_error("definition missing required constant: locals", argv[0]);
+  append_symbol((Symbol) {
+        .name = "__call-stack-size",
+        .length = 17,
+        .value = locals_size,
+  }, &vars, NULL);
+
   if (!desugar(&arena, &toks, &vars, &error, pp_stage, verbose,
         &machine)) check_error(&error);
   if (mode == MODE_PREPROCESS) {
