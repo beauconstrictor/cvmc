@@ -1,0 +1,5 @@
+cvm
+    filter remove_inline --.*$
+    filter remove_between_general < >
+    extension cvm
+    3rd_gen_scale 1.00

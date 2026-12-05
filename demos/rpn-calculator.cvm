@@ -34,7 +34,6 @@ struct stack: (
   top: ptr
 )
 
-var buf[256]: char
 var op-stack: stack
 
 {:init-stack < -- >
@@ -111,6 +110,8 @@ var op-stack: stack
 }
 
 {:main
+  var buf[256]: char
+
   init-stack
 
   (io.puts "cvmc/demos - RPN Calculator\n")

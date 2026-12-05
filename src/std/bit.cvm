@@ -2,7 +2,7 @@
 {:shr <n count -- n shr count> (udiv (pow 2 swap))}
 
 {:__bitwise <a b op -- n>
-  var op: callable
+  var op: func
   var a: int
   var b: int
 

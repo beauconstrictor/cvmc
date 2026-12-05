@@ -25,7 +25,7 @@ syntax keyword cvm_builtin
       \
       \ memset
       \
-      \ bit.shl bit.shr bit.b-not bit.b-and bit.b-nand bit.b-or bit
+      \ bit.shl bit.shr bit.b-not bit.b-and bit.b-nand bit.b-or
       \ b-nor bit.b-xor
       \
       \ gt lt ge le eq ne ucmp
@@ -49,6 +49,9 @@ syntax keyword cvm_type
 syntax keyword cvm_enum
       \ errno-t.success errno-t.div-zero errno-t.root-neg
       \ errno-t.pow-neg
+
+syntax keyword cvm_std_module
+      \ str bit io heap is
 
 highlight link cvm_loop Repeat
 highlight link cvm_if Conditional
@@ -84,3 +87,5 @@ syntax keyword cvm_bool true false
 highlight link cvm_bool Boolean
 
 highlight link cvm_type Type
+
+highlight link cvm_std_module Type
