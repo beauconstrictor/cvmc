@@ -20,6 +20,7 @@
 #include <string.h>
 #include <limits.h>
 #include <stdbool.h>
+#include <libgen.h>
 
 #include "tokeniser.h"
 #include "assembler.h"
@@ -1119,16 +1120,16 @@ bool deanonymify(Arena *arena, Tokens *toks, Error *error) {
   return true;
 }
 
-char *read_module(Arena *arena, const char *path) {
+char *read_module(Arena *arena, const char *name, const char *from) {
   bool is_std = false;
   char *buf;
   size_t len;
 
   #define CONCAT3(a, b, c) a##b##c
-  #define STD_MODULE(name) \
-      if (!is_std && strcmp(path, #name ".cvm") == 0) { \
-        buf = (char *)CONCAT3(src_std_, name, _cvm); \
-        len = CONCAT3(src_std_, name, _cvm_len); \
+  #define STD_MODULE(module) \
+      if (!is_std && strcmp(name, #module ".cvm") == 0) { \
+        buf = (char *)CONCAT3(src_std_, module, _cvm); \
+        len = CONCAT3(src_std_, module, _cvm_len); \
         is_std = true; \
       }
 
@@ -1146,12 +1147,23 @@ char *read_module(Arena *arena, const char *path) {
     return source;
   }
 
-  return read_file(arena, path);
+  if (from) {
+    char *from_copy = strdup(from);
+    char *dir = dirname(from_copy);
+
+    char *path = arena_sprintf(arena, "%s/%s", dir, name);
+
+    free(from_copy);
+
+    return read_file(arena, path);
+  } else {
+    return read_file(arena, name);
+  }
 }
 
 bool import(Arena *arena, Tokens *toks, Symbols *imported,
     const char *name, size_t len, size_t position, Error *error,
-    bool perform_namespacing) {
+    bool perform_namespacing, const char *from) {
   char *path = arena_alloc(arena, PATH_MAX);
   if (path == NULL) return false;
   Tokens new_toks = {0};
@@ -1168,7 +1180,7 @@ bool import(Arena *arena, Tokens *toks, Symbols *imported,
 
   if (reimported) return true;
 
-  char *source = read_module(arena, path);
+  char *source = read_module(arena, path, from);
   if (source == NULL) return false;
 
   if (!lexer(source, path, &new_toks, error)) return false;
@@ -1189,7 +1201,7 @@ bool deimport(Arena *arena, Tokens *toks, Error *error) {
   Symbols imported = {0};
   Tokens required = {0};
 
-  if (!import(arena, toks, &imported, "prelude", 7, 0, error, false)) return false;
+  if (!import(arena, toks, &imported, "prelude", 7, 0, error, false, NULL)) return false;
 
   size_t i = 0;
   while (i < toks->count) {
@@ -1222,7 +1234,7 @@ bool deimport(Arena *arena, Tokens *toks, Error *error) {
     if (!remove_token(toks, i)) return false;
 
     if (!import(arena, toks, &imported, next.start, next.length, i,
-          error, true)) 
+          error, true, tok.location.path)) 
       GIVE_ERROR_WITH_LEXEME("failed to import '%.*s'", next);
   }
 

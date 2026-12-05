@@ -1,0 +1,5 @@
+import io
+
+{:test
+  (io.puts "Hello, world!\n")
+}
