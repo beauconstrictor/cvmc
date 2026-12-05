@@ -52,7 +52,7 @@ var op-stack: stack
   })
 }
 
-{:pop < -- val> <sets errno>
+{:pop < -- val> <!x-stack>
   (if-else (eq (get op-stack stack.top) op-stack stack.data) {
     (put errno-t.x-stack errno)
     -1
