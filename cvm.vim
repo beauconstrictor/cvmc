@@ -41,6 +41,8 @@ syntax keyword cvm_builtin
       \ str.length str.end str.copy str.cmp
       \
       \ is.digit is.lower is.upper is.alpha is.alnum is.space
+      \
+      \ heap.alloc heap.free
 
 syntax keyword cvm_type
       \ char byte bool i8 u8
