@@ -132,8 +132,19 @@ Symbols load_machine_definition(Arena *arena, const char *path, const char *bina
 }
 
 int main(int argc, char **argv) {
-  int opt;
+  #define COPY_MACHINE_CONSTANT(source, target) \
+    do { \
+      long value; \
+      if (!lookup_symbol(source, strlen(source), &machine, &value)) \
+        cli_error("definition missing required constant: locals", argv[0]); \
+      append_symbol((Symbol) { \
+            .name = target, \
+            .length = strlen(target), \
+            .value = value \
+      }, &vars, NULL); \
+    } while (false);
 
+  int opt;
   char output[PATH_MAX] = "a.out";
   char symtable[PATH_MAX];
   CompilationMode mode = MODE_COMPILE;
@@ -206,11 +217,9 @@ int main(int argc, char **argv) {
 
   for (size_t i = 0; i < machine.count; i++) {
     Symbol sym = machine.items[i];
-    if ((sym.length == 4 &&
-         (!strncmp(sym.name, "code", 4) ||
-          !strncmp(sym.name, "data", 4))) ||
-        (sym.length == 6 &&
-         !strncmp(sym.name, "locals", 6)))
+    if ((sym.length == 4 && !strncmp(sym.name, "code", 4)) ||
+        (sym.length == 4 && !strncmp(sym.name, "data", 4)) ||
+        (sym.length == 6 && !strncmp(sym.name, "locals", 6)))
       continue;
 
     if (sym.value < 0x00 | sym.value > 0xff)
@@ -237,16 +246,10 @@ int main(int argc, char **argv) {
     show_ir(&toks, mode, raw_tokens, dump_syms, argv[0], verbose);
     return 0;
   }
+
   Symbols vars = {0};
 
-  long locals_size;
-  if (!lookup_symbol("locals", 6, &machine, &locals_size))
-    cli_error("definition missing required constant: locals", argv[0]);
-  append_symbol((Symbol) {
-        .name = "__call-stack-size",
-        .length = 17,
-        .value = locals_size,
-  }, &vars, NULL);
+  COPY_MACHINE_CONSTANT("locals", "__call-stack-size")
 
   if (!desugar(&arena, &toks, &vars, &error, pp_stage, verbose,
         &machine)) check_error(&error);
@@ -287,6 +290,8 @@ int main(int argc, char **argv) {
   }
 
   arena_free(&arena);
+
+  #undef COPY_MACHINE_CONSTANT
 
   return 0;
 }
