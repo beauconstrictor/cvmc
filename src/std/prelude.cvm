@@ -245,8 +245,6 @@ var __locals-len: size-t
 }
 
 {:__start
-  (put 0 __locals-len)
-
   main
 
   (assert (eq (get __locals-len) 0) "dangling stack frames")
