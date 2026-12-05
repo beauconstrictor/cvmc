@@ -3,7 +3,7 @@ var heap-ptr: size-t
 
 extend errno-t: (no-mem)
 
-{:alloc <size -- ptr>
+{:alloc <size -- ptr> <!no-mem>
   (add (get heap-ptr) heap) swap
   (put (add (get heap-ptr)) heap-ptr)
 
