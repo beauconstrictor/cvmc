@@ -7,9 +7,12 @@ import io
 
 {:test2
   var buf[16]: char
-  (while 0 {(lt dup 16)} {
-    (io.puti (at buf char rot))
-    inc
+  var i: int (put 0 i)
+
+  (while {(lt (get i) 16)} { 
+    (io.puti (load (at buf char (get i))))
+    io.putl
+    (do {inc} i)
   })
 }
 

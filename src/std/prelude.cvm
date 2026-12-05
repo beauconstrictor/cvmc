@@ -213,22 +213,19 @@ var errno: 2
 var __locals[1024]: byte
 var __locals-len: size-t
 
--- TODO: make it automatically zero-initialise new frames
-
-
 {:__memz <buf size -- >
   (add over) swap
   (while {(gt over over)} {
-    (store 1 over)
+    (store 0 over)
     inc
   })
-  drop
+  drop drop
 }
 
 
 {:__push-frame* <size -- >
-  break
-  (__memz (add __locals (get __locals-len)) over)
+  dup
+  (__memz (add __locals (get __locals-len)) swap)
   (get __locals-len)
   add
   (put dup __locals-len)
