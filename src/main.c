@@ -23,7 +23,6 @@
  *
  * before v1.0.0:
  *
- * TODO:  add loads more checks to verify_syntax
  * TODO:  implement a proper first-fit allocator in heap
  */
 

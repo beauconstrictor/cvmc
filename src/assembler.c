@@ -63,9 +63,11 @@ bool verify_syntax(Tokens *toks, Error *error, Symbols *custom_opcodes) {
       case TOKEN_LSQUARE:
       case TOKEN_RSQUARE:
       case TOKEN_REQUIRE:
+      case TOKEN_EXTEND:
       case TOKEN_STRING:
       case TOKEN_ASSIGN:
       case TOKEN_IMPORT:
+      case TOKEN_STRUCT:
       case TOKEN_CONST:
       case TOKEN_LPARA:
       case TOKEN_RPARA:
@@ -101,7 +103,11 @@ bool verify_syntax(Tokens *toks, Error *error, Symbols *custom_opcodes) {
          GIVE_ERROR_WITH_LEXEME("expected word after '%.*s'", next);
       } break;
 
-      default: break;
+      case TOKEN_BYTE:
+      case TOKEN_WORD:
+      case TOKEN_NUMBER:
+      case TOKEN_EOF:
+        break;
     }
 
     if (nesting > 1)
