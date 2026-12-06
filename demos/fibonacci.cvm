@@ -10,7 +10,7 @@ import io
   0
   1
 
-  (while {(lt (get i) 10)} {
+  (while {(lt (get i) 24)} {
     (io.puti over) io.putl
     fib
     (do {inc} i)

@@ -16,13 +16,16 @@
 
 /*
  * TODO:  remove duplicated subroutines (by content, not name)
- * FIXME: Symbols and Tokens alloc their own memory, outside of the
- *        arena
- * TODO:  add loads more checks to verify_syntax
  * TODO:  local variables inside anonymous blocks should create their
  *        own stack frames, and then increment all the offsets for
  *        locals from outer scopes during the duration of that scope
  *        by the size of the new stack frame
+ *
+ * before v1.0.0:
+ *
+ * FIXME: Symbols and Tokens alloc their own memory, outside of the
+ *        arena
+ * TODO:  add loads more checks to verify_syntax
  * TODO:  implement a proper first-fit allocator in heap
  */
 
