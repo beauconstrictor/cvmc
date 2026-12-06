@@ -96,9 +96,9 @@ var op-stack: stack
 {:evaluate <buf -- > <!*>
   (clear-errno)
 
-  (drop (do-while {
+  (do-while {
     (dup (execute-token))
-  }))
+  }) drop
 
   (if-else (check-errno) {
     (io.puts "error!\n")
