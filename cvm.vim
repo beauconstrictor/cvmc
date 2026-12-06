@@ -25,8 +25,7 @@ syntax keyword cvm_builtin
       \
       \ memset
       \
-      \ bit.shl bit.shr bit.b-not bit.b-and bit.b-nand bit.b-or
-      \ b-nor bit.b-xor
+      \ shl shr b-not b-and b-nand b-or b-nor b-xor
       \
       \ gt lt ge le eq ne ucmp
       \ min max clamp
@@ -38,7 +37,7 @@ syntax keyword cvm_builtin
       \ io.putc io.puti io.puti io.putu io.puts io.putl io.putb
       \ io.gets io.getc io.geti
       \
-      \ str.length str.end str.copy str.cmp
+      \ str.len str.end str.cpy str.cmp
       \
       \ is.digit is.lower is.upper is.alpha is.alnum is.space
       \
@@ -55,7 +54,7 @@ syntax keyword cvm_enum
       \ errno-t.no-mem
 
 syntax keyword cvm_std_module
-      \ str bit io heap is
+      \ str io heap is
 
 highlight link cvm_loop Repeat
 highlight link cvm_if Conditional

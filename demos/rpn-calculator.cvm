@@ -1,5 +1,4 @@
 import str
-import bit
 import io
 
 -- this is a pattern for multiline string literals; the inc skips the
@@ -78,13 +77,13 @@ var op-stack: stack
     (if (eq dup '^') {(push (pow pop pop swap))})
     (if (eq dup '/') {(push (div pop pop swap))})
     (if (eq dup '%') {(push (mod pop pop swap))})
-    (if (eq dup '<') {(push (bit.shl pop pop swap))})
-    (if (eq dup '>') {(push (bit.shr pop pop swap))})
-    (if (eq dup '&') {(push (bit.b-and pop pop swap))})
-    (if (eq dup '|') {(push (bit.b-or pop pop swap))})
-    (if (eq dup '@') {(push (bit.b-xor pop pop swap))})
+    (if (eq dup '<') {(push (shl pop pop swap))})
+    (if (eq dup '>') {(push (shr pop pop swap))})
+    (if (eq dup '&') {(push (b-and pop pop swap))})
+    (if (eq dup '|') {(push (b-or pop pop swap))})
+    (if (eq dup '@') {(push (b-xor pop pop swap))})
 
-    (if (eq dup '~') {(push (bit.b-not pop))})
+    (if (eq dup '~') {(push (b-not pop))})
 
     (if-else (eq '\0') {drop 0} {inc})
   } {

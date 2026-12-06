@@ -12,7 +12,7 @@
 }
 
 {:cmp <a b -- eq> 
-  (if-else (ne (length over) (length over)) {
+  (if-else (ne (str.len over) (str.len over)) {
     drop drop
     false
   } {
