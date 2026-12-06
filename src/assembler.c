@@ -176,11 +176,11 @@ bool arrange_definitions(Symbols *syms, Symbols *vars, Tokens *toks,
     if (pc > code_end)
         GIVE_ERROR("insufficient space for code allocation", tok);
 
-    if (tok.kind == TOKEN_RBRACE) {
-      skip = false;
-      is_addr_of = false;
-      continue;
-    } else if (skip) {
+    if (skip) {
+      if (tok.kind == TOKEN_RBRACE) {
+        skip = false;
+        is_addr_of = false;
+      }
       continue;
     }
 
