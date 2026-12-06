@@ -85,14 +85,6 @@ bool remove_token(Tokens *tokens, size_t index) {
   return true;
 }
 
-Tokens create_tokens(void) {
-  return (Tokens) {
-    .items = NULL,
-    .count = 0,
-    .capacity = 0,
-  };
-}
-
 bool isaspace(char c) {
   return c == ',' || isspace((unsigned char)c);
 }

@@ -1,5 +1,8 @@
+SANITIZERS = -fsanitize=address,undefined,leak
+SANITIZER_FLAGS = -fno-omit-frame-pointer
+
 CC = clang
-CFLAGS = -Wall -Wextra -Werror -g
+CFLAGS = -Wall -Wextra -Werror -g $(SANITIZERS) $(SANITIZER_FLAGS)
 DEPFLAGS = -MMD -MP
 TARGET = build/cvmc
 
@@ -24,7 +27,7 @@ build/%.o: src/%.c $(STDS) build/s6.h | build
 	$(CC) $(CFLAGS) $(DEPFLAGS) -Isrc -c $< -o $@
 
 $(TARGET): $(STDS) $(OBJS)
-	$(CC) -g $(OBJS) -o $@
+	$(CC) $(CFLAGS) $(OBJS) -o $@
 
 .PHONY: clean
 clean:
@@ -32,7 +35,9 @@ clean:
 
 .PHONY: run
 run: $(TARGET)
-	$(TARGET) -r demos/rpn-calculator.cvm
+	ASAN_SYMBOLIZER_PATH=/usr/bin/llvm-symbolizer \
+	ASAN_OPTIONS=symbolize=1:fast_unwind_on_malloc=0 \
+	$(TARGET) -r demos/primes.cvm
 
 .PHONY: test
 test: $(TARGET) | build

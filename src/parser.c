@@ -83,7 +83,8 @@ int cmp_syms(const void *a, const void *b) {
 }
 
 void begin_lookups(Symbols *syms) {
-  qsort(syms->items, syms->count, sizeof(Symbol), cmp_syms);
+  if (syms->count > 0)
+    qsort(syms->items, syms->count, sizeof(Symbol), cmp_syms);
   syms->lookup_ready = true;
 }
 

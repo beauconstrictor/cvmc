@@ -19,7 +19,7 @@ static unsigned long read_hex(const char *s) {
   return strtoul(buf, NULL, 16);
 }
 
-Symbols read_config(const char *s) {
+Symbols read_config(Arena *arena, const char *s) {
   Symbols syms = {0};
 
   while (s && *s) {
@@ -46,7 +46,7 @@ Symbols read_config(const char *s) {
 
     if (len > 0)
       append_symbol((Symbol) {
-        .name = strdup(name),
+        .name = arena_sprintf(arena, "%s", name),
         .length = len,
         .value = read_hex(end + 1),
       }, &syms, NULL);

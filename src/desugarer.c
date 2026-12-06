@@ -97,11 +97,13 @@ bool namespace(Arena *arena, Tokens *toks, const char *namespace, size_t len) {
     tok->length = strlen(namespaced);
   }
 
+  free(syms.items);
+
   return true;
 }
 
 bool deparenthesise(Tokens *toks, Error *error) {
-  Tokens prefix_words = create_tokens();
+  Tokens prefix_words = {0};
   
   size_t i = 0;
 
@@ -139,6 +141,8 @@ bool deparenthesise(Tokens *toks, Error *error) {
     Token location = prefix_words.items[prefix_words.count - 1];
     GIVE_ERROR("unterminated parenthesis", location);
   }
+
+  free(prefix_words.items);
 
   return true;
 }
@@ -315,6 +319,9 @@ bool descopify(Arena *arena, Tokens *toks, Error *error, size_t start,
     if (nesting == 1)
       if (!descopify(arena, toks, error, i+1, prefix, true)) return false;
   }
+
+  free(syms.items);
+  free(shadowed.items);
 
   return true;
 }
@@ -593,7 +600,12 @@ static bool delocalise_inner(Arena *arena, Tokens *toks,
     end++;
   }
 
-  return substitute(arena, toks, &offsets);
+  bool result = substitute(arena, toks, &offsets);
+
+  free(sizes.items);
+  free(offsets.items);
+
+  return result;
 }
 
 
@@ -704,6 +716,9 @@ bool deenumerate(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
     if (!lookup_symbol(tok.start, tok.length, &defined, NULL))
       GIVE_ERROR_WITH_LEXEME("'%.*s' is not an existing enum", tok);
   }
+
+  free(extended.items);
+  free(defined.items);
 
   return substitute(arena, toks, syms);
 }
@@ -1046,7 +1061,7 @@ static bool deanonymify_inner(Arena *arena, Tokens *toks,
     if (depth != 0)
       GIVE_ERROR("unterminated block", opening);
 
-    Tokens block = create_tokens();
+    Tokens block = {0};
 
     for (size_t x = i + 1; x < end - 1; x++) {
       if (!append_token(toks->items[x], &block)) return false;
@@ -1061,10 +1076,18 @@ static bool deanonymify_inner(Arena *arena, Tokens *toks,
 
     if (named) {
       for (size_t x = i + 1; x < end - 1; x++)
-        if (!remove_token(toks, i + 1)) return false;
+        if (!remove_token(toks, i + 1)) {
+          free(block.items);
+          return false;
+        }
 
       for (size_t x = 0; x < block.count; x++)
-        if (!insert_token(toks, i + 1 + x, block.items[x])) return false;
+        if (!insert_token(toks, i + 1 + x, block.items[x])) {
+          free(block.items);
+          return false;
+        }
+
+      free(block.items);
 
       i += block.count + 2;
       continue;
@@ -1137,6 +1160,11 @@ bool deanonymify(Arena *arena, Tokens *toks, Error *error) {
       .length = 1,
     }, toks)) return false;
   }
+
+  for (size_t i = 0; i < blocks.count; i++) {
+    free(blocks.items[i].items);
+  }
+  free(blocks.items);
 
   return true;
 }
@@ -1214,6 +1242,8 @@ bool import(Arena *arena, Tokens *toks, Symbols *imported,
     if (!insert_token(toks, position++, subtok)) return false;
   }
 
+  free(new_toks.items);
+
   return true;
 }
 
@@ -1266,6 +1296,7 @@ bool deimport(Arena *arena, Tokens *toks, Error *error) {
         GIVE_ERROR_WITH_LEXEME("required module was never imported: '%.*s'", tok);
   }
 
+  free(imported.items);
   free(required.items);
 
   return true;

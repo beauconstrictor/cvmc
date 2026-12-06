@@ -23,8 +23,6 @@
  *
  * before v1.0.0:
  *
- * FIXME: Symbols and Tokens alloc their own memory, outside of the
- *        arena
  * TODO:  add loads more checks to verify_syntax
  * TODO:  implement a proper first-fit allocator in heap
  */
@@ -132,7 +130,7 @@ Symbols load_machine_definition(Arena *arena, const char *path, const char *bina
       cli_error("unable to read machine definition", binary);
   }
 
-  return read_config(s);
+  return read_config(arena, s);
 }
 
 int main(int argc, char **argv) {
@@ -242,7 +240,7 @@ int main(int argc, char **argv) {
 
   if (source == NULL) cli_error(strerror(errno), argv[0]);
 
-  Tokens toks = create_tokens();
+  Tokens toks = {0};
   Error error = {0};
 
   VERBOSE("lexer", "tokenising source code...");
@@ -296,6 +294,10 @@ int main(int argc, char **argv) {
   }
 
   arena_free(&arena);
+  free(toks.items);
+  free(syms.items);
+  free(vars.items);
+  free(machine.items);
 
   #undef COPY_MACHINE_CONSTANT
 

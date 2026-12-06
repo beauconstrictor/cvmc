@@ -231,6 +231,8 @@ bool arrange_definitions(Symbols *syms, Symbols *vars, Tokens *toks,
     is_addr_of = tok.kind == TOKEN_ADDR;
   }
 
+  free(referenced.items);
+
   return true;
 }
 
