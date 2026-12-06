@@ -1,0 +1,6 @@
+import limits
+import io
+
+{:main
+  (io.puti limits.str-max) io.putl
+}

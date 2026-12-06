@@ -32,7 +32,7 @@ clean:
 
 .PHONY: run
 run: $(TARGET)
-	$(TARGET) -r demos/fibonacci.cvm
+	$(TARGET) -r test.cvm
 
 .PHONY: test
 test: $(TARGET) | build

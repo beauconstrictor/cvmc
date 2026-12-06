@@ -1,0 +1,35 @@
+const i8-max = 127
+const i8-min = -128
+
+const u8-max = 255
+const u8-min = 0
+
+const char-max = 255
+const char-min = 0
+
+const byte-max = 255
+const byte-min = 0
+
+const i16-max = 32767
+const i16-min = -32768
+
+const u16-max = 65535
+const u16-min = 0
+
+const ptr-max = 65535
+const ptr-min = 0
+
+const str-max = 65535
+const str-min = 0
+
+const int-max = 32767
+const int-min = -32768
+
+const uint-max = 65535
+const uint-min = 0
+
+const func-max = 65535
+const func-min = 0
+
+const size-t-max = 65535
+const size-t-min = 0
