@@ -19,8 +19,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <limits.h>
-#include <stdbool.h>
 #include <libgen.h>
+#include <stdbool.h>
 
 #include "tokeniser.h"
 #include "assembler.h"
@@ -68,9 +68,16 @@ bool namespace(Arena *arena, Tokens *toks, const char *namespace, size_t len) {
         continue;
     }
 
+    char *prefix = arena_sprintf(arena, "%.*s.", (int)len, namespace);
+    size_t prefix_len = strlen(prefix);
+    
+    if (name->length > prefix_len)
+      if (strncmp(prefix, name->start, prefix_len) == 0)
+        continue;
+
     append_token_symbol(&syms, name, 0, NULL);
-    char *namespaced = arena_sprintf(arena, "%.*s.%.*s", (int)len,
-        namespace, (int)name->length, name->start);
+    char *namespaced = arena_sprintf(arena, "%s%.*s", prefix,
+        (int)name->length, name->start);
     if (namespaced == NULL) return false;
     name->start = namespaced;
     name->length = strlen(namespaced);
@@ -1135,6 +1142,7 @@ char *read_module(Arena *arena, const char *name, const char *from) {
 
   STD_MODULE(prelude)
   STD_MODULE(heap)
+  STD_MODULE(bit)
   STD_MODULE(str)
   STD_MODULE(is)
   STD_MODULE(io)

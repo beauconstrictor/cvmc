@@ -1,9 +1,6 @@
 {:shl <n count -- n shl count> (mul (pow 2 swap))}
 {:shr <n count -- n shr count> (udiv (pow 2 swap))}
 
-{:sl1 <n -- n shl count> (mul 2)}
-{:sr1 <n -- n shr count> (udiv 2)}
-
 {:__bitwise <a b op -- n>
   var op: func
   var a: int
@@ -29,18 +26,17 @@
     })
 
     (do {(add dup)} weight)
-    (do {(sr1)} a)
-    (do {(sr1)} b)
+    (do {(shr 1)} a)
+    (do {(shr 1)} b)
     (do {inc} i)
   })
 
   (get acc)
 }
 
-{:b-not <n -- ~n> (sub neg 1)}
-{:b-and <a b -- a b-and b>   (__bitwise {and})}
-{:b-nand <a b -- a b-nand b> (__bitwise {nand})}
-{:b-or <a b -- a b-or b>     (__bitwise {or})}
-{:b-nor <a b -- a b-nor b>   (__bitwise {nor})}
-{:b-xor <a b -- a b-xor b>   (__bitwise {xor})}
-
+{:bit.not <n -- ~n> (sub neg 1)}
+{:bit.and <a b -- a b-and b>   (__bitwise {and})}
+{:bit.nand <a b -- a b-nand b> (__bitwise {nand})}
+{:bit.or <a b -- a b-or b>     (__bitwise {or})}
+{:bit.nor <a b -- a b-nor b>   (__bitwise {nor})}
+{:bit.xor <a b -- a b-xor b>   (__bitwise {xor})}
