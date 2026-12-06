@@ -20,6 +20,8 @@
  *        own stack frames, and then increment all the offsets for
  *        locals from outer scopes during the duration of that scope
  *        by the size of the new stack frame
+ * TODO:  add 'include "file" as name to make a definition containing
+ *        inline bytes of a binary (or not) file
  *
  * before v1.0.0:
  *
