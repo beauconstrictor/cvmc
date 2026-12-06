@@ -140,7 +140,7 @@ void find_referenced_inner(Symbols *referenced, Tokens *toks,
 
   for (size_t i = idx; i < toks->count; i++) {
     Token tok = toks->items[i];
-    if (tok.kind == TOKEN_LBRACE) break;
+    if (tok.kind == TOKEN_RBRACE) break;
     if (tok.kind != TOKEN_WORD) continue;
     find_referenced_inner(referenced, toks, tok.start, tok.length,
         custom_opcodes);
@@ -168,12 +168,20 @@ bool arrange_definitions(Symbols *syms, Symbols *vars, Tokens *toks,
   VERBOSE("assembler", "eliminating unreferenced functions...");
   Symbols referenced = find_referenced(toks, custom_opcodes);
 
+  bool skip = false;
+
   for (size_t i = 0; i < toks->count; i++) {
     Token tok = toks->items[i];
 
-    if (pc > code_end) {
-      if (i + 1 >= toks->count)
+    if (pc > code_end)
         GIVE_ERROR("insufficient space for code allocation", tok);
+
+    if (tok.kind == TOKEN_RBRACE) {
+      skip = false;
+      is_addr_of = false;
+      continue;
+    } else if (skip) {
+      continue;
     }
 
     switch (tok.kind) {
@@ -182,7 +190,10 @@ bool arrange_definitions(Symbols *syms, Symbols *vars, Tokens *toks,
         bool redefined = false;
         if (tok.start[tok.length-1] == '*') tok.length--;
 
-        if (!lookup_symbol(tok.start, tok.length, &referenced, NULL)) break;
+        if (!lookup_symbol(tok.start, tok.length, &referenced, NULL)) {
+          skip = true;
+          break;
+        }
         if (!append_token_symbol(syms, &tok, pc, &redefined)) return false;
         if (redefined || lookup_symbol(tok.start, tok.length, vars, NULL))
           GIVE_ERROR_WITH_LEXEME("'%.*s' is already defined", tok);
