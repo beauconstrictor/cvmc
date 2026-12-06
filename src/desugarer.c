@@ -619,6 +619,9 @@ bool deenumerate(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
 
   size_t nesting = 0;
 
+  Tokens extended = {0}; 
+  Symbols defined = {0}; 
+
   for (size_t i = 0; i < toks->count; i++) {
     Token tok = toks->items[i];
 
@@ -647,6 +650,11 @@ bool deenumerate(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
 
     if (tok.kind == TOKEN_ENUM && redefined)
       GIVE_ERROR_WITH_LEXEME("'%.*s' is already defined", name);
+
+    if (tok.kind == TOKEN_EXTEND)
+      append_token(name, &extended);
+    if (tok.kind == TOKEN_ENUM)
+      append_token_symbol(&defined, &name, 0, NULL);
 
     long enum_count;
     if (!lookup_symbol(counter_name, counter_len, syms,
@@ -689,6 +697,12 @@ bool deenumerate(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
         .length = counter_len,
         .value = enum_count,
     }, syms, NULL)) return false;
+  }
+
+  for (size_t i = 0; i < extended.count; i++) {
+    Token tok = extended.items[i];
+    if (!lookup_symbol(tok.start, tok.length, &defined, NULL))
+      GIVE_ERROR_WITH_LEXEME("'%.*s' is not an existing enum", tok);
   }
 
   return substitute(arena, toks, syms);
