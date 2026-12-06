@@ -34,7 +34,7 @@ const null = 0
 -- 3rd-party libraries, and your own code, all at once.
 
 enum errno-t: (success, div-zero, root-neg, pow-neg)
-var errno: 2
+var errno: errno-t
 
 {:if* <condition true -- > (if-else {})}
 {:do-while* <body -- > (while {})}
