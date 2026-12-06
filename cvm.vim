@@ -54,7 +54,7 @@ syntax keyword cvm_enum
       \ errno-t.no-mem
 
 syntax keyword cvm_std_module
-      \ str io heap is
+      \ heap bit str io is
 
 highlight link cvm_loop Repeat
 highlight link cvm_if Conditional
