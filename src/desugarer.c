@@ -423,8 +423,8 @@ bool read_var_declaration(Tokens *toks, size_t i, Error *error,
 
   if (!verify_symbol_name(lval, error)) return false;
 
-  size_t width = read_number(rval, error);
-  size_t length = 1;
+  long width = read_number(rval, error);
+  long length = 1;
 
   if (error->set) return false;
   if (is_array) {
@@ -432,7 +432,7 @@ bool read_var_declaration(Tokens *toks, size_t i, Error *error,
     if (error->set) return false;
   }
 
-  size_t size = width * length;
+  long size = width * length;
 
   if (size == 0)
     GIVE_ERROR("variables cannot have a size of 0", *lval);
@@ -655,6 +655,7 @@ bool deenumerate(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
 
     size_t counter_len = name.length + 1;
     char *counter_name = arena_alloc(arena, counter_len + 1);
+    if (counter_name == NULL) return false;
     snprintf(counter_name, counter_len + 1, "$%.*s", (int)name.length, name.start);
 
     bool redefined;
@@ -1192,6 +1193,7 @@ char *read_module(Arena *arena, const char *name, const char *from) {
 
   if (is_std) {
     char *source = arena_alloc(arena, len + 1);
+    // TODO: return an error somehow
     memcpy(source, buf, len);
     source[len] = '\0';
     return source;
