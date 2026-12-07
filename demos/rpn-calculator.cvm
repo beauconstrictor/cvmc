@@ -19,6 +19,7 @@ supported operations:
 - '&': bitwise and
 - '|': bitwise or
 - '@': bitwise xor
+- '`': nth root (n goes second)
 - '~': bitwise not (only takes a single operand)
 
 for the bitwise operators, it is worth knowing that this calculator
@@ -83,6 +84,7 @@ var op-stack: stack
     (if (eq dup '&') {(push (bit.and pop pop swap))})
     (if (eq dup '|') {(push (bit.or pop pop swap))})
     (if (eq dup '@') {(push (bit.xor pop pop swap))})
+    (if (eq dup '`') {(push (nroot pop pop swap))})
 
     (if (eq dup '~') {(push (bit.not pop))})
 
@@ -101,7 +103,11 @@ var op-stack: stack
   }) drop
 
   (if-else (check-errno) {
-    (io.puts "error!\n")
+    (if-else (eq (get errno) errno-t.x-stack) {
+      (io.puts "syntax error\n")
+    } {
+      (io.puts "maths error\n")
+    })
   } {
     pop
     init-stack
