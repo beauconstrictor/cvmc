@@ -1,14 +1,12 @@
 import io
 
 {:main
-  var i: int
+  (raise errno-t.div-zero)
 
-  (while {(gt (get i) -20)} {
-    (io.puti (get i))
-    (io.putc ' ')
-    (io.puti (mod (get i) 3))
-    io.putl
-
-    (do {dec} i)
+  (catch {
+    (div 3 1)
+  } {
+    (raise errno-t.div-zero)
   })
+
 }

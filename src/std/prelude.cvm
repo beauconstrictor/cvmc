@@ -53,6 +53,7 @@ var try-depth: int
 
 {:raise* <err -- >
   (put errno)
+
   (if (and (eq (get try-depth) 0) check-errno) {
     (throw "unhandled exception")
   })
@@ -90,7 +91,7 @@ var try-depth: int
 }
 
 {:check-errno* < -- errno!=0> (ne (get errno) errno-t.success)}
-{:clear-errno* < -- errno=0> (raise errno-t.success)}
+{:clear-errno* < -- errno=0> (put errno-t.success errno)}
 
 {:over* <a b -- a b a> swap dup rot swap}
 {:nip* <a b -- b> (drop swap)}
