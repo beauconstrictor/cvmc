@@ -47,7 +47,7 @@ var try-depth: int
 }
 
 {:catch* <block if-err -- > (try {}) }
-{:ignore * <block -- > (catch {})}
+{:ignore* <block -- > (catch {})}
 
 {:raise* <err -- >
   (put errno)

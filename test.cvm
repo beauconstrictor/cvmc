@@ -1,11 +1,7 @@
 import io
 
 {:main
-
-  (catch {
-    (raise errno-t.div-zero)
-    (div 3 1)
-  } {
+  (ignore {
+    (div 3 0)
   })
-
 }
