@@ -18,25 +18,12 @@ const size-t = 2
 
 const null = 0
 
--- some std functions do not have a signature. in this case, the
--- function is 'internal', and should not be used.
-
--- some functions set errno instead of returning normally. in this
--- case, their actual return values may not make any sense, but they
--- will always have the same net stack effect no matter what.
--- if a function sets errno, this will be documented in the signature.
-
--- to check if a function returned an error, (clear-errno) beforehand,
--- and use (check-errno); if it is set, your function failed.
-
--- you can define your own errno values, allowing you to have a
--- single error-handling block that supports errors from the std,
--- 3rd-party libraries, and your own code, all at once.
-
 enum errno-t: (success, div-zero, root-neg, pow-neg)
 var errno: errno-t
+var try-depth: int
 
 {:if* <condition true -- > (if-else {})}
+{:unless* <condition false -- > (if-else {} swap)}
 {:do-while* <body -- > (while {})}
 {:do* <op r[2] -- > (get dup) (call rot) (put swap)}
 {:doc* <op r[1] -- > (load dup) (call rot) (store swap)}
@@ -47,11 +34,14 @@ var errno: errno-t
   var if-err: errno-t (put if-err)
   var block: errno-t (put block)
 
+
   var prev-errno: errno-t (put (get errno) prev-errno)
   clear-errno
 
+  (do {inc} try-depth)
   (call (get block))
-  
+  (do {dec} try-depth)
+
   (if-else check-errno (get if-err) (get if-no-err))
 
   (put (get prev-errno) errno)
@@ -59,6 +49,13 @@ var errno: errno-t
 
 {:catch* <block if-err -- >
   (try {})
+}
+
+{:raise* <err -- >
+  (put errno)
+  (if (and (eq (get try-depth) 0) check-errno) {
+    (throw "unhandled exception")
+  })
 }
 
 {:assert* <condition msg -- /> <debugger use only> (if-else swap {drop} {throw})}
@@ -93,7 +90,7 @@ var errno: errno-t
 }
 
 {:check-errno* < -- errno!=0> (ne (get errno) errno-t.success)}
-{:clear-errno* < -- errno=0> (put errno-t.success errno)}
+{:clear-errno* < -- errno=0> (raise errno-t.success)}
 
 {:over* <a b -- a b a> swap dup rot swap}
 {:nip* <a b -- b> (drop swap)}
@@ -137,7 +134,7 @@ var errno: errno-t
 
 {:pow* <a b -- a^b> <!pow-neg>
   (if-else (lt dup 0) {
-    (put errno-t.pow-neg errno) 
+    (raise errno-t.pow-neg) 
     drop
   } {
     (swap 1)
@@ -157,7 +154,7 @@ var errno: errno-t
   var i: int (put 0 i)
 
   (if-else (lt (get n) 0) {
-    (put errno-t.root-neg errno)
+    (raise errno-t.root-neg)
   } {
     (while {(le (mul (inc (get i)) dup) (get n))} {
       (do {inc} i)
@@ -173,7 +170,7 @@ var errno: errno-t
   var i: int   (put 0 i)
 
   (if-else (lt (get n) 0) {
-    (put errno-t.root-neg errno)
+    (raise errno-t.root-neg)
   } {
     (while {(le (pow (inc (get i)) (get exp)) (get n))} {
       (do {inc} i)
@@ -185,7 +182,7 @@ var errno: errno-t
 
 {:udiv-mod <a b -- a/b a%b> <!div-zero>
   (if-else (eq dup 0) {
-    (put errno-t.div-zero errno)
+    (raise errno-t.div-zero)
   } {
     (rot (rot 0))
 
@@ -205,7 +202,7 @@ var errno: errno-t
 
 {:div <a b -- a/b> <!div-zero>
   (if-else (eq dup 0) {
-    (put errno-t.div-zero errno)
+    (raise errno-t.div-zero)
   } {
     (sgn over)
     (sgn over)

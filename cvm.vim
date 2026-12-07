@@ -7,7 +7,7 @@ syntax keyword cvm_loop
       \ while do-while forever
 
 syntax keyword cvm_if
-      \ if if-else try catch
+      \ if unless if-else try catch raise
 
 syntax keyword cvm_keyword
       \ width size len

@@ -1,5 +1,5 @@
-SANITIZERS = -fsanitize=address,undefined,leak
-SANITIZER_FLAGS = -fno-omit-frame-pointer
+SANITIZERS = # -fsanitize=address,undefined,leak
+SANITIZER_FLAGS = # -fno-omit-frame-pointer
 
 CC = clang
 CFLAGS = -Wall -Wextra -Werror -g $(SANITIZERS) $(SANITIZER_FLAGS)

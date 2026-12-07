@@ -45,7 +45,7 @@ var op-stack: stack
 {:push <val -- > <!x-stack>
   (if-else (eq (get op-stack stack.top)
                (add op-stack stack.data (size stack.data))) {
-    (put errno-t.x-stack errno)
+    (raise errno-t.x-stack)
     drop
   } {
     (put (get op-stack stack.top))
@@ -55,7 +55,7 @@ var op-stack: stack
 
 {:pop < -- val> <!x-stack>
   (if-else (eq (get op-stack stack.top) op-stack stack.data) {
-    (put errno-t.x-stack errno)
+    (raise errno-t.x-stack)
     -1
   } {
     (put (sub (get op-stack stack.top) (width stack.data)) op-stack stack.top)
