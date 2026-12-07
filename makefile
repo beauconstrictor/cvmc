@@ -37,9 +37,9 @@ clean:
 run: $(TARGET)
 	ASAN_SYMBOLIZER_PATH=/usr/bin/llvm-symbolizer \
 	ASAN_OPTIONS=symbolize=1:fast_unwind_on_malloc=0 \
-	$(TARGET) -r test.cvm
+	$(TARGET) -r demos/rpn-calculator.cvm
 
-.PHONY: test
+PHONY: test
 test: $(TARGET) | build
 	stdbuf -oL $(TARGET) -r demos/tests.cvm 2>&1 | tee build/tests.txt
 
