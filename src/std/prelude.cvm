@@ -34,7 +34,6 @@ var try-depth: int
   var if-err: errno-t (put if-err)
   var block: errno-t (put block)
 
-
   var prev-errno: errno-t (put (get errno) prev-errno)
   clear-errno
 
@@ -47,9 +46,8 @@ var try-depth: int
   (put (get prev-errno) errno)
 }
 
-{:catch* <block if-err -- >
-  (try {})
-}
+{:catch* <block if-err -- > (try {}) }
+{:ignore * <block -- > (catch {})}
 
 {:raise* <err -- >
   (put errno)
