@@ -242,6 +242,13 @@ var errno: errno-t
   })
 }
 
+{:div-mod <a b -- a/b a%b> <!div-zero>
+  (div over over)
+  rot
+  rot
+  mod
+}
+
 var __locals[__call-stack-size]: byte
 var __locals-len: size-t
 
