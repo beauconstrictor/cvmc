@@ -96,13 +96,11 @@ var op-stack: stack
 }
 
 {:evaluate <buf -- > <!*>
-  (clear-errno)
-
-  (do-while {
-    (dup (execute-token))
-  }) drop
-
-  (if-else (check-errno) {
+  (try {
+    (do-while {
+      (dup (execute-token))
+    }) drop
+  } {
     (if-else (eq (get errno) errno-t.x-stack) {
       (io.puts "syntax error\n")
     } {
@@ -114,6 +112,7 @@ var op-stack: stack
     (push dup)
     (io.putc '=') io.puti io.putl
   })
+
 }
 
 {:main

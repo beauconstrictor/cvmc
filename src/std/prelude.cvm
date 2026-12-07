@@ -42,6 +42,25 @@ var errno: errno-t
 {:doc* <op r[1] -- > (load dup) (call rot) (store swap)}
 {:forever* <body -- /> (while (swap {true}))}
 
+{:try* <block if-err if-no-err -- >
+  var if-no-err: errno-t (put if-no-err)
+  var if-err: errno-t (put if-err)
+  var block: errno-t (put block)
+
+  var prev-errno: errno-t (put (get errno) prev-errno)
+  clear-errno
+
+  (call (get block))
+  
+  (if-else check-errno (get if-err) (get if-no-err))
+
+  (put (get prev-errno) errno)
+}
+
+{:catch* <block if-err -- >
+  (try {})
+}
+
 {:assert* <condition msg -- /> <debugger use only> (if-else swap {drop} {throw})}
 
 {:norm* <a -- not not a> (if-else {true} {false})}
