@@ -1,6 +1,14 @@
-import limits
 import io
 
 {:main
-  (io.puti limits.str-max) io.putl
+  var i: int
+
+  (while {(gt (get i) -20)} {
+    (io.puti (get i))
+    (io.putc ' ')
+    (io.puti (mod (get i) 3))
+    io.putl
+
+    (do {dec} i)
+  })
 }

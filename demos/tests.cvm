@@ -1,4 +1,3 @@
-import basic
 import bit
 import str
 import io
@@ -15,33 +14,33 @@ var group: str
   (do {inc} count)
 
   (if-else {
-    (puts "       ")
+    (io.puts "       ")
     (do {inc} pass)
   } {
-    (puts "[FAIL] ")
+    (io.puts "[FAIL] ")
     (do {inc} fail)
   })
 
-  (puts (get group))
-  (puts ": ")
-  puts
-  putl
+  (io.puts (get group))
+  (io.puts ": ")
+  io.puts
+  io.putl
 }
 
 {:show-results
-  putl
-  (puts "Ran ")
-  (puti (get count))
-  (puts " tests.")
-  putl
+  io.putl
+  (io.puts "Ran ")
+  (io.puti (get count))
+  (io.puts " tests.")
+  io.putl
 
   (if-else (eq (get fail) 0) {
-    (puts "All tests passed.")
-    putl
+    (io.puts "All tests passed.")
+    io.putl
   } {
-    (puts "Failed: ")
-    (puti (get fail))
-    putl
+    (io.puts "Failed: ")
+    (io.puti (get fail))
+    io.putl
   })
 }
 
@@ -209,9 +208,9 @@ var group: str
   (test (eq (mod 7 2) 1) "positive remainder")
   (test (eq (mod 8 2) 0) "zero remainder")
   (test (eq (mod 10 3) 1) "larger remainder")
-  (test (eq (mod -7 2) -1) "negative remainder")
+  (test (eq (mod -7 2) 1) "negative remainder")
   (test (eq (mod 7 -2) 1) "negative divisor")
-  (test (eq (mod -7 -2) -1) "both negative")
+  (test (eq (mod -7 -2) 1) "both negative")
 }
 
 {:test-udiv
@@ -229,191 +228,191 @@ var group: str
   (test (eq (umod 65535 256) 255) "maximum unsigned remainder")
 }
 
-{:test-b-not
-  (put "b-not" group)
+{:test-bit.not
+  (put "bit.not" group)
 
-  (test (eq (b-not 0) 65535) "zero")
-  (test (eq (b-not 65535) 0) "all bits")
-  (test (eq (b-not 255) 65280) "low byte")
-  (test (eq (b-not 65280) 255) "high byte")
-  (test (eq (b-not (b-not 12345)) 12345) "double complement")
+  (test (eq (bit.not 0) 65535) "zero")
+  (test (eq (bit.not 65535) 0) "all bits")
+  (test (eq (bit.not 255) 65280) "low byte")
+  (test (eq (bit.not 65280) 255) "high byte")
+  (test (eq (bit.not (bit.not 12345)) 12345) "double complement")
 }
 
-{:test-b-and
-  (put "b-and" group)
+{:test-bit.and
+  (put "bit.and" group)
 
-  (test (eq (b-and 0 0) 0) "zero zero")
-  (test (eq (b-and 255 0) 0) "and zero")
-  (test (eq (b-and 255 255) 255) "identity")
-  (test (eq (b-and 15 10) 10) "overlapping bits")
-  (test (eq (b-and 12 10) 8) "partial overlap")
-  (test (eq (b-and 1 2) 0) "no overlap")
-  (test (eq (b-and 65535 12345) 12345) "all bits")
+  (test (eq (bit.and 0 0) 0) "zero zero")
+  (test (eq (bit.and 255 0) 0) "and zero")
+  (test (eq (bit.and 255 255) 255) "identity")
+  (test (eq (bit.and 15 10) 10) "overlapping bits")
+  (test (eq (bit.and 12 10) 8) "partial overlap")
+  (test (eq (bit.and 1 2) 0) "no overlap")
+  (test (eq (bit.and 65535 12345) 12345) "all bits")
 }
 
-{:test-b-nand
-  (put "b-nand" group)
+{:test-bit.nand
+  (put "bit.nand" group)
 
-  (test (eq (b-nand 0 0) 65535) "zero zero")
-  (test (eq (b-nand 255 255) 65280) "same bits")
-  (test (eq (b-nand 15 10) 65525) "overlapping bits")
-  (test (eq (b-nand 65535 12345) 53190) "all bits")
+  (test (eq (bit.nand 0 0) 65535) "zero zero")
+  (test (eq (bit.nand 255 255) 65280) "same bits")
+  (test (eq (bit.nand 15 10) 65525) "overlapping bits")
+  (test (eq (bit.nand 65535 12345) 53190) "all bits")
 }
 
-{:test-b-or
-  (put "b-or" group)
+{:test-bit.or
+  (put "bit.or" group)
 
-  (test (eq (b-or 0 0) 0) "zero")
-  (test (eq (b-or 255 0) 255) "identity")
-  (test (eq (b-or 255 255) 255) "same bits")
-  (test (eq (b-or 15 10) 15) "overlapping bits")
-  (test (eq (b-or 1 2) 3) "separate bits")
-  (test (eq (b-or 8 4) 12) "different bits")
-  (test (eq (b-or 65535 12345) 65535) "all bits")
+  (test (eq (bit.or 0 0) 0) "zero")
+  (test (eq (bit.or 255 0) 255) "identity")
+  (test (eq (bit.or 255 255) 255) "same bits")
+  (test (eq (bit.or 15 10) 15) "overlapping bits")
+  (test (eq (bit.or 1 2) 3) "separate bits")
+  (test (eq (bit.or 8 4) 12) "different bits")
+  (test (eq (bit.or 65535 12345) 65535) "all bits")
 }
 
-{:test-b-nor
-  (put "b-nor" group)
+{:test-bit.nor
+  (put "bit.nor" group)
 
-  (test (eq (b-nor 0 0) 65535) "zero zero")
-  (test (eq (b-nor 255 0) 65280) "identity")
-  (test (eq (b-nor 255 255) 65280) "same bits")
-  (test (eq (b-nor 15 10) 65520) "overlapping bits")
-  (test (eq (b-nor 1 2) 65532) "separate bits")
+  (test (eq (bit.nor 0 0) 65535) "zero zero")
+  (test (eq (bit.nor 255 0) 65280) "identity")
+  (test (eq (bit.nor 255 255) 65280) "same bits")
+  (test (eq (bit.nor 15 10) 65520) "overlapping bits")
+  (test (eq (bit.nor 1 2) 65532) "separate bits")
 }
 
-{:test-b-xor
-  (put "b-xor" group)
+{:test-bit.xor
+  (put "bit.xor" group)
 
-  (test (eq (b-xor 0 0) 0) "zero")
-  (test (eq (b-xor 255 0) 255) "identity")
-  (test (eq (b-xor 255 255) 0) "same bits")
-  (test (eq (b-xor 15 10) 5) "overlapping bits")
-  (test (eq (b-xor 1 2) 3) "separate bits")
-  (test (eq (b-xor 12 10) 6) "partial overlap")
-  (test (eq (b-xor 65535 12345) 53190) "all bits")
+  (test (eq (bit.xor 0 0) 0) "zero")
+  (test (eq (bit.xor 255 0) 255) "identity")
+  (test (eq (bit.xor 255 255) 0) "same bits")
+  (test (eq (bit.xor 15 10) 5) "overlapping bits")
+  (test (eq (bit.xor 1 2) 3) "separate bits")
+  (test (eq (bit.xor 12 10) 6) "partial overlap")
+  (test (eq (bit.xor 65535 12345) 53190) "all bits")
 }
 
 {:test-shifts
   (put "shifts" group)
 
-  (test (eq (shl 1 0) 1) "left zero")
-  (test (eq (shl 1 1) 2) "left one")
-  (test (eq (shl 1 4) 16) "left four")
-  (test (eq (shl 1 8) 256) "left byte")
-  (test (eq (shl 1 15) 32768) "left maximum bit")
+  (test (eq (bit.shl 1 0) 1) "left zero")
+  (test (eq (bit.shl 1 1) 2) "left one")
+  (test (eq (bit.shl 1 4) 16) "left four")
+  (test (eq (bit.shl 1 8) 256) "left byte")
+  (test (eq (bit.shl 1 15) 32768) "left maximum bit")
 
-  (test (eq (shr 256 0) 256) "right zero")
-  (test (eq (shr 256 1) 128) "right one")
-  (test (eq (shr 256 4) 16) "right four")
-  (test (eq (shr 256 8) 1) "right byte")
-  (test (eq (shr 65535 1) 32767) "right maximum unsigned")
+  (test (eq (bit.shr 256 0) 256) "right zero")
+  (test (eq (bit.shr 256 1) 128) "right one")
+  (test (eq (bit.shr 256 4) 16) "right four")
+  (test (eq (bit.shr 256 8) 1) "right byte")
+  (test (eq (bit.shr 65535 1) 32767) "right maximum unsigned")
 }
 
-{:test-isdigit
-  (put "isdigit" group)
+{:test-is.digit
+  (put "is.digit" group)
 
-  (test (isdigit '0') "zero")
-  (test (isdigit '1') "one")
-  (test (isdigit '5') "five")
-  (test (isdigit '9') "nine")
+  (test (is.digit '0') "zero")
+  (test (is.digit '1') "one")
+  (test (is.digit '5') "five")
+  (test (is.digit '9') "nine")
 
-  (test (not (isdigit '/')) "before digits")
-  (test (not (isdigit ':')) "after digits")
-  (test (not (isdigit 'a')) "letter")
-  (test (not (isdigit ' ')) "space")
-  (test (not (isdigit '\0')) "nul")
+  (test (not (is.digit '/')) "before digits")
+  (test (not (is.digit ':')) "after digits")
+  (test (not (is.digit 'a')) "letter")
+  (test (not (is.digit ' ')) "space")
+  (test (not (is.digit '\0')) "nul")
 }
 
-{:test-islower
-  (put "islower" group)
+{:test-is.lower
+  (put "is.lower" group)
 
-  (test (islower 'a') "first lowercase")
-  (test (islower 'm') "middle lowercase")
-  (test (islower 'z') "last lowercase")
+  (test (is.lower 'a') "first lowercase")
+  (test (is.lower 'm') "middle lowercase")
+  (test (is.lower 'z') "last lowercase")
 
-  (test (not (islower '`')) "before lowercase")
-  (test (not (islower '{')) "after lowercase")
-  (test (not (islower 'A')) "uppercase")
-  (test (not (islower '0')) "digit")
+  (test (not (is.lower '`')) "before lowercase")
+  (test (not (is.lower '{')) "after lowercase")
+  (test (not (is.lower 'A')) "uppercase")
+  (test (not (is.lower '0')) "digit")
 }
 
-{:test-isupper
-  (put "isupper" group)
+{:test-is.upper
+  (put "is.upper" group)
 
-  (test (isupper 'A') "first uppercase")
-  (test (isupper 'M') "middle uppercase")
-  (test (isupper 'Z') "last uppercase")
+  (test (is.upper 'A') "first uppercase")
+  (test (is.upper 'M') "middle uppercase")
+  (test (is.upper 'Z') "last uppercase")
 
-  (test (not (isupper '@')) "before uppercase")
-  (test (not (isupper '[')) "after uppercase")
-  (test (not (isupper 'a')) "lowercase")
-  (test (not (isupper '0')) "digit")
+  (test (not (is.upper '@')) "before uppercase")
+  (test (not (is.upper '[')) "after uppercase")
+  (test (not (is.upper 'a')) "lowercase")
+  (test (not (is.upper '0')) "digit")
 }
 
-{:test-isalpha
-  (put "isalpha" group)
+{:test-is.alpha
+  (put "is.alpha" group)
 
-  (test (isalpha 'a') "lowercase")
-  (test (isalpha 'z') "last lowercase")
-  (test (isalpha 'A') "uppercase")
-  (test (isalpha 'Z') "last uppercase")
+  (test (is.alpha 'a') "lowercase")
+  (test (is.alpha 'z') "last lowercase")
+  (test (is.alpha 'A') "uppercase")
+  (test (is.alpha 'Z') "last uppercase")
 
-  (test (not (isalpha '0')) "digit")
-  (test (not (isalpha ' ')) "space")
-  (test (not (isalpha '!')) "punctuation")
+  (test (not (is.alpha '0')) "digit")
+  (test (not (is.alpha ' ')) "space")
+  (test (not (is.alpha '!')) "punctuation")
 }
 
-{:test-isalnum
-  (put "isalnum" group)
+{:test-is.alnum
+  (put "is.alnum" group)
 
-  (test (isalnum 'a') "lowercase")
-  (test (isalnum 'Z') "uppercase")
-  (test (isalnum '0') "zero")
-  (test (isalnum '9') "nine")
+  (test (is.alnum 'a') "lowercase")
+  (test (is.alnum 'Z') "uppercase")
+  (test (is.alnum '0') "zero")
+  (test (is.alnum '9') "nine")
 
-  (test (not (isalnum ' ')) "space")
-  (test (not (isalnum '!')) "punctuation")
-  (test (not (isalnum '\0')) "nul")
+  (test (not (is.alnum ' ')) "space")
+  (test (not (is.alnum '!')) "punctuation")
+  (test (not (is.alnum '\0')) "nul")
 }
 
-{:test-isspace
-  (put "isspace" group)
+{:test-is.space
+  (put "is.space" group)
 
-  (test (isspace ' ') "space")
-  (test (isspace '\t') "tab")
-  (test (isspace '\n') "newline")
-  (test (isspace '\v') "vertical tab")
-  (test (isspace '\f') "form feed")
-  (test (isspace '\r') "carriage return")
+  (test (is.space ' ') "space")
+  (test (is.space '\t') "tab")
+  (test (is.space '\n') "newline")
+  (test (is.space '\v') "vertical tab")
+  (test (is.space '\f') "form feed")
+  (test (is.space '\r') "carriage return")
 
-  (test (not (isspace 'a')) "letter")
-  (test (not (isspace '0')) "digit")
-  (test (not (isspace '\0')) "nul")
-  (test (not (isspace '\b')) "backspace")
-  (test (not (isspace 127)) "del")
-  (test (not (isspace 255)) "maximum byte")
+  (test (not (is.space 'a')) "letter")
+  (test (not (is.space '0')) "digit")
+  (test (not (is.space '\0')) "nul")
+  (test (not (is.space '\b')) "backspace")
+  (test (not (is.space 127)) "del")
+  (test (not (is.space 255)) "maximum byte")
 }
 
 {:test-strings
   (put "strings" group)
 
-  (test (eq (slen "") 0) "empty string")
-  (test (eq (slen "a") 1) "single character")
-  (test (eq (slen "hello") 5) "ordinary string")
-  (test (eq (slen "hello world") 11) "string with space")
-  (test (eq (slen "1234567890") 10) "numeric string")
+  (test (eq (str.len "") 0) "empty string")
+  (test (eq (str.len "a") 1) "single character")
+  (test (eq (str.len "hello") 5) "ordinary string")
+  (test (eq (str.len "hello world") 11) "string with space")
+  (test (eq (str.len "1234567890") 10) "numeric string")
 
-  (test (scmp "" "") "empty equality")
-  (test (scmp "a" "a") "single equality")
-  (test (scmp "hello" "hello") "ordinary equality")
-  (test (scmp "hello world" "hello world") "long equality")
+  (test (str.cmp "" "") "empty equality")
+  (test (str.cmp "a" "a") "single equality")
+  (test (str.cmp "hello" "hello") "ordinary equality")
+  (test (str.cmp "hello world" "hello world") "long equality")
 
-  (test (not (scmp "a" "b")) "different characters")
-  (test (not (scmp "abc" "abd")) "different ending")
-  (test (not (scmp "abc" "abcd")) "different lengths")
-  (test (not (scmp "abcd" "abc")) "shorter second")
-  (test (not (scmp "hello" "world")) "different strings")
+  (test (not (str.cmp "a" "b")) "different characters")
+  (test (not (str.cmp "abc" "abd")) "different ending")
+  (test (not (str.cmp "abc" "abcd")) "different lengths")
+  (test (not (str.cmp "abcd" "abc")) "shorter second")
+  (test (not (str.cmp "hello" "world")) "different strings")
 }
 
 {:main
@@ -432,20 +431,20 @@ var group: str
   test-mod
   test-udiv
 
-  test-b-not
-  test-b-and
-  test-b-nand
-  test-b-or
-  test-b-nor
-  test-b-xor
+  test-bit.not
+  test-bit.and
+  test-bit.nand
+  test-bit.or
+  test-bit.nor
+  test-bit.xor
   test-shifts
 
-  test-isdigit
-  test-islower
-  test-isupper
-  test-isalpha
-  test-isalnum
-  test-isspace
+  test-is.digit
+  test-is.lower
+  test-is.upper
+  test-is.alpha
+  test-is.alnum
+  test-is.space
 
   test-strings
 

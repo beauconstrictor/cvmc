@@ -203,7 +203,7 @@ var errno: errno-t
 {:udiv* <a b -- a/b> <!div-zero> (drop udiv-mod)}
 {:umod* <a b -- a%b> <!div-zero> (drop (swap udiv-mod))}
 
-{:div-mod <!div-zero>
+{:div <a b -- a/b> <!div-zero>
   (if-else (eq dup 0) {
     (put errno-t.div-zero errno)
   } {
@@ -227,9 +227,20 @@ var errno: errno-t
 
     (swap (set-sgn rot rot swap))
   })
+
+  drop
 }
-{:div* <a b -- a/b> <!div-zero> (drop div-mod)}
-{:mod* <a b -- a%b> <!div-zero> (drop (swap div-mod))}
+
+{:mod* <a b -- a%b> <!div-zero>
+  var n: int (put abs n)
+  var a: int (put a)
+  (umod (abs (get a)) (abs (get n)))
+  (if (lt (get a) 0) {
+    (if (ne dup 0) {
+      (sub (abs (get n)) swap)
+    })
+  })
+}
 
 var __locals[__call-stack-size]: byte
 var __locals-len: size-t
