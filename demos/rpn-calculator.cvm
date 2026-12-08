@@ -112,6 +112,7 @@ var op-stack: stack
   } {
     (if-else (exception-was exceptions.x-stack) {
       (io.puts "syntax error\n")
+      init-stack
     } {
       reraise
     })
