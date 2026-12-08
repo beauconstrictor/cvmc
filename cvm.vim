@@ -7,7 +7,7 @@ syntax keyword cvm_loop
       \ while do-while forever
 
 syntax keyword cvm_if
-      \ if unless if-else try catch raise ignore
+      \ if unless if-else try catch raise reraise ignore
 
 syntax keyword cvm_keyword
       \ width size len
@@ -16,7 +16,8 @@ syntax keyword cvm_keyword
       \ get put load store at clear
       \ do doc
       \ break throw assert
-      \ errno
+      \ exception exceptions exceptions.nameof
+      \ drop-exception raised exception-was exception-name
 
 syntax keyword cvm_builtin
       \ call
@@ -32,8 +33,6 @@ syntax keyword cvm_builtin
       \ not and nand or nor xor 
       \ dup drop swap over rot nip tuck
       \
-      \ clear-errno check-errno
-      \
       \ io.putc io.puti io.puti io.putu io.puts io.putl io.putb
       \ io.gets io.getc io.geti
       \
@@ -45,13 +44,13 @@ syntax keyword cvm_builtin
 
 syntax keyword cvm_type
       \ char byte bool i8 u8
-      \ int uint i16 u16 ptr func str errno-t size-t
+      \ int uint i16 u16 ptr func str exceptions size-t
 
 syntax keyword cvm_enum
-      \ errno-t.success errno-t.div-zero errno-t.root-neg
-      \ errno-t.pow-neg
+      \ exceptions.success exceptions.div-zero exceptions.root-neg
+      \ exceptions.pow-neg
       \
-      \ errno-t.no-mem
+      \ exceptions.no-mem
 
 syntax keyword cvm_std_module
       \ heap bit str io is

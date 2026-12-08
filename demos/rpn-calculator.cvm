@@ -2,10 +2,7 @@ import str
 import bit
 import io
 
--- this is a pattern for multiline string literals; the inc skips the
--- leading newline.
-{:help (inc "
-this calculator uses RPN, so operands come before operators.
+{:help "this calculator uses RPN, so operands come before operators.
 
 supported operations:
 - '+': add
@@ -19,16 +16,16 @@ supported operations:
 - '&': bitwise and
 - '|': bitwise or
 - '@': bitwise xor
-- '`': nth root (n goes second)
 - '~': bitwise not (only takes a single operand)
+- '`': nth root (n goes second)
 
 for the bitwise operators, it is worth knowing that this calculator
 represents numbers as signed 16-bit values, with two's complement.
-")}
+"}
 
 {:prompt "> "}
 
-extend errno-t: (x-stack)
+extend exceptions: (x-stack)
 
 struct stack: (
   data[16]: int
@@ -45,7 +42,7 @@ var op-stack: stack
 {:push <val -- > <!x-stack>
   (if-else (eq (get op-stack stack.top)
                (add op-stack stack.data (size stack.data))) {
-    (raise errno-t.x-stack)
+    (raise exceptions.x-stack)
     drop
   } {
     (put (get op-stack stack.top))
@@ -55,7 +52,7 @@ var op-stack: stack
 
 {:pop < -- val> <!x-stack>
   (if-else (eq (get op-stack stack.top) op-stack stack.data) {
-    (raise errno-t.x-stack)
+    (raise exceptions.x-stack)
     -1
   } {
     (put (sub (get op-stack stack.top) (width stack.data)) op-stack stack.top)
@@ -113,10 +110,10 @@ var op-stack: stack
       (dup (execute-token))
     }) drop
   } {
-    (if-else (eq (get errno) errno-t.x-stack) {
+    (if-else (exception-was exceptions.x-stack) {
       (io.puts "syntax error\n")
     } {
-      (io.puts "maths error\n")
+      reraise
     })
   } {
     pop
@@ -124,7 +121,6 @@ var op-stack: stack
     (push dup)
     (io.putc '=') io.puti io.putl
   })
-
 }
 
 {:main

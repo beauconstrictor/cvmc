@@ -18,9 +18,11 @@ const size-t = 2
 
 const null = 0
 
-enum errno-t: (success, div-zero, root-neg, pow-neg)
-var errno: errno-t
-var try-depth: int
+enum exceptions: (success, div-zero, root-neg, pow-neg)
+var exception: exceptions
+
+var __try-depth: int
+var __reraise: bool
 
 {:if* <condition true -- > (if-else {})}
 {:unless* <condition false -- > (if-else {} swap)}
@@ -30,32 +32,40 @@ var try-depth: int
 {:forever* <body -- /> (while (swap {true}))}
 
 {:try* <block if-err if-no-err -- >
-  var if-no-err: errno-t (put if-no-err)
-  var if-err: errno-t (put if-err)
-  var block: errno-t (put block)
+  var if-no-err: exceptions (put if-no-err)
+  var if-err: exceptions (put if-err)
+  var block: exceptions (put block)
 
-  var prev-errno: errno-t (put (get errno) prev-errno)
-  clear-errno
+  var prev-exception: exceptions (put (get exception) prev-exception)
+  drop-exception
 
-  (do {inc} try-depth)
+  (do {inc} __try-depth)
   (call (get block))
-  (do {dec} try-depth)
+  (do {dec} __try-depth)
 
-  (if-else check-errno (get if-err) (get if-no-err))
+  (store false __reraise)
 
-  (put (get prev-errno) errno)
+  (if-else raised (get if-err) (get if-no-err))
+
+  (if (not (load __reraise)) {
+    (put (get prev-exception) exception)
+  })
+
+
+  (store false __reraise)
 }
 
 {:catch* <block if-err -- > (try {}) }
 {:ignore* <block -- > (catch {})}
 
-{:raise* <err -- >
-  (put errno)
-
-  (if (and (eq (get try-depth) 0) check-errno) {
-    (throw "unhandled exception")
+{:reraise < -- >
+  (store true __reraise)
+  (if (and (eq (get __try-depth) 0) raised) {
+    (throw exception-name)
   })
 }
+
+{:raise* <err -- > (put exception) reraise}
 
 {:assert* <condition msg -- /> <debugger use only> (if-else swap {drop} {throw})}
 
@@ -88,8 +98,10 @@ var try-depth: int
   drop
 }
 
-{:check-errno* < -- errno!=0> (ne (get errno) errno-t.success)}
-{:clear-errno* < -- errno=0> (put errno-t.success errno)}
+{:raised* < -- exception!=0> (ne (get exception) exceptions.success)}
+{:exception-was* <exception -- was> (eq (get exception))}
+{:drop-exception* < -- exception=0> (put exceptions.success exception)}
+{:exception-name* < -- nameof-exception> (exceptions.nameof (get exception))}
 
 {:over* <a b -- a b a> swap dup rot swap}
 {:nip* <a b -- b> (drop swap)}
@@ -133,7 +145,7 @@ var try-depth: int
 
 {:pow* <a b -- a^b> <!pow-neg>
   (if-else (lt dup 0) {
-    (raise errno-t.pow-neg) 
+    (raise exceptions.pow-neg) 
     drop
   } {
     (swap 1)
@@ -153,7 +165,7 @@ var try-depth: int
   var i: int (put 0 i)
 
   (if-else (lt (get n) 0) {
-    (raise errno-t.root-neg)
+    (raise exceptions.root-neg)
   } {
     (while {(le (mul (inc (get i)) dup) (get n))} {
       (do {inc} i)
@@ -169,7 +181,7 @@ var try-depth: int
   var i: int   (put 0 i)
 
   (if-else (lt (get n) 0) {
-    (raise errno-t.root-neg)
+    (raise exceptions.root-neg)
   } {
     (while {(le (pow (inc (get i)) (get exp)) (get n))} {
       (do {inc} i)
@@ -181,7 +193,7 @@ var try-depth: int
 
 {:udiv-mod <a b -- a/b a%b> <!div-zero>
   (if-else (eq dup 0) {
-    (raise errno-t.div-zero)
+    (raise exceptions.div-zero)
   } {
     (rot (rot 0))
 
@@ -201,7 +213,7 @@ var try-depth: int
 
 {:div <a b -- a/b> <!div-zero>
   (if-else (eq dup 0) {
-    (raise errno-t.div-zero)
+    (raise exceptions.div-zero)
   } {
     (sgn over)
     (sgn over)
@@ -244,6 +256,34 @@ var try-depth: int
   rot
   mod
 }
+
+-- functions for use by the compiler only:
+
+var __nameof-val: int
+
+{:__nameof-inner <val name -- [str]>
+  var block: func (put block)
+  (if (eq (get __nameof-val)) {(get block)})
+}
+
+{:__nameof-outer <val checks -- nameof>
+  var block: func (put block)
+  (put __nameof-val)
+  null
+
+  (call (get block))
+
+  dup {nip} {drop "unknown"} if-else
+}
+
+-- {:exceptions.nameof
+--   {
+--     exceptions.success "success" __nameof-inner
+--     exceptions.div-zero "div-zero" __nameof-inner
+--     exceptions.root-neg "root-neg" __nameof-inner
+--     exceptions.pow-neg "pow-neg" __nameof-inner
+--   } __nameof-outer
+-- }
 
 var __locals[__call-stack-size]: byte
 var __locals-len: size-t
