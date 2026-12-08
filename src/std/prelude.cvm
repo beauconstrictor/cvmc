@@ -34,7 +34,7 @@ var __reraise: bool
 {:try* <block if-err if-no-err -- >
   var if-no-err: exceptions (put if-no-err)
   var if-err: exceptions (put if-err)
-  var block: exceptions (put block)
+  var block: func (put block)
 
   var prev-exception: exceptions (put (get exception) prev-exception)
   drop-exception
@@ -43,6 +43,7 @@ var __reraise: bool
   (call (get block))
   (do {dec} __try-depth)
 
+  var prev-reraise: bool (store (load __reraise) prev-reraise)
   (store false __reraise)
 
   (if-else raised (get if-err) (get if-no-err))
@@ -51,8 +52,7 @@ var __reraise: bool
     (put (get prev-exception) exception)
   })
 
-
-  (store false __reraise)
+  (store (load prev-reraise) __reraise)
 }
 
 {:catch* <block if-err -- > (try {}) }
