@@ -30,6 +30,30 @@
 
 #include "desugarer.h"
 
+struct Blocks {
+  Tokens *items;
+  size_t count;
+  size_t capacity;
+};
+
+bool append_block(Tokens block, struct Blocks *blocks) {
+  if (blocks->count < blocks->capacity) {
+    blocks->items[blocks->count++] = block;
+    return true;
+  }
+
+  size_t new_capa = blocks->capacity;
+  new_capa = new_capa > 0 ? new_capa*2 : 1;
+  Tokens *new = realloc(blocks->items, sizeof(Tokens) * new_capa);
+  if (new == NULL) return false;
+
+  blocks->items = new;
+  blocks->capacity = new_capa;
+  blocks->items[blocks->count++] = block;
+
+  return true;
+}
+
 bool namespace(Arena *arena, Tokens *toks, const char *namespace, size_t len) {
   if (strlen(namespace) == 0) return true;
 
@@ -632,7 +656,10 @@ bool deenumerate(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
   size_t nesting = 0;
 
   Tokens extended = {0}; 
-  Symbols defined = {0}; 
+  Symbols defined = {0};
+
+  Symbols enums_indexes = {0};
+  struct Blocks enums = {0};
 
   for (size_t i = 0; i < toks->count; i++) {
     Token tok = toks->items[i];
@@ -664,10 +691,22 @@ bool deenumerate(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
     if (tok.kind == TOKEN_ENUM && redefined)
       GIVE_ERROR_WITH_LEXEME("'%.*s' is already defined", name);
 
-    if (tok.kind == TOKEN_EXTEND)
-      append_token(name, &extended);
-    if (tok.kind == TOKEN_ENUM)
-      append_token_symbol(&defined, &name, 0, NULL);
+    long block_idx;
+    if (!lookup_symbol(name.start, name.length, &enums_indexes, &block_idx)) {
+      block_idx = enums_indexes.count;
+      if (!append_block((Tokens){}, &enums)) return false;
+      if (!append_symbol((Symbol) {
+          .name = name.start,
+          .length = name.length,
+          .value = block_idx,
+      }, &enums_indexes, NULL)) return false;
+    }
+
+    if (tok.kind == TOKEN_EXTEND) {
+      if (!append_token(name, &extended)) return false;
+    } else if (tok.kind == TOKEN_ENUM) {
+      if (!append_token_symbol(&defined, &name, 0, NULL)) return false;
+    }
 
     long enum_count;
     if (!lookup_symbol(counter_name, counter_len, syms,
@@ -700,6 +739,8 @@ bool deenumerate(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
       }, syms, &redefined)) return false;
       if (redefined)
         GIVE_ERROR_WITH_LEXEME("duplicate enum value: '%.*s'", ele);
+
+      if (!append_token(ele, &enums.items[block_idx])) return false;
     }
 
     for (size_t y = 0; y < 4; y++)
@@ -718,8 +759,55 @@ bool deenumerate(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
       GIVE_ERROR_WITH_LEXEME("'%.*s' is not an existing enum", tok);
   }
 
+  for (size_t i = 0; i < enums_indexes.count; i++) {
+    #define MAKE_TOK(type, lexeme, len) \
+      do { \
+        append_token((Token) { \
+          .kind = TOKEN_##type, \
+          .start = lexeme, \
+          .length = len, \
+        }, toks); \
+      } while (false)
+    #define MAKE_TOK_LITERAL(type, lexeme) MAKE_TOK(type, lexeme, (sizeof(lexeme)-1))
+
+    Symbol name = enums_indexes.items[i];
+
+    MAKE_TOK_LITERAL(LBRACE, "{");
+    const char *func_name = arena_sprintf(arena, "%.*s.nameof", (int)name.length, name.name);
+    if (func_name == NULL) return false;
+    MAKE_TOK(DEFINITION, func_name, strlen(func_name));
+    MAKE_TOK_LITERAL(LBRACE, "{");
+
+    Tokens enum_options = enums.items[name.value];
+
+
+    for (size_t j = 0; j < enum_options.count; j++) {
+      Token option = enum_options.items[j];
+
+      const char *option_name = arena_sprintf(arena, "%.*s.%.*s",
+          (int)name.length, name.name, (int)option.length,
+          option.start);
+      if (option_name == NULL) return false;
+
+      MAKE_TOK(WORD, option_name, strlen(option_name));
+      MAKE_TOK(STRING, option.start, option.length);
+      MAKE_TOK_LITERAL(WORD, "__nameof-inner");
+    }
+
+    MAKE_TOK_LITERAL(RBRACE, "}");
+    MAKE_TOK_LITERAL(WORD, "__nameof-outer");
+    MAKE_TOK_LITERAL(RBRACE, "}");
+
+    #undef MAKE_TOK
+    #undef MAKE_TOK_LITERAL
+  }
+
   free(extended.items);
   free(defined.items);
+  free(enums_indexes.items);
+  for (size_t i = 0; i < enums.count; i++)
+      free(enums.items[i].items);
+  free(enums.items);
 
   return substitute(arena, toks, syms);
 }
@@ -1009,30 +1097,6 @@ bool dereflectify(Arena *arena, Symbols *syms, Tokens *toks, Error *error) {
   }
 
   return substitute(arena, toks, syms);
-}
-
-struct Blocks {
-  Tokens *items;
-  size_t count;
-  size_t capacity;
-};
-
-bool append_block(Tokens block, struct Blocks *blocks) {
-  if (blocks->count < blocks->capacity) {
-    blocks->items[blocks->count++] = block;
-    return true;
-  }
-
-  size_t new_capa = blocks->capacity;
-  new_capa = new_capa > 0 ? new_capa*2 : 1;
-  Tokens *new = realloc(blocks->items, sizeof(Tokens) * new_capa);
-  if (new == NULL) return false;
-
-  blocks->items = new;
-  blocks->capacity = new_capa;
-  blocks->items[blocks->count++] = block;
-
-  return true;
 }
 
 static bool deanonymify_inner(Arena *arena, Tokens *toks,
