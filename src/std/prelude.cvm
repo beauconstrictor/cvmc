@@ -86,7 +86,7 @@ var __reraise: bool
 
 {:ucmp* <a b -- a' b'> (sub 32768) swap (sub 32768) swap}
 
-{:at* <arr size idx -- ptr> (add mul)}
+{:at* <arr width idx -- ptr> (add mul)}
 {:clear* <ptr -- > (put 0 swap)}
 
 {:memset <buf size c -- >
