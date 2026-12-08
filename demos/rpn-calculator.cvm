@@ -60,13 +60,13 @@ var op-stack: stack
   })
 }
 
-{:binary-operator <char op -- >
+{:binary-operator <char op -- > <!*>
   var op: func (put op)
   var c: char (put c)
   (if (eq dup (get c)) {(push pop pop swap (call (get op)))})
 }
 
-{:unary-operator <char op -- >
+{:unary-operator <char op -- > <!*>
   var op: func (put op)
   var c: char (put c)
   (if (eq dup (get c)) {(push pop (call (get op)))})
