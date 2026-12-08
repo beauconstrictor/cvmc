@@ -37,13 +37,14 @@ var __reraise: bool
   var block: func (put block)
 
   var prev-exception: exceptions (put (get exception) prev-exception)
+  var prev-reraise: bool (store (load __reraise) prev-reraise)
+
   drop-exception
 
   (do {inc} __try-depth)
   (call (get block))
   (do {dec} __try-depth)
 
-  var prev-reraise: bool (store (load __reraise) prev-reraise)
   (store false __reraise)
 
   (if-else raised (get if-err) (get if-no-err))
