@@ -63,6 +63,18 @@ var op-stack: stack
   })
 }
 
+{:binary-operator <char op -- >
+  var op: func (put op)
+  var c: char (put c)
+  (if (eq dup (get c)) {(push pop pop swap (call (get op)))})
+}
+
+{:unary-operator <char op -- >
+  var op: func (put op)
+  var c: char (put c)
+  (if (eq dup (get c)) {(push pop (call (get op)))})
+}
+
 {:execute-token <token -- end> <!*>
   (io.geti dup)
   rot rot
@@ -73,20 +85,20 @@ var op-stack: stack
     (load dup)
     (drop rot)
 
-    (if (eq dup '+') {(push (add pop pop swap))})
-    (if (eq dup '-') {(push (sub pop pop swap))})
-    (if (eq dup '*') {(push (mul pop pop swap))})
-    (if (eq dup '^') {(push (pow pop pop swap))})
-    (if (eq dup '/') {(push (div pop pop swap))})
-    (if (eq dup '%') {(push (mod pop pop swap))})
-    (if (eq dup '<') {(push (bit.shl pop pop swap))})
-    (if (eq dup '>') {(push (bit.shr pop pop swap))})
-    (if (eq dup '&') {(push (bit.and pop pop swap))})
-    (if (eq dup '|') {(push (bit.or pop pop swap))})
-    (if (eq dup '@') {(push (bit.xor pop pop swap))})
-    (if (eq dup '`') {(push (nroot pop pop swap))})
+    (binary-operator '+' {add})
+    (binary-operator '-' {sub})
+    (binary-operator '*' {mul})
+    (binary-operator '^' {pow})
+    (binary-operator '/' {div})
+    (binary-operator '%' {mod})
+    (binary-operator '<' {bit.shl})
+    (binary-operator '>' {bit.shr})
+    (binary-operator '&' {bit.and})
+    (binary-operator '|' {bit.or})
+    (binary-operator '@' {bit.xor})
+    (binary-operator '`' {nroot})
 
-    (if (eq dup '~') {(push (bit.not pop))})
+    (unary-operator '~' {bit.not})
 
     (if-else (eq '\0') {drop 0} {inc})
   } {
