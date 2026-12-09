@@ -11,7 +11,9 @@
   (while {(dup __getc)} {
     (store (get dst))
     (do {inc} dst)
-  })
+  }) drop drop
+
+  (store '\0' (get dst))
 }
 
 {:cmp <a b -- are-eq> 
