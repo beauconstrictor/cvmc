@@ -1158,14 +1158,17 @@ static bool deanonymify_inner(Arena *arena, Tokens *toks,
       continue;
     }
 
-    int len = snprintf(
-      NULL, 0, ANON_PREFIX "%zu", (*anon_count)
-    );
-
-    char *name = arena_alloc(arena, len + 1);
+    Location loc = opening.location;
+    char *name = arena_sprintf(arena, ANON_PREFIX "%s:%zu:%zu [%zu]",
+        loc.path, loc.line, loc.col, (*anon_count)++);
     if (name == NULL) return false;
+    size_t len = strlen(name);
 
-    snprintf(name, len + 1, ANON_PREFIX "%zu", (*anon_count)++);
+    insert_token(&block, 0, (Token) {
+        .start = name,
+        .length = len,
+    });
+
     if (!append_block(block, blocks)) return false;
 
     for (size_t x = i; x < end; x++)
@@ -1201,7 +1204,7 @@ bool deanonymify(Arena *arena, Tokens *toks, Error *error) {
   // add back the anonymous blocks the the end of the main
   // token stream
   for (size_t i = 0; i < blocks.count; i++) {
-    char *name = arena_sprintf(arena, ANON_PREFIX "%zu", i);
+    const char *name = blocks.items[i].items[0].start;
     if (name == NULL) return false;
 
     if (!append_token((Token) {
@@ -1216,7 +1219,7 @@ bool deanonymify(Arena *arena, Tokens *toks, Error *error) {
       .length = strlen(name),
     }, toks)) return false;
 
-    for (size_t j = 0; j < blocks.items[i].count; j++)
+    for (size_t j = 1; j < blocks.items[i].count; j++)
       if (!append_token(blocks.items[i].items[j], toks)) return false;
 
     if (!append_token((Token) {

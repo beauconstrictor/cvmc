@@ -5,8 +5,8 @@
 #include "parser.h"
 #include "errors.h"
 
-#define ANON_PREFIX "___inline_"
-#define SCOPE_PREFIX "___scope_"
+#define ANON_PREFIX "block @ "
+#define SCOPE_PREFIX "__scope_"
 
 bool desugar(Arena *arena, Tokens *toks, Symbols *syms,
     Error *error, int stage, bool verbose, Symbols *machine);

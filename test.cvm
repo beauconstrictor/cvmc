@@ -3,6 +3,7 @@ import str
 
 {:main
   var buf[32]: char
-  (str.cpy "Hello, world!\n" buf)
-  (io.puts buf)
+  (io.putb (str.cmp "+" "."))
+  (io.putb (str.cmp "hello" "hello"))
+  (io.putb (str.cmp "byte" "bye"))
 }
