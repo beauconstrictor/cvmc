@@ -18,20 +18,24 @@
   var b: str (put b)
   var a: str (put a)
 
-  var match: bool (store true match)
+  (if-else (ne (str.len (get a)) (str.len (get b))) {
+    false
+  } {
+    var match: bool (store true match)
 
-  (while {(and (load match)
-               (and (load (get a)) 
-                    (load (get b))))} {
+    (while {(and (load match)
+                 (and (load (get a)) 
+                      (load (get b))))} {
 
-    (if (ne (load (get a)) (load (get b))) {
-      (store false match)
+      (if (ne (load (get a)) (load (get b))) {
+        (store false match)
+      })
+
+      (do {inc} a)
+      (do {inc} b)
     })
 
-    (do {inc} a)
-    (do {inc} b)
+    (load match)
   })
-
-  (load match)
 }
 
