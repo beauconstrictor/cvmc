@@ -1,11 +1,14 @@
 {:end <s -- end> (do-while {(load dup) swap inc swap}) dec}
 {:len <s -- len> (sub dup end swap)}
 
+
+{:__getc <buf -- after c> (load dup) swap inc swap}
+
 {:cpy <src dst -- >
   var dst: str
   (put dst)
 
-  (while {(dup getc)} {
+  (while {(dup __getc)} {
     (store (get dst) swap)
     (put (inc (get dst)) swap)
   })

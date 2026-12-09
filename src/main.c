@@ -28,6 +28,7 @@
  * TODO:  implement a proper first-fit allocator in heap
  * TODO:  memory leak if you get a throw in the simulator
  * TODO:  make enums create definitions that push strings
+ * TODO:  allow structs to contain other structs
  */
 
 #define USAGE "Usage: %s [OPTION]... [MODE] FILE \n" \
