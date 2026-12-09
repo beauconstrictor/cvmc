@@ -18,7 +18,8 @@ const size-t = 2
 
 const null = 0
 
-enum exceptions: (success, div-zero, root-neg, pow-neg)
+enum exceptions: (success, div-zero, root-neg, pow-neg,
+                  not-implemented)
 var exception: exceptions
 
 var __try-depth: int
