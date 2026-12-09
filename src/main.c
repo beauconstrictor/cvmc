@@ -26,9 +26,11 @@
  * before v1.0.0:
  *
  * TODO:  implement a proper first-fit allocator in heap
- * TODO:  memory leak if you get a throw in the simulator
+ * FIXME: there is a memory leak if you get a throw in the simulator
  * TODO:  make enums create definitions that push strings
  * TODO:  allow structs to contain other structs
+ * TODO:  consider namespacing enum extensions somehow, like
+ *        exceptions.heap.no-mem, or something
  */
 
 #define USAGE "Usage: %s [OPTION]... [MODE] FILE \n" \
