@@ -9,8 +9,8 @@
   (put dst)
 
   (while {(dup __getc)} {
-    (store (get dst) swap)
-    (put (inc (get dst)) swap)
+    (store (get dst))
+    (do {inc} dst)
   })
 }
 

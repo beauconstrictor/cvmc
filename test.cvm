@@ -1,7 +1,8 @@
 import io
+import str
 
 {:main
-  (ignore {
-    (div 3 0)
-  })
+  var buf[32]: char
+  (str.cpy "Hello, world!\n" buf)
+  (io.puts buf)
 }
