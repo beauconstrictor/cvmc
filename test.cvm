@@ -4,8 +4,10 @@ import io
 {:main
   var f: float
 
-  (put -1001 f float.mantissa)
-  (put -11 f float.exponent)
+  (put 1001 f float.mantissa)
+  (put -9 f float.exponent)
+
+  (float.neg f)
 
   (float.put f)
 }
