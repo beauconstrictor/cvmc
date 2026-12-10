@@ -1,26 +1,37 @@
 require io
 
+-- TODO: should i switch to using a separate floating-point stack,
+--       forth-style, or should i stick with this pointer system?
+
 -- format:
 --   16-bit signed mantissa, between either 1000 and 9999 or -1000 and -9999
 --   16-bit signed exponent, any value is allowed
---   notation: [mantissa][exponent]
---   special representations:
---     - [0][0] = zero
---     - [1][0] = +inf
---     - [-1][0] = -inf
---     - [2][0] = NaN
+--   notation: [mantissa][exponent], x means any
+--   exceptions:
+--     - [0][x] = zero
+--     - [97][x] = +inf
+--     - [98][x] = -inf
+--     - [99][x] = NaN
+--   interpretation: m * 10^e (unless an exception)
 
 {:mantissa <float -- mantissa> }
 {:exponent <float -- exponent> (add 2)}
 
-{:float.put <float -- > <!not-implemented>
+{:zero <-- 0:f> "\0\0\0"}
+{:inf <-- inf:f> "\0a\0\0"}
+{:ninf <-- -inf:f> "\0b\0\0"}
+{:nan <-- nan:f> "\0c\0\0"}
+
+{:float.put <*float -- > <!not-implemented>
+  -- TODO: for |exponent| greater than 10, use e notation
+
   var f: ptr<float> (put f)
 
-  (if-else (le (abs (get (get f) mantissa)) 3) {
-    (if (and (eq (get (get f) mantissa) 0) (eq (get (get f) exponent) 0)) { (io.putc '0') })
-    (if (and (eq (get (get f) mantissa) 1) (eq (get (get f) exponent) 0)) { (io.puts "inf") })
-    (if (and (eq (get (get f) mantissa) -1) (eq (get (get f) exponent) 0)) { (io.puts "-inf") })
-    (if (and (eq (get (get f) mantissa) 2) (eq (get (get f) exponent) 0)) { (io.puts "nan") })
+  (if-else (le (abs (get (get f) mantissa)) 99) {
+    (if (eq (get (get f) mantissa) 0)  { (io.putc '0') })
+    (if (eq (get (get f) mantissa) 97)  { (io.puts "inf") })
+    (if (eq (get (get f) mantissa) 98) { (io.puts "-inf") })
+    (if (eq (get (get f) mantissa) 99)  { (io.puts "nan") })
 
   } {
     (if-else (lt (get (get f) exponent) 0) {
@@ -67,5 +78,17 @@ require io
         inc
       }) drop
     })
+  })
+}
+
+{:float.neg <*float -- >
+  var f: ptr<float> (put f)
+
+  (if-else (le (get (get f) mantissa) dup 99) {
+    (if (eq dup 97) {(put 98 (get f) mantissa)})
+    (if (eq dup 98) {(put 97 (get f) mantissa)})
+    drop
+  } {
+    (put neg (get f) mantissa)
   })
 }

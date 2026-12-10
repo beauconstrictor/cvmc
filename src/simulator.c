@@ -460,7 +460,7 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
         memory[a+1] = val & 0xff;
 
         inst = (Instruction){
-          .mnemonic = "set",
+          .mnemonic = "put",
           .a = a,
           .b = val,
           .op_count = 2,

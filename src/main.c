@@ -22,6 +22,7 @@
  *        by the size of the new stack frame
  * TODO:  add 'include "file" as name to make a definition containing
  *        inline bytes of a binary (or not) file
+ * TODO:  allow hexadecimal escapes
  *
  * before v1.0.0:
  *
