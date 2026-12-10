@@ -16,6 +16,8 @@ const uint = 2
 const func = 2
 const size-t = 2
 
+const float = 4
+
 const null = 0
 
 enum exceptions: (success, div-zero, root-neg, pow-neg,

@@ -1,9 +1,11 @@
+import float
 import io
-import str
 
 {:main
-  var buf[32]: char
-  (io.putb (str.cmp "+" "."))
-  (io.putb (str.cmp "hello" "hello"))
-  (io.putb (str.cmp "byte" "bye"))
+  var f: float
+
+  (put 3141 f float.mantissa)
+  (put -2 f float.exponent)
+
+  (float.put f)
 }
