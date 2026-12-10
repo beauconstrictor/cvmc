@@ -3,6 +3,12 @@ require io
 -- format:
 --   16-bit signed mantissa, between either 1000 and 9999 or -1000 and -9999
 --   16-bit signed exponent, any value is allowed
+--   notation: [mantissa][exponent]
+--   special representations:
+--     - [0][0] = zero
+--     - [1][0] = +inf
+--     - [-1][0] = -inf
+--     - [2][0] = NaN
 
 {:mantissa <float -- mantissa> }
 {:exponent <float -- exponent> (add 2)}
@@ -10,49 +16,56 @@ require io
 {:float.put <float -- > <!not-implemented>
   var f: ptr<float> (put f)
 
-  (if-else (lt (get (get f) exponent) 0) {
-    (if (lt (get (get f) mantissa) 0) {
-      (io.putc '-')
-    })
-
-
-    (if-else (lt (get (get f) exponent) -4) {
-      (io.puts "0.")
-      (while -4 {(gt dup (get (get f) exponent))} {
-        (io.putc '0')
-        dec
-      }) drop
-      (io.puti (abs (get (get f) mantissa)))
-    } {
-      var shift: int
-
-      (put (pow 10 (abs (get (get f) exponent))) shift)
-
-      (div (abs (get (get f) mantissa)) (get shift))
-      (io.puti dup)
-      (io.putc '.')
-
-      var place: int (put (div (get shift) 10) place)
-      var remainder: int
-
-      (mul (get shift))
-      (sub (abs (get (get f) mantissa)) swap)
-      (put remainder)
-
-      (while {(gt (get place) 0)} {
-        var digit: int
-        (put (div (get remainder) (get place)) digit)
-        (io.puti (get digit))
-        (put (sub (get remainder) (mul (get digit) (get place))) remainder)
-        (put (div (get place) 10) place)
-      })
-    })
+  (if-else (le (abs (get (get f) mantissa)) 3) {
+    (if (and (eq (get (get f) mantissa) 0) (eq (get (get f) exponent) 0)) { (io.putc '0') })
+    (if (and (eq (get (get f) mantissa) 1) (eq (get (get f) exponent) 0)) { (io.puts "inf") })
+    (if (and (eq (get (get f) mantissa) -1) (eq (get (get f) exponent) 0)) { (io.puts "-inf") })
+    (if (and (eq (get (get f) mantissa) 2) (eq (get (get f) exponent) 0)) { (io.puts "nan") })
 
   } {
-    (io.puti (get (get f) mantissa))
-    (while 0 {(lt dup (get (get f) exponent))} {
-      (io.putc '0')
-      inc
-    }) drop
+    (if-else (lt (get (get f) exponent) 0) {
+      (if (lt (get (get f) mantissa) 0) {
+        (io.putc '-')
+      })
+
+      (if-else (lt (get (get f) exponent) -4) {
+        (io.puts "0.")
+        (while -4 {(gt dup (get (get f) exponent))} {
+          (io.putc '0')
+          dec
+        }) drop
+        (io.puti (abs (get (get f) mantissa)))
+      } {
+        var shift: int
+
+        (put (pow 10 (abs (get (get f) exponent))) shift)
+
+        (div (abs (get (get f) mantissa)) (get shift))
+        (io.puti dup)
+        (io.putc '.')
+
+        var place: int (put (div (get shift) 10) place)
+        var remainder: int
+
+        (mul (get shift))
+        (sub (abs (get (get f) mantissa)) swap)
+        (put remainder)
+
+        (while {(gt (get place) 0)} {
+          var digit: int
+          (put (div (get remainder) (get place)) digit)
+          (io.puti (get digit))
+          (put (sub (get remainder) (mul (get digit) (get place))) remainder)
+          (put (div (get place) 10) place)
+        })
+      })
+
+    } {
+      (io.puti (get (get f) mantissa))
+      (while 0 {(lt dup (get (get f) exponent))} {
+        (io.putc '0')
+        inc
+      }) drop
+    })
   })
 }
