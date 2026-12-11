@@ -4,7 +4,7 @@ import io
 {:main
   var a: float
   
-  (put 4000 a float.mantissa)
+  (put 8500 a float.mantissa)
   (put -3 a float.exponent)
 
   var b: float
@@ -14,6 +14,6 @@ import io
 
   var c: float
 
-  (float.mul a b c)
+  (float.div a b c)
   (float.put c)
 }

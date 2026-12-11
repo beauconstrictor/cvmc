@@ -8,25 +8,19 @@ require io
 --   16-bit signed exponent, any value is allowed
 --   notation: [mantissa][exponent], x means any
 --   exceptions:
---     - [97][x] = zero
---     - [98][x] = +inf
---     - [99][x] = -inf
+--     - [0][x] = zero
 --   interpretation: m * 10^e (unless an exception)
 
 extend exceptions: (invalid-float)
 
-const __zero = 97
-const __inf = 98
-const __-inf = 99
+const __zero = 0
 
 {:mantissa <float -- mantissa> }
 {:exponent <float -- exponent> (add 2)}
 
-{:zero < -- 0:f>    "\0a\0"}
-{:inf < -- inf:f>   "\0b\0"}
-{:ninf < -- -inf:f> "\0c\0"}
+{:zero < -- 0:f>    "\0\0\0"}
 
-{:__is-exception <*float -- is> (le (abs (get mantissa)) 99) }
+{:__is-zero <*float -- is> (eq (abs (get mantissa)) __is-zero) }
 
 {:__debug <*float>
   (io.putc '[')
@@ -42,14 +36,10 @@ const __-inf = 99
   var f: ptr<float> (put f)
   var m: int (put (get (get f) mantissa) m)
 
-  (if-else (__is-exception (get f)) {
-    (if (or (gt (get m) 99) (lt (get m) 97)) {
-      (raise exceptions.invalid-float)
-    })
-  } {
-    (if (or (gt (abs (get m)) 9999) (lt (abs (get m)) 1000)) {
-      (raise exceptions.invalid-float)
-    })
+  (if (and (or (gt (abs (get m)) 9999)
+               (lt (abs (get m)) 1000))
+           (not __is-zero (get f))) {
+    (raise exceptions.invalid-float)
   })
 }
 
@@ -59,11 +49,8 @@ const __-inf = 99
   (norm (get f))
 
   (if (not raised) {
-    (if-else (__is-exception (get f)) {
-      (if (eq (get (get f) mantissa) __zero)  { (io.putc '0') })
-      (if (eq (get (get f) mantissa) __inf)  { (io.puts "inf") })
-      (if (eq (get (get f) mantissa) __-inf) { (io.puts "-inf") })
-
+    (if-else (__is-zero (get f)) {
+      (io.putc '0')
     } {
       (if-else (gt (abs (get (get f) exponent)) 7) {
         -- e notation
@@ -144,14 +131,7 @@ const __-inf = 99
   (norm (get f))
 
   (if (not raised) {
-    (if-else (__is-exception (get f)) {
-      (get (get f) mantissa)
-      (if (eq dup __inf) {(put __-inf (get f) mantissa)})
-      (if (eq dup __-inf) {(put __inf (get f) mantissa)})
-      drop
-    } {
-      (do {neg} (get f) mantissa)
-    })
+    (do {neg} (get f) mantissa)
   })
 }
 
@@ -163,30 +143,29 @@ const __-inf = 99
   var b: ptr<float> (put b)
   var a: ptr<float> (put a)
 
-  (put __zero (get c) mantissa)
-  (put 0 (get c) exponent)
+  (norm (get f))
+  
+  (if (not raised) {
+    (put __zero (get c) mantissa)
+    (put 0 (get c) exponent)
 
-  (if-else (or (eq (get (get a) mantissa) __zero)
-               (eq (get (get b) mantissa) __zero)) {
-  } {
-    -- TODO: handle exceptions
+    (if (not (or (__is-zero (get a) mantissa)
+                      (__is-zero (get b) mantissa))) {
+      (mul (div (get (get a) mantissa) 100) (div (get (get b) mantissa) 100))
+      (put (get c) mantissa)
 
-    (mul (div (get (get a) mantissa) 100) (div (get (get b) mantissa) 100))
-    (put (get c) mantissa)
+      (add (get (get a) exponent) (get (get b) exponent))
+      (add 4)
+      (put (get c) exponent)
 
-    (add (get (get a) exponent) (get (get b) exponent))
-    (add 4)
-    (put (get c) exponent)
-
-    (while {(lt (get (get c) mantissa) 1000)} {
-      (do {(mul 10)} (get c) mantissa)
-      (do {dec} (get c) exponent)
+      (while {(lt (get (get c) mantissa) 1000)} {
+        (do {(mul 10)} (get c) mantissa)
+        (do {dec} (get c) exponent)
+      })
+      (while {(gt (get (get c) mantissa) 9999)} {
+        (do {(div 10)} (get c) mantissa)
+        (do {inc} (get c) exponent)
+      })
     })
-    (while {(gt (get (get c) mantissa) 9999)} {
-      (do {(div 10)} (get c) mantissa)
-      (do {inc} (get c) exponent)
-    })
-
-    (__debug (get c))
   })
 }
