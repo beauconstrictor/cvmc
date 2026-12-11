@@ -63,7 +63,7 @@ const __zero = 0
   })
 }
 
-{:float.put <*float -- > <!not-implemented>
+{:float.putf <*float -- > <!not-implemented>
   var f: ptr<float> (put f)
 
   (norm (get f))
