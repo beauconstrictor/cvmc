@@ -28,6 +28,16 @@ const __-inf = 99
 
 {:__is-exception <*float -- is> (le (abs (get mantissa)) 99) }
 
+{:__debug <*float>
+  (io.putc '[')
+  (io.puti (get dup mantissa))
+  (io.putc ']')
+  (io.putc '[')
+  (io.puti (get exponent))
+  (io.putc ']')
+  io.putl
+}
+
 {:norm <*float -- > <!invalid-float>
   var f: ptr<float> (put f)
   var m: int (put (get (get f) mantissa) m)
@@ -145,6 +155,9 @@ const __-inf = 99
   })
 }
 
+-- TODO: implement some kind of wide integer arithmetic library,
+--       because we have to reduce the precision to TWO s.f. before
+--       multiplying here, which is frankly unacceptable
 {:float.mul <*a *b *c -- >
   var c: ptr<float> (put c)
   var b: ptr<float> (put b)
@@ -158,10 +171,22 @@ const __-inf = 99
   } {
     -- TODO: handle exceptions
 
-    (mul (get (get a) mantissa) (get (get b) mantissa))
+    (mul (div (get (get a) mantissa) 100) (div (get (get b) mantissa) 100))
     (put (get c) mantissa)
 
     (add (get (get a) exponent) (get (get b) exponent))
+    (add 4)
     (put (get c) exponent)
+
+    (while {(lt (get (get c) mantissa) 1000)} {
+      (do {(mul 10)} (get c) mantissa)
+      (do {dec} (get c) exponent)
+    })
+    (while {(gt (get (get c) mantissa) 9999)} {
+      (do {(div 10)} (get c) mantissa)
+      (do {inc} (get c) exponent)
+    })
+
+    (__debug (get c))
   })
 }

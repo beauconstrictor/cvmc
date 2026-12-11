@@ -15,6 +15,5 @@ import io
   var c: float
 
   (float.mul a b c)
-
   (float.put c)
 }

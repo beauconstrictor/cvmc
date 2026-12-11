@@ -23,6 +23,7 @@
  * TODO:  add 'include "file" as name to make a definition containing
  *        inline bytes of a binary (or not) file
  * TODO:  allow hexadecimal escapes
+ * TODO:  make floats operations more precise
  *
  * before v1.0.0:
  *
