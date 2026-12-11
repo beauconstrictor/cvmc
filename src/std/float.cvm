@@ -167,8 +167,8 @@ const __zero = 0
     (put __zero (get c) mantissa)
     (clear (get c) exponent)
 
-    (if (not (or (__is-zero (get a) mantissa)
-                 (__is-zero (get b) mantissa))) {
+    (if (not (or (__is-zero (get a))
+                 (__is-zero (get b)))) {
       (mul (div (get (get a) mantissa) 100) (div (get (get b) mantissa) 100))
       (put (get c) mantissa)
 
@@ -264,7 +264,7 @@ const __zero = 0
   var neg-b: float
 
   (put (neg (get (get b) mantissa)) neg-b mantissa)
-  (put (get (get b) exponent) neg-b exponent)4
+  (put (get (get b) exponent) neg-b exponent)
 
   (float.add (get a) neg-b (get c))
 }
