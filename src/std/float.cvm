@@ -214,3 +214,57 @@ const __zero = 0
     })
   })
 }
+
+{:float.add <*a *b *c -- >
+  var c: ptr<float> (put c)
+  var b: ptr<float> (put b)
+  var a: ptr<float> (put a)
+
+  (norm (get a))
+  (norm (get b))
+
+  (if (not raised) {
+    (if-else (or (__is-zero (get a))
+                 (__is-zero (get b))) {
+      (if (__is-zero (get a)) {
+        (put (get (get b) mantissa) (get c) mantissa)
+        (put (get (get b) exponent) (get c) exponent)
+      })
+      (if (__is-zero (get b)) {
+        (put (get (get a) mantissa) (get c) mantissa)
+        (put (get (get a) exponent) (get c) exponent)
+      })
+    } {
+      var e: int (put (max (get (get a) exponent) (get (get b) exponent)) e)
+      var m-a: int (put (get (get a) mantissa) m-a)
+      var m-b: int (put (get (get b) mantissa) m-b)
+
+      (times (sub (get e) (get (get a) exponent)) {
+        (do {(div 10)} m-a)
+      })
+      (times (sub (get e) (get (get b) exponent)) {
+        (do {(div 10)} m-b)
+      })
+
+      var m: int (put (add (get m-a) (get m-b)) m)
+
+      (put (get m) (get c) mantissa)
+      (put (get e) (get c) exponent)
+
+      (__shift-mantissa (get c))
+    })
+  })
+}
+
+{:float.sub <*a *b *c -- >
+  var c: ptr<float> (put c)
+  var b: ptr<float> (put b)
+  var a: ptr<float> (put a)
+
+  var neg-b: float
+
+  (put (neg (get (get b) mantissa)) neg-b mantissa)
+  (put (get (get b) exponent) neg-b exponent)4
+
+  (float.add (get a) neg-b (get c))
+}

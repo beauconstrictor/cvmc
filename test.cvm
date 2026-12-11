@@ -14,6 +14,6 @@ import io
 
   var c: float
 
-  (float.div a b c)
+  (float.sub a b c)
   (float.put c)
 }

@@ -59,6 +59,14 @@ var __reraise: bool
   (store (load prev-reraise) __reraise)
 }
 
+{:times* <times block -- >
+  var b: func (put b)
+  var t: int (put t)
+  var i: int
+
+  (while {(lt (get i) (get t))} {(call (get b)) (do {inc} i)})
+}
+
 {:catch* <block if-err -- > (try {}) }
 {:ignore* <block -- > (catch {})}
 
