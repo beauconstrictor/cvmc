@@ -20,7 +20,7 @@ const __zero = 0
 
 {:zero < -- 0:f>    "\0\0\0"}
 
-{:__is-zero <*float -- is> (eq (abs (get mantissa)) __is-zero) }
+{:__is-zero <*float -- is> (eq (abs (get mantissa)) __zero) }
 
 {:__debug <*float>
   (io.putc '[')
@@ -40,6 +40,19 @@ const __zero = 0
                (lt (abs (get m)) 1000))
            (not __is-zero (get f))) {
     (raise exceptions.invalid-float)
+  })
+}
+
+{:__shift-mantissa <*float -- >
+  var f: ptr<float> (put f)
+
+  (while {(lt (get (get f) mantissa) 1000)} {
+    (do {(mul 10)} (get f) mantissa)
+    (do {dec} (get f) exponent)
+  })
+  (while {(gt (get (get f) mantissa) 9999)} {
+    (do {(div 10)} (get f) mantissa)
+    (do {inc} (get f) exponent)
   })
 }
 
@@ -143,14 +156,15 @@ const __zero = 0
   var b: ptr<float> (put b)
   var a: ptr<float> (put a)
 
-  (norm (get f))
+  (norm (get a))
+  (norm (get b))
   
   (if (not raised) {
     (put __zero (get c) mantissa)
-    (put 0 (get c) exponent)
+    (clear (get c) exponent)
 
     (if (not (or (__is-zero (get a) mantissa)
-                      (__is-zero (get b) mantissa))) {
+                 (__is-zero (get b) mantissa))) {
       (mul (div (get (get a) mantissa) 100) (div (get (get b) mantissa) 100))
       (put (get c) mantissa)
 
@@ -158,14 +172,46 @@ const __zero = 0
       (add 4)
       (put (get c) exponent)
 
-      (while {(lt (get (get c) mantissa) 1000)} {
-        (do {(mul 10)} (get c) mantissa)
-        (do {dec} (get c) exponent)
-      })
-      (while {(gt (get (get c) mantissa) 9999)} {
-        (do {(div 10)} (get c) mantissa)
-        (do {inc} (get c) exponent)
-      })
+      (__shift-mantissa (get c))
+    })
+  })
+}
+
+{:float.div <*a *b *c -- >
+  var c: ptr<float> (put c)
+  var b: ptr<float> (put b)
+  var a: ptr<float> (put a)
+
+  (norm (get a))
+  (norm (get b))
+
+  (if (__is-zero (get b)) {
+    (raise exceptions.div-zero)
+  })
+
+  (if (not raised) {
+    (if-else (__is-zero (get a)) {
+      (put __zero (get c) mantissa)
+      (clear (get c) exponent)
+    } {
+      var is-neg: bool (store (xor (lt (get (get a) mantissa) 0)
+                                   (lt (get (get b) mantissa) 0)) is-neg)
+
+      var abs-a: int (put (div (abs (get (get a) mantissa)) 100) abs-a)
+      var abs-b: int (put (div (abs (get (get b) mantissa)) 100) abs-b)
+
+      var m: int (put (div (mul (get abs-a) 100)
+                           (get abs-b)) m)
+      var e: int (put (sub (sub (get (get a) exponent)
+                                (get (get b) exponent)) 2) e)
+
+
+      (put (get m) (get c) mantissa)
+      (put (get e) (get c) exponent)
+
+      (__shift-mantissa (get c))
+
+      (if (load is-neg) { (do {neg} (get c) mantissa) })
     })
   })
 }
