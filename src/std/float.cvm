@@ -3,6 +3,10 @@ require io
 -- TODO: should i switch to using a separate floating-point stack,
 --       forth-style, or should i stick with this pointer system?
 
+-- TODO: implement some kind of wide integer arithmetic library,
+--       because we have to reduce the precision to TWO s.f. before
+--       multiplying here, which is frankly unacceptable
+
 -- format:
 --   16-bit signed mantissa, between either 1000 and 9999 or -1000 and -9999
 --   16-bit signed exponent, any value is allowed
@@ -46,13 +50,16 @@ const __zero = 0
 {:__shift-mantissa <*float -- >
   var f: ptr<float> (put f)
 
-  (while {(lt (get (get f) mantissa) 1000)} {
-    (do {(mul 10)} (get f) mantissa)
-    (do {dec} (get f) exponent)
-  })
-  (while {(gt (get (get f) mantissa) 9999)} {
-    (do {(div 10)} (get f) mantissa)
-    (do {inc} (get f) exponent)
+  (if (not (__is-zero (get f))) {
+    (while {(lt (abs (get (get f) mantissa)) 1000)} {
+      (do {(mul 10)} (get f) mantissa)
+      (do {dec} (get f) exponent)
+    })
+
+    (while {(gt (abs (get (get f) mantissa)) 9999)} {
+      (do {(div 10)} (get f) mantissa)
+      (do {inc} (get f) exponent)
+    })
   })
 }
 
@@ -148,9 +155,6 @@ const __zero = 0
   })
 }
 
--- TODO: implement some kind of wide integer arithmetic library,
---       because we have to reduce the precision to TWO s.f. before
---       multiplying here, which is frankly unacceptable
 {:float.mul <*a *b *c -- >
   var c: ptr<float> (put c)
   var b: ptr<float> (put b)
@@ -194,11 +198,8 @@ const __zero = 0
       (put __zero (get c) mantissa)
       (clear (get c) exponent)
     } {
-      var is-neg: bool (store (xor (lt (get (get a) mantissa) 0)
-                                   (lt (get (get b) mantissa) 0)) is-neg)
-
-      var abs-a: int (put (div (abs (get (get a) mantissa)) 100) abs-a)
-      var abs-b: int (put (div (abs (get (get b) mantissa)) 100) abs-b)
+      var abs-a: int (put (div (get (get a) mantissa) 100) abs-a)
+      var abs-b: int (put (div (get (get b) mantissa) 100) abs-b)
 
       var m: int (put (div (mul (get abs-a) 100)
                            (get abs-b)) m)
@@ -210,8 +211,6 @@ const __zero = 0
       (put (get e) (get c) exponent)
 
       (__shift-mantissa (get c))
-
-      (if (load is-neg) { (do {neg} (get c) mantissa) })
     })
   })
 }

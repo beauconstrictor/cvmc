@@ -9,7 +9,7 @@ import io
 
   var b: float
   
-  (put 2000 b float.mantissa)
+  (put -2000 b float.mantissa)
   (put -3 b float.exponent)
 
   var c: float
