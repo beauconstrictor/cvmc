@@ -41,19 +41,25 @@ syntax keyword cvm_builtin
       \ is.digit is.lower is.upper is.alpha is.alnum is.space
       \
       \ heap.alloc heap.free
+      \
+      \ float.putf float.neg float.mul float.div float.add float.sub
+      \ float.zero
 
 syntax keyword cvm_type
       \ char byte bool i8 u8
       \ int uint i16 u16 ptr func str exceptions size-t
+      \ float
 
 syntax keyword cvm_enum
       \ exceptions.success exceptions.div-zero exceptions.root-neg
       \ exceptions.pow-neg exceptions.not-implemented
       \
       \ exceptions.no-mem
+      \
+      \ exceptions.invalid-float
 
 syntax keyword cvm_std_module
-      \ heap bit str io is
+      \ float heap bit str io is
 
 highlight link cvm_loop Repeat
 highlight link cvm_if Conditional
