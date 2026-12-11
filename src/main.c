@@ -36,7 +36,7 @@
  * TODO:  allow definitions to contain require statements, which only
  *        apply if the function is referenced in the final program
  * TODO:  redesign the float api completely to have things like 
- *        io.putf instead of float.put (requires above)
+ *        io.putf instead of float.putf (requires above)
  */
 
 #define USAGE "Usage: %s [OPTION]... [MODE] FILE \n" \
