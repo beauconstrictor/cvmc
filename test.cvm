@@ -2,12 +2,19 @@ import float
 import io
 
 {:main
-  var f: float
+  var a: float
+  
+  (put 4000 a float.mantissa)
+  (put -3 a float.exponent)
 
-  (put 1001 f float.mantissa)
-  (put -9 f float.exponent)
+  var b: float
+  
+  (put 2000 b float.mantissa)
+  (put -3 b float.exponent)
 
-  (float.neg f)
+  var c: float
 
-  (float.put f)
+  (float.mul a b c)
+
+  (float.put c)
 }

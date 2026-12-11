@@ -15,6 +15,10 @@ require io
 
 extend exceptions: (invalid-float)
 
+const __zero = 97
+const __inf = 98
+const __-inf = 99
+
 {:mantissa <float -- mantissa> }
 {:exponent <float -- exponent> (add 2)}
 
@@ -46,9 +50,9 @@ extend exceptions: (invalid-float)
 
   (if (not raised) {
     (if-else (__is-exception (get f)) {
-      (if (eq (get (get f) mantissa) 97)  { (io.putc '0') })
-      (if (eq (get (get f) mantissa) 98)  { (io.puts "inf") })
-      (if (eq (get (get f) mantissa) 99) { (io.puts "-inf") })
+      (if (eq (get (get f) mantissa) __zero)  { (io.putc '0') })
+      (if (eq (get (get f) mantissa) __inf)  { (io.puts "inf") })
+      (if (eq (get (get f) mantissa) __-inf) { (io.puts "-inf") })
 
     } {
       (if-else (gt (abs (get (get f) exponent)) 7) {
@@ -132,11 +136,32 @@ extend exceptions: (invalid-float)
   (if (not raised) {
     (if-else (__is-exception (get f)) {
       (get (get f) mantissa)
-      (if (eq dup 98) {(put 99 (get f) mantissa)})
-      (if (eq dup 99) {(put 98 (get f) mantissa)})
+      (if (eq dup __inf) {(put __-inf (get f) mantissa)})
+      (if (eq dup __-inf) {(put __inf (get f) mantissa)})
       drop
     } {
       (do {neg} (get f) mantissa)
     })
+  })
+}
+
+{:float.mul <*a *b *c -- >
+  var c: ptr<float> (put c)
+  var b: ptr<float> (put b)
+  var a: ptr<float> (put a)
+
+  (put __zero (get c) mantissa)
+  (put 0 (get c) exponent)
+
+  (if-else (or (eq (get (get a) mantissa) __zero)
+               (eq (get (get b) mantissa) __zero)) {
+  } {
+    -- TODO: handle exceptions
+
+    (mul (get (get a) mantissa) (get (get b) mantissa))
+    (put (get c) mantissa)
+
+    (add (get (get a) exponent) (get (get b) exponent))
+    (put (get c) exponent)
   })
 }
