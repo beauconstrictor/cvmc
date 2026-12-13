@@ -499,7 +499,7 @@ bool is_a_reflection(Token *tok) {
 }
 
 static bool delocalise_inner(Arena *arena, Tokens *toks,
-    Error *error, size_t *i) {
+    Error *error, size_t *i, size_t *uid) {
   (*i)++;
   size_t start = *i;
 
@@ -512,8 +512,10 @@ static bool delocalise_inner(Arena *arena, Tokens *toks,
   int nesting = 0;
 
   Symbols sizes = {0};
+  Symbols uids = {0};
+
   size_t total_size = 0;
-  Symbols offsets = {0};
+  size_t var_count = 0;
 
   while (*i < toks->count) {
     Token tok = toks->items[*i];
@@ -545,20 +547,17 @@ static bool delocalise_inner(Arena *arena, Tokens *toks,
     if (!read_var_declaration(toks, *i, error, &lval, &rval, &width,
           &size, &length, true, NULL)) return false;
 
+
     bool redefined;
     if (!append_token_symbol(&sizes, &lval, size, &redefined)) return false;
-    if (!append_token_symbol(&offsets, &lval, total_size, &redefined)) return false;
-    total_size += size;
+    if (!append_token_symbol(&uids, &lval, *uid, &redefined)) return false;
 
     if (redefined)
       GIVE_ERROR_WITH_LEXEME("variable '%.*s' is already defined", tok);
-  }
 
-  // __ref-local measures offsets from the end of the frame but , as
-  // of now, we have recorded them from the start, so we reverse them
-  // here
-  for (size_t x = 0; x < offsets.count; x++) {
-      offsets.items[x].value = total_size - offsets.items[x].value;
+    total_size += size;
+    var_count++;
+    (*uid)++;
   }
 
   // if the size of the entire stack frame is > 0, we do a
@@ -567,23 +566,48 @@ static bool delocalise_inner(Arena *arena, Tokens *toks,
 
   if (total_size == 0) return true;
 
-  char *total_size_str = arena_sprintf(arena, "%zu", total_size);
-  if (total_size_str == NULL) return false;
+  // makes sure that the same index points to the same symbol by
+  // sorting them both
+  sort_symbols(&uids);
+  sort_symbols(&sizes);
 
-  if (!insert_token(toks, start, (Token) {
-      .kind = TOKEN_WORD,
-      .start = "__push-frame",
-      .length = sizeof("__push-frame") - 1,
-      .location = toks->items[start-1].location,
-  })) return false;
-  if (!insert_token(toks, start, (Token) {
-      .kind = TOKEN_NUMBER,
-      .start = total_size_str,
-      .length = strlen(total_size_str),
-      .location = toks->items[start-1].location,
-  })) return false;
+  for (size_t x = 0; x < uids.count; x++) {
+    long uid = uids.items[x].value;
+    long size = sizes.items[x].value;
+
+    char *size_str = arena_sprintf(arena, "%zu", size);
+    if (size_str == NULL) return false;
+    char *uid_str = arena_sprintf(arena, "%zu", uid,
+        (int)uids.items[x].length, uids.items[x].name);
+    if (uid_str == NULL) return false;
+
+    if (!insert_token(toks, start, (Token) {
+        .kind = TOKEN_WORD,
+        .start = "__push-var",
+        .length = sizeof("__push-var") - 1,
+        .location = toks->items[start-1].location,
+    })) return false;
+    if (!insert_token(toks, start, (Token) {
+        .kind = TOKEN_NUMBER,
+        .start = size_str,
+        .length = strlen(size_str),
+        .location = toks->items[start-1].location,
+    })) return false;
+    if (!insert_token(toks, start, (Token) {
+        .kind = TOKEN_NUMBER,
+        .start = uid_str,
+        .length = strlen(uid_str),
+        .location = toks->items[start-1].location,
+    })) return false;
+
+    *i += 3;
+  }
   
   size_t end = *i + 2;
+
+  size_t frame_size = total_size + 4 * var_count;
+  char *frame_size_str = arena_sprintf(arena, "%zu", frame_size);
+  if (frame_size_str == NULL) return false;
 
   if (!insert_token(toks, end, (Token) {
       .kind = TOKEN_WORD,
@@ -593,8 +617,8 @@ static bool delocalise_inner(Arena *arena, Tokens *toks,
   })) return false;
   if (!insert_token(toks, end, (Token) {
       .kind = TOKEN_NUMBER,
-      .start = total_size_str,
-      .length = strlen(total_size_str),
+      .start = frame_size_str,
+      .length = strlen(frame_size_str),
       .location = toks->items[start-1].location,
   })) return false;
 
@@ -611,7 +635,7 @@ static bool delocalise_inner(Arena *arena, Tokens *toks,
 
     if (has_next && is_a_reflection(next)) continue;
 
-    if (!lookup_symbol(tok.start, tok.length, &offsets, NULL))
+    if (!lookup_symbol(tok.start, tok.length, &uids, NULL))
       continue;
 
     if (!insert_token(toks, x + 1, (Token) {
@@ -624,10 +648,10 @@ static bool delocalise_inner(Arena *arena, Tokens *toks,
     end++;
   }
 
-  bool result = substitute(arena, toks, &offsets);
+  bool result = substitute(arena, toks, &uids);
 
   free(sizes.items);
-  free(offsets.items);
+  free(uids.items);
 
   return result;
 }
@@ -636,11 +660,13 @@ static bool delocalise_inner(Arena *arena, Tokens *toks,
 bool delocalise(Arena *arena, Tokens *toks, Error *error) {
   size_t i = 0;
 
+  size_t uid = 0;
+
   while (i < toks->count) {
     Token tok = toks->items[i];
 
     if (tok.kind == TOKEN_DEFINITION) {
-      if (!delocalise_inner(arena, toks, error, &i)) return false;
+      if (!delocalise_inner(arena, toks, error, &i, &uid)) return false;
     } else {
       i++;
     }

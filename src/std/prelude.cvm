@@ -291,51 +291,42 @@ var __nameof-val: int
   dup {nip} {drop "unknown"} if-else
 }
 
--- {:exceptions.nameof
---   {
---     exceptions.success "success" __nameof-inner
---     exceptions.div-zero "div-zero" __nameof-inner
---     exceptions.root-neg "root-neg" __nameof-inner
---     exceptions.pow-neg "pow-neg" __nameof-inner
---   } __nameof-outer
+-- var __locals[__call-stack-size]: byte
+-- var __locals-len: size-t
+-- 
+-- {:__memz <buf size -- >
+--   (add over) swap
+--   (while {(gt over over)} {
+--     (store 0 over)
+--     inc
+--   })
+--   drop drop
 -- }
-
-var __locals[__call-stack-size]: byte
-var __locals-len: size-t
-
-{:__memz <buf size -- >
-  (add over) swap
-  (while {(gt over over)} {
-    (store 0 over)
-    inc
-  })
-  drop drop
-}
-
-
-{:__push-frame* <size -- >
-  dup
-  (__memz (add __locals (get __locals-len)) swap)
-  (get __locals-len)
-  add
-  (put dup __locals-len)
-  (assert (lt (size __locals)) "stack overflow")
-}
-
-{:__drop-frame* <size -- >
-  (get __locals-len)
-  (sub swap)
-  (put dup __locals-len)
-  (assert (ge 0) "stack underflow")
-}
-
-{:__ref-local* <offset -- >
-  (add (get __locals-len) __locals)
-  (sub swap)
-}
+-- 
+-- 
+-- {:__push-frame* <size -- >
+--   dup
+--   (__memz (add __locals (get __locals-len)) swap)
+--   (get __locals-len)
+--   add
+--   (put dup __locals-len)
+--   (assert (lt (size __locals)) "stack overflow")
+-- }
+-- 
+-- {:__drop-frame* <size -- >
+--   (get __locals-len)
+--   (sub swap)
+--   (put dup __locals-len)
+--   (assert (ge 0) "stack underflow")
+-- }
+-- 
+-- {:__ref-local* <offset -- >
+--   (add (get __locals-len) __locals)
+--   (sub swap)
+-- }
 
 {:__start
   main
 
-  (assert (eq (get __locals-len) 0) "dangling stack frames")
+  -- (assert (eq (get __locals-len) 0) "dangling stack frames")
 }
