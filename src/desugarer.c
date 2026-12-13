@@ -603,7 +603,7 @@ static bool delocalise_inner(Arena *arena, Tokens *toks,
     *i += 3;
   }
   
-  size_t end = *i + 2;
+  size_t end = *i;
 
   size_t frame_size = total_size + 4 * var_count;
   char *frame_size_str = arena_sprintf(arena, "%zu", frame_size);
@@ -655,7 +655,6 @@ static bool delocalise_inner(Arena *arena, Tokens *toks,
 
   return result;
 }
-
 
 bool delocalise(Arena *arena, Tokens *toks, Error *error) {
   size_t i = 0;
@@ -827,6 +826,13 @@ bool deenumerate(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
     #undef MAKE_TOK
     #undef MAKE_TOK_LITERAL
   }
+
+
+  append_token((Token) { \
+    .kind = TOKEN_EOF, \
+    .start = "EOF", \
+    .length = 3, \
+  }, toks); \
 
   free(extended.items);
   free(defined.items);
