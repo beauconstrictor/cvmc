@@ -15,7 +15,7 @@ syntax keyword cvm_keyword
       \ import require
       \ get put load store at clear
       \ do doc
-      \ break throw assert
+      \ break abort assert
       \ exception exceptions exceptions.nameof
       \ drop-exception raised exception-was exception-name
 

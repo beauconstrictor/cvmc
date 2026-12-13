@@ -23,7 +23,9 @@
  * TODO:  add 'include "file" as name to make a definition containing
  *        inline bytes of a binary (or not) file
  * TODO:  allow hexadecimal escapes
- * TODO:  make floats operations more precise
+ * TODO:  make float operations more precise
+ * TODO:  consider namespacing enum extensions somehow, like
+ *        exceptions.heap.no-mem, or something
  *
  * before v1.0.0:
  *
@@ -31,12 +33,6 @@
  * FIXME: there is a memory leak if you get a throw in the simulator
  * TODO:  make enums create definitions that push strings
  * TODO:  allow structs to contain other structs
- * TODO:  consider namespacing enum extensions somehow, like
- *        exceptions.heap.no-mem, or something
- * TODO:  allow definitions to contain require statements, which only
- *        apply if the function is referenced in the final program
- * TODO:  redesign the float api completely to have things like 
- *        io.putf instead of float.putf (requires above)
  */
 
 #define USAGE "Usage: %s [OPTION]... [MODE] FILE \n" \

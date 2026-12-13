@@ -503,7 +503,7 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
 
       } break;
 
-      case OPCODE_THROW: {
+      case OPCODE_ABORT: {
         uint16_t ptr;
         POP(ptr);
         const char *msg = (const char *)memory + ptr;

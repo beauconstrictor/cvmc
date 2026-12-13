@@ -37,7 +37,7 @@
 
 // opcodes for 0x80 onward are reserved for debuggers
 
-#define OPCODE_THROW 0x80
+#define OPCODE_ABORT 0x80
 #define OPCODE_BREAK 0x81
 
 #define INSTRUCTIONS         \
@@ -63,7 +63,7 @@
   X("__putc",    OPCODE_PUTC)  \
   X("__gets",    OPCODE_GETS)  \
                              \
-  X("throw",   OPCODE_THROW) \
+  X("abort",   OPCODE_ABORT) \
   X("break",   OPCODE_BREAK) \
 
 bool verify_syntax(Tokens *toks, Error *error, Symbols *custom_opcodes);

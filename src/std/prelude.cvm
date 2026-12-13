@@ -73,13 +73,13 @@ var __reraise: bool
 {:reraise < -- >
   (store true __reraise)
   (if (and (eq (get __try-depth) 0) raised) {
-    (throw exception-name)
+    (abort exception-name)
   })
 }
 
 {:raise* <err -- > (put exception) reraise}
 
-{:assert* <condition msg -- /> <debugger use only> (if-else swap {drop} {throw})}
+{:assert* <condition msg -- /> <debugger use only> (if-else swap {drop} {abort})}
 
 {:norm* <a -- not not a> (if-else {true} {false})}
 {:not* <a -- not a> (if-else {false} {true})}

@@ -3,11 +3,11 @@ import io
 
 {:main
   var b: float
-  (put 2001 b float.mantissa)
+  (put 2000 b float.mantissa)
   (put -3 b float.exponent)
 
   var c: float
 
-  (float.sub float.pi b c)
+  (float.div float.pi b c)
   (io.putf c)
 }
