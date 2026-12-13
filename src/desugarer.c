@@ -1384,9 +1384,6 @@ bool deimport(Arena *arena, Tokens *toks, Error *error) {
 
     if (tok.kind == TOKEN_REQUIRE && nesting == 0) {
       if (!insert_token(&globally_required, 0, next)) return false;
-      if (!remove_token(toks, i)) return false;
-      if (!remove_token(toks, i)) return false;
-      continue;
     }
 
     if (nesting == 0) {
@@ -1403,6 +1400,12 @@ bool deimport(Arena *arena, Tokens *toks, Error *error) {
       }
       Tokens *toks = per_func_required.items + per_func_required.count-1;
       if (!append_token(next, toks)) return false;
+    }
+
+    if (tok.kind == TOKEN_REQUIRE) {
+      if (!remove_token(toks, i)) return false;
+      if (!remove_token(toks, i)) return false;
+      continue;
     }
 
     if (tok.kind != TOKEN_IMPORT) {

@@ -33,7 +33,7 @@ syntax keyword cvm_builtin
       \ not and nand or nor xor 
       \ dup drop swap over rot nip tuck
       \
-      \ io.putc io.puti io.puti io.putu io.puts io.putl io.putb
+      \ io.putc io.puti io.puti io.putu io.puts io.putl io.putb io.putf
       \ io.gets io.getc io.geti
       \
       \ str.len str.end str.cpy str.cmp
@@ -42,8 +42,7 @@ syntax keyword cvm_builtin
       \
       \ heap.alloc heap.free
       \
-      \ float.putf float.neg float.mul float.div float.add float.sub
-      \ float.zero
+      \ float.neg float.mul float.div float.add float.sub
 
 syntax keyword cvm_type
       \ char byte bool i8 u8
@@ -60,6 +59,9 @@ syntax keyword cvm_enum
 
 syntax keyword cvm_std_module
       \ float heap bit str io is
+
+syntax keyword cvm_constant
+      \ float.zero float.pi
 
 highlight link cvm_loop Repeat
 highlight link cvm_if Conditional
@@ -90,6 +92,8 @@ syntax match cvm_internal /__[a-zA-Z0-9_-]*/
 highlight link cvm_internal Error
 
 highlight link cvm_enum Constant
+
+highlight link cvm_constant Constant
 
 syntax keyword cvm_bool true false
 highlight link cvm_bool Boolean
