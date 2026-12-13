@@ -18,6 +18,7 @@ syntax keyword cvm_keyword
       \ break abort assert
       \ exception exceptions exceptions.nameof
       \ drop-exception raised exception-was exception-name
+      \ push-frame drop-frame push-local ref-local
 
 syntax keyword cvm_builtin
       \ call

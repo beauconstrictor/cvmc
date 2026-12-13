@@ -566,8 +566,8 @@ static bool delocalise_inner(Arena *arena, Tokens *toks,
 
   if (!insert_token(toks, start, (Token) {
       .kind = TOKEN_WORD,
-      .start = "__push-frame",
-      .length = sizeof("__push-frame") - 1,
+      .start = "push-frame",
+      .length = sizeof("push-frame") - 1,
       .location = toks->items[start-1].location,
   })) return false;
 
@@ -591,8 +591,8 @@ static bool delocalise_inner(Arena *arena, Tokens *toks,
 
     if (!insert_token(toks, start, (Token) {
         .kind = TOKEN_WORD,
-        .start = "__push-local",
-        .length = sizeof("__push-local") - 1,
+        .start = "push-local",
+        .length = sizeof("push-local") - 1,
         .location = toks->items[start-1].location,
     })) return false;
     if (!insert_token(toks, start, (Token) {
@@ -615,8 +615,8 @@ static bool delocalise_inner(Arena *arena, Tokens *toks,
 
   if (!insert_token(toks, end, (Token) {
       .kind = TOKEN_WORD,
-      .start = "__drop-frame",
-      .length = sizeof("__drop-frame") - 1,
+      .start = "drop-frame",
+      .length = sizeof("drop-frame") - 1,
       .location = toks->items[start-1].location,
   })) return false;
 
@@ -637,8 +637,8 @@ static bool delocalise_inner(Arena *arena, Tokens *toks,
 
     if (!insert_token(toks, x + 1, (Token) {
         .kind = TOKEN_WORD,
-        .start = "__ref-local",
-        .length = sizeof("__ref-local")-1,
+        .start = "ref-local",
+        .length = sizeof("ref-local")-1,
         .location = toks->items[start-1].location,
     })) return false;
 

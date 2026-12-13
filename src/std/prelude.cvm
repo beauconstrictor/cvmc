@@ -276,8 +276,8 @@ var __reraise: bool
 -- id. we only use id -1 here, and, because we just allocated it, our
 -- allocation will always be the most recent
 {:alloc <size -- ptr>
-  (__push-local -1 swap)
-  (__ref-local -1)
+  (push-local -1 swap)
+  (ref-local -1)
 }
 
 -- functions for use by the compiler only:
