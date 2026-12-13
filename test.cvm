@@ -1,38 +1,17 @@
--- new local variable system! all variables now get a uid.
---
--- signatures:
--- push-var: <uid size -- >
--- drop-frame: <size -- >
---  NOTE: this size is the total size of all variables, plus 4 * the
---        number of variables (their 16-bit uids and 16-bit sizes are
---        also stored in the frame)
--- ref-local: <uid -- ptr> scans the stack from the top and returns
---                         the first variable with that uid
---  NOTE: this is the biggest change here, and it means that offsets
---        are no longer statically calculated
-
--- {:main
---   (__push-var 0 2) -- var a: int
---   (__push-var 1 2) -- var b: int
--- 
---   (put "Hello, world!\n") (__ref-local 0)) -- (put "Hello, world!\n" a)
---   (io.puts (get (__ref-local 0))) -- (put (get a))
--- 
---   (__drop-frame 12) -- total size of vars (4) + 4 * no. of vars (8) = 12
--- }
-
 import float
 import io
 
 {:main
-  var a: float
+  var a: ptr<float>
 
-  (put 1234 a float.mantissa)
-  (put 0 a float.exponent)
+  (put a (alloc float))
+
+  (put 1234 (get a) float.mantissa)
+  (put 0 (get a) float.exponent)
 
   var b: float
 
-  (float.sub a float.pi b)
+  (float.sub (get a) float.pi b)
 
   (io.putf b)
 }

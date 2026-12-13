@@ -3,7 +3,7 @@ var heap-ptr: size-t
 
 extend exceptions: (no-mem)
 
-{:alloc <size -- ptr> <!no-mem>
+{:heap.alloc <size -- ptr> <!no-mem>
   (add (get heap-ptr) heap) swap
   (put (add (get heap-ptr)) heap-ptr)
 

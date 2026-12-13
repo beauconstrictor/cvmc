@@ -272,6 +272,14 @@ var __reraise: bool
   mod
 }
 
+-- ref-local returns the most recently allocated local with a given
+-- id. we only use id -1 here, and, because we just allocated it, our
+-- allocation will always be the most recent
+{:alloc <size -- ptr>
+  (__push-local -1 swap)
+  (__ref-local -1)
+}
+
 -- functions for use by the compiler only:
 
 var __nameof-val: int
@@ -291,42 +299,6 @@ var __nameof-val: int
   dup {nip} {drop "unknown"} if-else
 }
 
--- var __locals[__call-stack-size]: byte
--- var __locals-len: size-t
--- 
--- {:__memz <buf size -- >
---   (add over) swap
---   (while {(gt over over)} {
---     (store 0 over)
---     inc
---   })
---   drop drop
--- }
--- 
--- 
--- {:__push-frame* <size -- >
---   dup
---   (__memz (add __locals (get __locals-len)) swap)
---   (get __locals-len)
---   add
---   (put dup __locals-len)
---   (assert (lt (size __locals)) "stack overflow")
--- }
--- 
--- {:__drop-frame* <size -- >
---   (get __locals-len)
---   (sub swap)
---   (put dup __locals-len)
---   (assert (ge 0) "stack underflow")
--- }
--- 
--- {:__ref-local* <offset -- >
---   (add (get __locals-len) __locals)
---   (sub swap)
--- }
-
 {:__start
   main
-
-  -- (assert (eq (get __locals-len) 0) "dangling stack frames")
 }

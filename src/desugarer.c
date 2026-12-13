@@ -591,8 +591,8 @@ static bool delocalise_inner(Arena *arena, Tokens *toks,
 
     if (!insert_token(toks, start, (Token) {
         .kind = TOKEN_WORD,
-        .start = "__push-var",
-        .length = sizeof("__push-var") - 1,
+        .start = "__push-local",
+        .length = sizeof("__push-local") - 1,
         .location = toks->items[start-1].location,
     })) return false;
     if (!insert_token(toks, start, (Token) {

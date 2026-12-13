@@ -43,41 +43,41 @@
 // temporary opcodes that i haven't implemented in the language
 // itself yet
 
-#define OPCODE_PUSH_VAR   0x40
+#define OPCODE_PUSH_LOCAL 0x40
 #define OPCODE_PUSH_FRAME 0x41
 #define OPCODE_DROP_FRAME 0x42
 #define OPCODE_REF_LOCAL  0x43
 
-#define INSTRUCTIONS                   \
-  X("call",    OPCODE_CALL)            \
-  X("if-else", OPCODE_IF)              \
-  X("while",   OPCODE_WHIL)            \
-                                       \
-  X("add",     OPCODE_ADD)             \
-  X("sub",     OPCODE_SUB)             \
-                                       \
-  X("gt",      OPCODE_GT)              \
-                                       \
-  X("dup",     OPCODE_DUP)             \
-  X("drop",    OPCODE_DROP)            \
-  X("swap",    OPCODE_SWAP)            \
-  X("rot",     OPCODE_ROT)             \
-                                       \
-  X("get",     OPCODE_GET)             \
-  X("put",     OPCODE_PUT)             \
-  X("load",    OPCODE_LOAD)            \
-  X("store",   OPCODE_STORE)           \
-                                       \
-  X("__putc",  OPCODE_PUTC)            \
-  X("__gets",  OPCODE_GETS)            \
-                                       \
-  X("abort",   OPCODE_ABORT)           \
-  X("break",   OPCODE_BREAK)           \
-                                       \
-  X("__push-var",   OPCODE_PUSH_VAR)   \
-  X("__push-frame", OPCODE_PUSH_FRAME) \
-  X("__drop-frame", OPCODE_DROP_FRAME) \
-  X("__ref-local",  OPCODE_REF_LOCAL)  \
+#define INSTRUCTIONS                     \
+  X("call",    OPCODE_CALL)              \
+  X("if-else", OPCODE_IF)                \
+  X("while",   OPCODE_WHIL)              \
+                                         \
+  X("add",     OPCODE_ADD)               \
+  X("sub",     OPCODE_SUB)               \
+                                         \
+  X("gt",      OPCODE_GT)                \
+                                         \
+  X("dup",     OPCODE_DUP)               \
+  X("drop",    OPCODE_DROP)              \
+  X("swap",    OPCODE_SWAP)              \
+  X("rot",     OPCODE_ROT)               \
+                                         \
+  X("get",     OPCODE_GET)               \
+  X("put",     OPCODE_PUT)               \
+  X("load",    OPCODE_LOAD)              \
+  X("store",   OPCODE_STORE)             \
+                                         \
+  X("__putc",  OPCODE_PUTC)              \
+  X("__gets",  OPCODE_GETS)              \
+                                         \
+  X("abort",   OPCODE_ABORT)             \
+  X("break",   OPCODE_BREAK)             \
+                                         \
+  X("__push-local", OPCODE_PUSH_LOCAL)   \
+  X("__push-frame", OPCODE_PUSH_FRAME)   \
+  X("__drop-frame", OPCODE_DROP_FRAME)   \
+  X("__ref-local",  OPCODE_REF_LOCAL)    \
 
 bool verify_syntax(Tokens *toks, Error *error, Symbols *custom_opcodes);
 // make sure to verify syntax before calling!

@@ -533,7 +533,7 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
 
       } break;
 
-      case OPCODE_PUSH_VAR: {
+      case OPCODE_PUSH_LOCAL: {
         uint16_t size;
         POP(size);
         uint16_t uid;
