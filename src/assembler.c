@@ -54,6 +54,10 @@ bool verify_syntax(Tokens *toks, Error *error, Symbols *custom_opcodes) {
     bool has_next = i < toks->count - 1;
     if (has_next) next = toks->items[i+1];
 
+    Token prev;
+    bool has_prev = i > 0;
+    if (has_prev) prev = toks->items[i-1];
+
     if (tok.kind == TOKEN_EOF)
       continue;
     if (tok.kind != TOKEN_LBRACE && nesting < 1)
@@ -87,6 +91,8 @@ bool verify_syntax(Tokens *toks, Error *error, Symbols *custom_opcodes) {
       } break;
 
       case TOKEN_DEFINITION: {
+         if (!has_prev || prev.kind != TOKEN_LBRACE)
+           GIVE_ERROR_WITH_LEXEME("expected '{' before definition ':%.*s'", tok);
         if (tok.start[tok.length-1] != '*' && get_opcode_tok(&tok, custom_opcodes) != -1)
           GIVE_ERROR_WITH_LEXEME("'%.*s' is already defined as an instruction", tok);
         definition_tok = tok;
