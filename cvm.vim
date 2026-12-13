@@ -42,7 +42,7 @@ syntax keyword cvm_builtin
       \
       \ heap.alloc heap.free
       \
-      \ float.neg float.mul float.div float.add float.sub
+      \ float.neg float.mul float.div float.add float.sub float.put
 
 syntax keyword cvm_type
       \ char byte bool i8 u8

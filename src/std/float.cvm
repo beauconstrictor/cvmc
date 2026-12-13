@@ -107,6 +107,14 @@ var __pi: float
   })
 }
 
+{:float.put <*a *b -- >
+  var b: ptr<float> (put b)
+  var a: ptr<float> (put a)
+
+  (put (get (get a) mantissa) (get b) mantissa)
+  (put (get (get a) exponent) (get b) exponent)
+}
+
 {:float.div <*a *b *c -- >
   var c: ptr<float> (put c)
   var b: ptr<float> (put b)
@@ -188,9 +196,8 @@ var __pi: float
   var a: ptr<float> (put a)
 
   var neg-b: float
-
-  (put (neg (get (get b) mantissa)) neg-b mantissa)
-  (put (get (get b) exponent) neg-b exponent)
+  (float.put (get b) neg-b)
+  (float.neg neg-b)
 
   (float.add (get a) neg-b (get c))
 }

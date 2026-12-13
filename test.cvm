@@ -8,6 +8,6 @@ import io
 
   var c: float
 
-  (float.div float.pi b c)
+  (float.sub float.pi b c)
   (io.putf c)
 }
