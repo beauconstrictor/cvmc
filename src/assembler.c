@@ -120,7 +120,7 @@ bool verify_syntax(Tokens *toks, Error *error, Symbols *custom_opcodes) {
   return true;
 }
 
-void find_referenced_inner(Symbols *referenced, Tokens *toks,
+static void find_referenced_inner(Symbols *referenced, Tokens *toks,
     const char *func, size_t len, Symbols *custom_opcodes) {
   if (lookup_symbol(func, len, referenced, NULL)) return;
   if (get_opcode(func, len, custom_opcodes) != -1) return;
@@ -153,7 +153,7 @@ void find_referenced_inner(Symbols *referenced, Tokens *toks,
   }
 }
 
-Symbols find_referenced(Tokens *toks, Symbols *custom_opcodes) {
+static Symbols find_referenced(Tokens *toks, Symbols *custom_opcodes) {
   Symbols referenced = {0};
   find_referenced_inner(&referenced, toks, ENTRY_POINT,
       sizeof(ENTRY_POINT)-1, custom_opcodes);

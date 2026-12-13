@@ -1317,29 +1317,92 @@ bool import(Arena *arena, Tokens *toks, Symbols *imported,
   return true;
 }
 
+static void find_referenced_inner(Symbols *referenced, Tokens *toks,
+    const char *func, size_t len) {
+  if (lookup_symbol(func, len, referenced, NULL)) return;
+
+  Token definition;
+  bool found = false;
+  size_t idx = 0;
+  for (size_t i = 0; i < toks->count; i++) {
+    definition = toks->items[i];
+    if (definition.kind != TOKEN_DEFINITION) continue;
+    if (definition.start[definition.length-1] == '*') definition.length--;
+    if (definition.length != len
+        || memcmp(definition.start, func, len) != 0)
+      continue;
+    found = true;
+    idx = i;
+    break;
+  }
+  if (!found) return;
+
+  bool redefined;
+  append_token_symbol(referenced, &definition, 0, &redefined);
+
+  for (size_t i = idx; i < toks->count; i++) {
+    Token tok = toks->items[i];
+    if (tok.kind == TOKEN_RBRACE) break;
+    if (tok.kind != TOKEN_WORD) continue;
+    find_referenced_inner(referenced, toks, tok.start, tok.length);
+  }
+}
+
+static Symbols find_referenced(Tokens *toks) {
+  Symbols referenced = {0};
+  find_referenced_inner(&referenced, toks, ENTRY_POINT, sizeof(ENTRY_POINT)-1);
+  return referenced;
+}
+
 bool deimport(Arena *arena, Tokens *toks, Error *error) {
   static char buf[256];
 
   Symbols imported = {0};
-  Tokens required = {0};
+  Tokens globally_required = {0};
+
+  struct Blocks per_func_required = {0};
+  bool block_created = false;
+  Token definition = (Token) { .kind = TOKEN_EOF };
 
   if (!import(arena, toks, &imported, "prelude", 7, 0, error, false, NULL)) return false;
 
   size_t i = 0;
+  size_t nesting = 0;
   while (i < toks->count) {
     Token tok = toks->items[i];
     Token next;
     bool has_next = i < toks->count - 1;
     if (has_next) next = toks->items[i+1];
 
-    if (tok.kind == TOKEN_REQUIRE) {
-      if (!has_next || next.kind != TOKEN_WORD)
+    if (tok.kind == TOKEN_LBRACE) nesting++;
+    if (tok.kind == TOKEN_RBRACE) nesting--;
+
+    if (tok.kind == TOKEN_DEFINITION) definition = tok;
+
+    if (tok.kind == TOKEN_REQUIRE && (!has_next || next.kind != TOKEN_WORD))
         GIVE_ERROR_WITH_LEXEME("expected module name after '%.*s'", tok);
 
-      if (!insert_token(&required, 0, next)) return false;
+    if (tok.kind == TOKEN_REQUIRE && nesting == 0) {
+      if (!insert_token(&globally_required, 0, next)) return false;
       if (!remove_token(toks, i)) return false;
       if (!remove_token(toks, i)) return false;
       continue;
+    }
+
+    if (nesting == 0) {
+      definition = (Token) {.kind = TOKEN_EOF };
+      block_created = false;
+    }
+
+    if (tok.kind == TOKEN_REQUIRE && nesting > 0 && definition.kind != TOKEN_EOF) {
+      if (!block_created) {
+        Tokens block = {0};
+        if (!append_token(definition, &block)) return false;
+        if (!append_block(block, &per_func_required)) return false;
+        block_created = true;
+      }
+      Tokens *toks = per_func_required.items + per_func_required.count-1;
+      if (!append_token(next, toks)) return false;
     }
 
     if (tok.kind != TOKEN_IMPORT) {
@@ -1360,14 +1423,50 @@ bool deimport(Arena *arena, Tokens *toks, Error *error) {
       GIVE_ERROR_WITH_LEXEME("failed to import '%.*s'", next);
   }
 
-  for (size_t i = 0; i < required.count; i++) {
-      Token tok = required.items[i];
-      if (!lookup_symbol(tok.start, tok.length, &imported, NULL))
-        GIVE_ERROR_WITH_LEXEME("required module was never imported: '%.*s'", tok);
+  for (size_t i = 0; i < globally_required.count; i++) {
+      Token tok = globally_required.items[i];
+      if (!lookup_symbol(tok.start, tok.length, &imported, NULL)) {
+        const char *module = tok.location.path;
+
+        for (const char *p = module; *p != '\0'; ++p) {
+            if (*p == '/' || *p == '\\')
+                module = p + 1;
+        }
+        int len = strlen(module);
+        if (len >= 4 && memcmp(tok.location.path + len - 4, ".cvm", 4) == 0)
+            len -= 4;
+
+        snprintf(buf, sizeof(buf),
+            "module '%.*s' requires module '%.*s', but it was never imported",
+            len, module, (int)tok.length, tok.start);
+        GIVE_ERROR(buf, tok);
+      }
   }
 
+  Symbols referenced = find_referenced(toks);
+
+  for (size_t x = 0; x < per_func_required.count; x++) {
+    Tokens toks = per_func_required.items[x];
+    Token definition = toks.items[0];
+    if (!lookup_symbol(definition.start, definition.length,
+          &referenced, NULL))
+      continue;
+
+    for (size_t y = 1; y < toks.count; y++) {
+      Token tok = toks.items[y];
+      if (!lookup_symbol(tok.start, tok.length, &imported, NULL)) {
+        snprintf(buf, sizeof(buf),
+            "function '%.*s' requires module '%.*s', but it was never imported",
+            (int)definition.length, definition.start, (int)tok.length,
+            tok.start);
+        GIVE_ERROR(buf, tok);
+      }
+    }
+  }
+
+  free(referenced.items);
   free(imported.items);
-  free(required.items);
+  free(globally_required.items);
 
   return true;
 }

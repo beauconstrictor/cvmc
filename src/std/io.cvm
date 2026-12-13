@@ -62,3 +62,87 @@
 
   (get acc)
 }
+
+{:putf <*float -- > <!not-implemented>
+  require float
+
+  var f: ptr<float> (put f)
+
+  (float.norm (get f))
+
+  (if (not raised) {
+    (if-else (float.__is-zero (get f)) {
+      (io.putc '0')
+    } {
+      (if-else (gt (abs (get (get f) float.exponent)) 7) {
+        -- e notation
+        var place: int (put 100 place)
+
+        (if (lt (get (get f) float.mantissa) 0) {
+          (io.putc '-')
+        })
+
+        (div (abs (get (get f) float.mantissa)) 1000)
+        (io.puti dup)
+        (io.putc '.')
+        (mul 1000)
+        (sub (abs (get (get f) float.mantissa)) swap)
+        var remainder: int (put remainder)
+
+        (while {(gt (get place) 0)} {
+          var digit: int (put (div (get remainder) (get place)) digit)
+          (io.puti (get digit))
+          (do {(sub (mul (get digit) (get place)))} remainder)
+          (do {(div 10)} place)
+        })
+        
+        (io.putc 'e')
+        (io.puti (add (get (get f) float.exponent) 3))
+      } {
+        -- regular notation
+        (if-else (lt (get (get f) float.exponent) 0) {
+          (if (lt (get (get f) float.mantissa) 0) {
+            (io.putc '-')
+          })
+          (if-else (lt (get (get f) float.exponent) -4) {
+            (io.puts "0.")
+            (while -4 {(gt dup (get (get f) float.exponent))} {
+              (io.putc '0')
+              dec
+            }) drop
+            (io.puti (abs (get (get f) float.mantissa)))
+          } {
+            var shift: int
+
+            (put (pow 10 (abs (get (get f) float.exponent))) shift)
+
+            (div (abs (get (get f) float.mantissa)) (get shift))
+            (io.puti dup)
+            (io.putc '.')
+
+            var place: int (put (div (get shift) 10) place)
+            var remainder: int
+
+            (mul (get shift))
+            (sub (abs (get (get f) float.mantissa)) swap)
+            (put remainder)
+
+            (while {(gt (get place) 0)} {
+              var digit: int
+              (put (div (get remainder) (get place)) digit)
+              (io.puti (get digit))
+              (do {(sub (mul (get digit) (get place)))} remainder)
+              (do {(div 10)} place)
+            })
+          })
+        } {
+          (io.puti (get (get f) float.mantissa))
+          (while 0 {(lt dup (get (get f) float.exponent))} {
+            (io.putc '0')
+            inc
+          }) drop
+        })
+      })
+    })
+  })
+}

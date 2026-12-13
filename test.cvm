@@ -1,4 +1,3 @@
-import float
 import io
 
 {:main
@@ -15,5 +14,5 @@ import io
   var c: float
 
   (float.sub a b c)
-  (float.put c)
+  (io.putf c)
 }
