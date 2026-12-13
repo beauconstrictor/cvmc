@@ -827,7 +827,6 @@ bool deenumerate(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
     #undef MAKE_TOK_LITERAL
   }
 
-
   append_token((Token) { \
     .kind = TOKEN_EOF, \
     .start = "EOF", \

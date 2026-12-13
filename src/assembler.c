@@ -271,6 +271,7 @@ bool assemble(FILE *f, Symbols *syms, Symbols *vars, Tokens *toks,
 
   static char buf[256];
   long pc;
+
   bool should_emit = true;
 
   VERBOSE("assembler", "emitting tape image...");

@@ -529,6 +529,18 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
 
       } break;
 
+      case OPCODE_PUSH_VAR: {
+        abort();
+      } break;
+
+      case OPCODE_DROP_FRAME: {
+        abort();
+      } break;
+
+      case OPCODE_REF_LOCAL: {
+        abort();
+      } break;
+
       default: {
         inst = (Instruction){
           .mnemonic = "unknown",
