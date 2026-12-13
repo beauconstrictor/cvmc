@@ -24,6 +24,14 @@ const __zero = 0
 
 {:zero < -- 0:f>    "\0\0\0"}
 
+var __pi: float
+
+{:pi < -- 3.141:f>
+  (put 3141 __pi mantissa)
+  (put -3 __pi exponent)
+  __pi
+}
+
 {:__is-zero <*float -- is> (eq (abs (get mantissa)) __zero) }
 
 {:__debug <*float>
