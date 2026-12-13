@@ -27,7 +27,7 @@ import io
   var a: int
   var b: int
 
-  (put 1 a)
+  (put 42 a)
   (io.puti (get a))
   io.putl
 }

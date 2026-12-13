@@ -164,6 +164,10 @@ DebuggerMode debugger(Arena *arena, Instruction inst, DStack *dstack,
   }
 }
 
+// TODO: i know globals are bad, but this is only temporary
+//       functionality until it's implemented in the prelude anyway
+uint16_t locals_len;
+
 const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
     uint8_t *memory, int memsize, Symbols *syms, size_t stack_depth,
     size_t max_depth) {
@@ -530,15 +534,48 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
       } break;
 
       case OPCODE_PUSH_VAR: {
-        abort();
+        uint16_t size;
+        POP(size);
+        uint16_t uid;
+        POP(uid);
+
+        locals_len += size;
+        memory[locals_len++] = size >> 8;
+        memory[locals_len++] = size & 0x00ff;
+        memory[locals_len++] = uid >> 8;
+        memory[locals_len++] = uid & 0x00ff;
       } break;
 
       case OPCODE_DROP_FRAME: {
-        abort();
+        uint16_t size;
+        POP(size);
+        locals_len -= size;
       } break;
 
       case OPCODE_REF_LOCAL: {
-        abort();
+        uint16_t var;
+        POP(var);
+
+        uint16_t i = locals_len-1;
+        bool found = false;
+        uint16_t addr = true;
+
+        while (i >= 4) {
+          uint16_t uid = memory[i--];
+          uid |= memory[i--] << 8;
+          uint16_t size = memory[i--];
+          size |= memory[i--] << 8;
+
+          addr = i - size + 1;
+          i -= size;
+          if (uid == var) {
+            found = true;
+            break;
+          }
+        }
+
+        if (!found) THROW("reference to non-existent variable");
+        PUSH(addr);
       } break;
 
       default: {
