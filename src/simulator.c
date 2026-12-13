@@ -558,7 +558,7 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
 
         uint16_t i = locals_len-1;
         bool found = false;
-        uint16_t addr = true;
+        uint16_t addr;
 
         while (i >= 4) {
           uint16_t uid = memory[i--];
