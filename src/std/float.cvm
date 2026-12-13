@@ -173,11 +173,18 @@ var __pi: float
       var m-a: int (put (get (get a) mantissa) m-a)
       var m-b: int (put (get (get b) mantissa) m-b)
 
-      (times (sub (get e) (get (get a) exponent)) {
+      var i: int
+
+      (while {(lt (get i) (sub (get e) (get (get a) exponent)))} {
         (do {(div 10)} m-a)
+        (do {inc} i)
       })
-      (times (sub (get e) (get (get b) exponent)) {
+
+      (put 0 i)
+
+      (while {(lt (get i) (sub (get e) (get (get b) exponent)))} {
         (do {(div 10)} m-b)
+        (do {inc} i)
       })
 
       var m: int (put (add (get m-a) (get m-b)) m)

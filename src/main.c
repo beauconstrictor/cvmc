@@ -33,6 +33,8 @@
  * FIXME: there is a memory leak if you get a throw in the simulator
  * TODO:  make enums create definitions that push strings
  * TODO:  allow structs to contain other structs
+ * FIXME: major problem discovered with how anonymous blocks interact
+ *        with outer variables when passed into higher-order functions
  */
 
 #define USAGE "Usage: %s [OPTION]... [MODE] FILE \n" \
