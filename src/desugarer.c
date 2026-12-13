@@ -1452,8 +1452,10 @@ bool deimport(Arena *arena, Tokens *toks, Error *error) {
     Tokens toks = per_func_required.items[x];
     Token definition = toks.items[0];
     if (!lookup_symbol(definition.start, definition.length,
-          &referenced, NULL))
+          &referenced, NULL)) {
+      free(toks.items);
       continue;
+    }
 
     for (size_t y = 1; y < toks.count; y++) {
       Token tok = toks.items[y];
@@ -1465,11 +1467,14 @@ bool deimport(Arena *arena, Tokens *toks, Error *error) {
         GIVE_ERROR(buf, tok);
       }
     }
+
+    free(toks.items);
   }
 
   free(referenced.items);
   free(imported.items);
   free(globally_required.items);
+  free(per_func_required.items);
 
   return true;
 }
