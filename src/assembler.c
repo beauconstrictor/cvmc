@@ -173,7 +173,9 @@ bool arrange_definitions(Symbols *syms, Symbols *vars, Tokens *toks,
   long region;
   lookup_symbol("code", 4, machine, &region);
   uint16_t code_end = (region >> 00) & 0xffff;
-  uint16_t pc = (region >> 16) & 0xffff;
+  uint16_t code_start = (region >> 16) & 0xffff;
+
+  uint16_t pc = code_start;
 
   bool is_addr_of = false;
 
@@ -244,6 +246,12 @@ bool arrange_definitions(Symbols *syms, Symbols *vars, Tokens *toks,
   }
 
   free(referenced.items);
+
+  if (!append_symbol((Symbol) {
+    .name = "#code",
+    .length = 5,
+    .value = pc - code_start,
+  }, machine, NULL)) return false;
 
   return true;
 }

@@ -286,6 +286,11 @@ int main(int argc, char **argv) {
   if (dump_syms) {
     FILE *syms_out = get_handle(symtable, argv[0], false);
     if (syms_out == out) fprintf(out, "\n");
+  
+    sort_symbols(&vars);
+    sort_symbols(&syms);
+    sort_symbols(&machine);
+
     dump_symbols(&vars, syms_out);
     fprintf(syms_out, "\n");
     dump_symbols(&syms, syms_out);

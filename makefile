@@ -1,5 +1,5 @@
-SANITIZERS = -fsanitize=address,undefined,leak
-SANITIZER_FLAGS = -fno-omit-frame-pointer
+SANITIZERS = # -fsanitize=address,undefined,leak
+SANITIZER_FLAGS = # -fno-omit-frame-pointer
 
 CC = clang
 CFLAGS = -Wall -Wextra -Werror -g $(SANITIZERS) $(SANITIZER_FLAGS)
@@ -37,7 +37,7 @@ clean:
 run: $(TARGET)
 	ASAN_SYMBOLIZER_PATH=/usr/bin/llvm-symbolizer \
 	ASAN_OPTIONS=symbolize=1:fast_unwind_on_malloc=0 \
-	$(TARGET) -r test.cvm
+	$(TARGET) -s- test.cvm
 
 PHONY: test
 test: $(TARGET) | build

@@ -82,14 +82,14 @@ int cmp_syms(const void *a, const void *b) {
     return (sym1->length > sym2->length) - (sym1->length < sym2->length);
 }
 
-void begin_lookups(Symbols *syms) {
+void sort_symbols(Symbols *syms) {
   if (syms->count > 0)
     qsort(syms->items, syms->count, sizeof(Symbol), cmp_syms);
   syms->lookup_ready = true;
 }
 
 bool lookup_symbol(const char *s, size_t length, Symbols *syms, long *value) {
-    if (!syms->lookup_ready) begin_lookups(syms);
+    if (!syms->lookup_ready) sort_symbols(syms);
   
     size_t lo = 0;
     size_t hi = syms->count;

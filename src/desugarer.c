@@ -991,7 +991,8 @@ bool deglobalise(Arena *arena, Tokens *toks, Symbols *syms,
   long region;
   lookup_symbol("data", 4, machine, &region);
   size_t alloc_end = (region >> 00) & 0xffff;
-  size_t allocator = (region >> 16) & 0xffff;
+  size_t alloc_start = (region >> 16) & 0xffff;
+  size_t allocator = alloc_start;
 
   size_t nesting = 0;
   size_t i = 0;
@@ -1036,6 +1037,12 @@ bool deglobalise(Arena *arena, Tokens *toks, Symbols *syms,
 
     allocator += size;
   }
+
+  if (!append_symbol((Symbol) {
+    .name = "#data",
+    .length = 5,
+    .value = allocator - alloc_start,
+  }, machine, NULL)) return false;
 
   return substitute(arena, toks, syms);
 }

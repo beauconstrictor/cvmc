@@ -62,6 +62,7 @@ bool append_symbol(Symbol sym, Symbols *syms, bool *redefined);
 // uses the token's lexeme as the name
 bool append_token_symbol(Symbols *syms, Token *tok, long value, bool *redefined);
 bool lookup_symbol(const char *s, size_t length, Symbols *syms, long *value);
+void sort_symbols(Symbols *syms); // sort the tokens
 
 long read_number(const Token *tok, Error *error);
 
