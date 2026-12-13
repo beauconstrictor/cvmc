@@ -32,7 +32,7 @@ import io
 
   var b: float
 
-  (float.add a float.pi b)
+  (float.sub a float.pi b)
 
   (io.putf b)
 }

@@ -515,7 +515,6 @@ static bool delocalise_inner(Arena *arena, Tokens *toks,
   Symbols uids = {0};
 
   size_t total_size = 0;
-  size_t var_count = 0;
 
   while (*i < toks->count) {
     Token tok = toks->items[*i];
@@ -556,7 +555,6 @@ static bool delocalise_inner(Arena *arena, Tokens *toks,
       GIVE_ERROR_WITH_LEXEME("variable '%.*s' is already defined", tok);
 
     total_size += size;
-    var_count++;
     (*uid)++;
   }
 
@@ -565,6 +563,16 @@ static bool delocalise_inner(Arena *arena, Tokens *toks,
   // (__drop-frame) at the end.
 
   if (total_size == 0) return true;
+
+  if (!insert_token(toks, start, (Token) {
+      .kind = TOKEN_WORD,
+      .start = "__push-frame",
+      .length = sizeof("__push-frame") - 1,
+      .location = toks->items[start-1].location,
+  })) return false;
+
+  start++;
+  (*i)++;
 
   // makes sure that the same index points to the same symbol by
   // sorting them both
@@ -605,23 +613,12 @@ static bool delocalise_inner(Arena *arena, Tokens *toks,
   
   size_t end = *i;
 
-  size_t frame_size = total_size + 4 * var_count;
-  char *frame_size_str = arena_sprintf(arena, "%zu", frame_size);
-  if (frame_size_str == NULL) return false;
-
   if (!insert_token(toks, end, (Token) {
       .kind = TOKEN_WORD,
       .start = "__drop-frame",
       .length = sizeof("__drop-frame") - 1,
       .location = toks->items[start-1].location,
   })) return false;
-  if (!insert_token(toks, end, (Token) {
-      .kind = TOKEN_NUMBER,
-      .start = frame_size_str,
-      .length = strlen(frame_size_str),
-      .location = toks->items[start-1].location,
-  })) return false;
-
 
   // then, we append all uses of any variables we identified earlier
   // within the definition with a (__ref-local).
@@ -658,8 +655,7 @@ static bool delocalise_inner(Arena *arena, Tokens *toks,
 
 bool delocalise(Arena *arena, Tokens *toks, Error *error) {
   size_t i = 0;
-
-  size_t uid = 0;
+  size_t uid = 1;
 
   while (i < toks->count) {
     Token tok = toks->items[i];

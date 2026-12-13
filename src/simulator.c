@@ -551,10 +551,38 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
           THROW("locals overflow");
       } break;
 
+      case OPCODE_PUSH_FRAME: {
+        for (int i = 0; i < 4; i++)
+          memory[locals_len++] = 0;
+
+        if (locals_len > 1024)
+          THROW("locals overflow");
+      } break;
+
       case OPCODE_DROP_FRAME: {
-        uint16_t size;
-        POP(size);
-        locals_len -= size;
+        bool found = false;
+
+        int i = (int)locals_len - 1;
+        while (i >= 3) {
+          uint16_t uid = memory[i--];
+          uid |= (uint16_t)memory[i--] << 8;
+          uint16_t size = memory[i--];
+          size |= (uint16_t)memory[i--] << 8;
+
+          int var_addr = i - (int)size + 1;
+          if (var_addr < 0) break;
+
+          if (uid == 0 && size == 0) {
+            locals_len = i + 1;
+            found = true;
+            break;
+          }
+
+          i -= (int)size;
+        }
+
+        if (!found)
+          locals_len = 0;
       } break;
 
       case OPCODE_REF_LOCAL: {
