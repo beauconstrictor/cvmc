@@ -21,13 +21,18 @@
 --   (__drop-frame 12) -- total size of vars (4) + 4 * no. of vars (8) = 12
 -- }
 
+import float
 import io
 
 {:main
-  var a: int
-  var b: int
+  var a: float
 
-  (put 42 a)
-  (io.puti (get a))
-  io.putl
+  (put 1234 a float.mantissa)
+  (put 0 a float.exponent)
+
+  var b: float
+
+  (float.add a float.pi b)
+
+  (io.putf b)
 }

@@ -539,11 +539,16 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
         uint16_t uid;
         POP(uid);
 
-        locals_len += size;
+        for (uint16_t i = 0; i < size; i++)
+          memory[locals_len++] = 0;
+
         memory[locals_len++] = size >> 8;
-        memory[locals_len++] = size & 0x00ff;
+        memory[locals_len++] = size & 0xff;
         memory[locals_len++] = uid >> 8;
-        memory[locals_len++] = uid & 0x00ff;
+        memory[locals_len++] = uid & 0xff;
+
+        if (locals_len > 1024)
+          THROW("locals overflow");
       } break;
 
       case OPCODE_DROP_FRAME: {
@@ -556,25 +561,29 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
         uint16_t var;
         POP(var);
 
-        uint16_t i = locals_len-1;
+        int i = (int)locals_len - 1;
         bool found = false;
-        uint16_t addr;
+        uint16_t addr = 0;
 
-        while (i >= 4) {
+        while (i >= 3) {
           uint16_t uid = memory[i--];
-          uid |= memory[i--] << 8;
+          uid |= (uint16_t)memory[i--] << 8;
           uint16_t size = memory[i--];
-          size |= memory[i--] << 8;
+          size |= (uint16_t)memory[i--] << 8;
 
-          addr = i - size + 1;
-          i -= size;
+          int var_addr = i - (int)size + 1;
+          if (var_addr < 0) break;
+
           if (uid == var) {
+            addr = (uint16_t)var_addr;
             found = true;
             break;
           }
-        }
 
-        if (!found) THROW("reference to non-existent variable");
+          i -= (int)size;
+        }
+  
+        if (!found) THROW("reference to non-existent variable, most likely a result of memory corruption");
         PUSH(addr);
       } break;
 
