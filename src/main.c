@@ -16,16 +16,9 @@
 
 /*
  * TODO:  remove duplicated subroutines (by content, not name)
- * TODO:  local variables inside anonymous blocks should create their
- *        own stack frames, and then increment all the offsets for
- *        locals from outer scopes during the duration of that scope
- *        by the size of the new stack frame
  * TODO:  add 'include "file" as name to make a definition containing
  *        inline bytes of a binary (or not) file
- * TODO:  allow hexadecimal escapes
  * TODO:  make float operations more precise
- * TODO:  consider namespacing enum extensions somehow, like
- *        exceptions.heap.no-mem, or something
  * TODO:  order-independent struct definitions
  * TODO:  give type definitions better error messages rather than
  *        falling back to the struct messages
@@ -34,6 +27,11 @@
  * before v1.0.0:
  *
  * TODO:  implement a proper first-fit allocator in heap
+ * TODO:  local variables inside anonymous blocks should create their
+ *        own stack frames, and then increment all the offsets for
+ *        locals from outer scopes during the duration of that scope
+ *        by the size of the new stack frame
+ * TODO:  allow hexadecimal escapes
  */
 
 #define USAGE "Usage: %s [OPTION]... [MODE] FILE \n" \
