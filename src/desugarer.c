@@ -81,10 +81,11 @@ bool namespace(Arena *arena, Tokens *toks, const char *namespace, size_t len) {
         name = tok;
         break;
 
-      case TOKEN_VAR:
-      case TOKEN_ENUM:
-      case TOKEN_CONST:
       case TOKEN_STRUCT:
+      case TOKEN_CONST:
+      case TOKEN_TYPE:
+      case TOKEN_ENUM:
+      case TOKEN_VAR:
         if (i + 1 < toks->count)
             name = &toks->items[i + 1];
         break;
