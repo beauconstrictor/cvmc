@@ -2,15 +2,7 @@
 
 `cvmc` is a compiler for the CVM (Compact Virtual Machine) programming language, designed to produce extremely small, cross-platform binaries targeting the Compact Virtual Machine. The CVM is a minimal bytecode VM that can quickly be implemented on custom, limited hardware, immediately providing an expressive, high-level programming environment for that machine. It is then easy to create custom modules, allowing programs to leverage unique hardware or OS interfaces.
 
-Here is CVM's 'Hello, world!' program:
-
-```lisp
-import io
-
-{:main
-  (io.puts "Hello, world!\n")
-}
-```
+![A Fibonacci generator, written in CVM](assets/fibonacci.png)
 
 The design of the language closely mimics the design of the virtual machine itself, making binary size easy to predict and minimise. See the `demos/` directory for more code samples.
 
