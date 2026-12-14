@@ -26,13 +26,12 @@
  * TODO:  make float operations more precise
  * TODO:  consider namespacing enum extensions somehow, like
  *        exceptions.heap.no-mem, or something
+ * TODO:  order-independent struct definitions
  *
  * before v1.0.0:
  *
  * TODO:  implement a proper first-fit allocator in heap
  * FIXME: there is a memory leak if you get a throw in the simulator
- * TODO:  make enums create definitions that push strings
- * TODO:  allow structs to contain other structs
  */
 
 #define USAGE "Usage: %s [OPTION]... [MODE] FILE \n" \

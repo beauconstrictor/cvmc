@@ -19,20 +19,17 @@ extend exceptions: (invalid-float)
 
 const __zero = 0
 
-{:mantissa <float -- mantissa> }
-{:exponent <float -- exponent> (add 2)}
-
 {:zero < -- 0:f>    "\0\0\0"}
 
 var __pi: float
 
 {:pi < -- 3.141:f>
-  (put 3141 __pi mantissa)
-  (put -3 __pi exponent)
+  (put 3141 __pi float.mantissa)
+  (put -3 __pi float.exponent)
   __pi
 }
 
-{:__is-zero <*float -- is> (eq (abs (get mantissa)) __zero) }
+{:__is-zero <*float -- is> (eq (abs (get float.mantissa)) __zero) }
 
 {:__debug <*float>
   (io.putc '[')
@@ -46,7 +43,7 @@ var __pi: float
 
 {:norm <*float -- > <!invalid-float>
   var f: ptr<float> (put f)
-  var m: int (put (get (get f) mantissa) m)
+  var m: int (put (get (get f) float.mantissa) m)
 
   (if (and (or (gt (abs (get m)) 9999)
                (lt (abs (get m)) 1000))
@@ -59,14 +56,14 @@ var __pi: float
   var f: ptr<float> (put f)
 
   (if (not (__is-zero (get f))) {
-    (while {(lt (abs (get (get f) mantissa)) 1000)} {
-      (do {(mul 10)} (get f) mantissa)
-      (do {dec} (get f) exponent)
+    (while {(lt (abs (get (get f) float.mantissa)) 1000)} {
+      (do {(mul 10)} (get f) float.mantissa)
+      (do {dec} (get f) float.exponent)
     })
 
-    (while {(gt (abs (get (get f) mantissa)) 9999)} {
-      (do {(div 10)} (get f) mantissa)
-      (do {inc} (get f) exponent)
+    (while {(gt (abs (get (get f) float.mantissa)) 9999)} {
+      (do {(div 10)} (get f) float.mantissa)
+      (do {inc} (get f) float.exponent)
     })
   })
 }
@@ -77,7 +74,7 @@ var __pi: float
   (norm (get f))
 
   (if (not raised) {
-    (do {neg} (get f) mantissa)
+    (do {neg} (get f) float.mantissa)
   })
 }
 
@@ -90,17 +87,17 @@ var __pi: float
   (norm (get b))
   
   (if (not raised) {
-    (put __zero (get c) mantissa)
-    (clear (get c) exponent)
+    (put __zero (get c) float.mantissa)
+    (clear (get c) float.exponent)
 
     (if (not (or (__is-zero (get a))
                  (__is-zero (get b)))) {
-      (mul (div (get (get a) mantissa) 100) (div (get (get b) mantissa) 100))
-      (put (get c) mantissa)
+      (mul (div (get (get a) float.mantissa) 100) (div (get (get b) float.mantissa) 100))
+      (put (get c) float.mantissa)
 
-      (add (get (get a) exponent) (get (get b) exponent))
+      (add (get (get a) float.exponent) (get (get b) float.exponent))
       (add 4)
-      (put (get c) exponent)
+      (put (get c) float.exponent)
 
       (__shift-mantissa (get c))
     })
@@ -111,8 +108,8 @@ var __pi: float
   var b: ptr<float> (put b)
   var a: ptr<float> (put a)
 
-  (put (get (get a) mantissa) (get b) mantissa)
-  (put (get (get a) exponent) (get b) exponent)
+  (put (get (get a) float.mantissa) (get b) float.mantissa)
+  (put (get (get a) float.exponent) (get b) float.exponent)
 }
 
 {:float.div <*a *b *c -- >
@@ -129,20 +126,20 @@ var __pi: float
 
   (if (not raised) {
     (if-else (__is-zero (get a)) {
-      (put __zero (get c) mantissa)
-      (clear (get c) exponent)
+      (put __zero (get c) float.mantissa)
+      (clear (get c) float.exponent)
     } {
-      var abs-a: int (put (div (get (get a) mantissa) 100) abs-a)
-      var abs-b: int (put (div (get (get b) mantissa) 100) abs-b)
+      var abs-a: int (put (div (get (get a) float.mantissa) 100) abs-a)
+      var abs-b: int (put (div (get (get b) float.mantissa) 100) abs-b)
 
       var m: int (put (div (mul (get abs-a) 100)
                            (get abs-b)) m)
-      var e: int (put (sub (sub (get (get a) exponent)
-                                (get (get b) exponent)) 2) e)
+      var e: int (put (sub (sub (get (get a) float.exponent)
+                                (get (get b) float.exponent)) 2) e)
 
 
-      (put (get m) (get c) mantissa)
-      (put (get e) (get c) exponent)
+      (put (get m) (get c) float.mantissa)
+      (put (get e) (get c) float.exponent)
 
       (__shift-mantissa (get c))
     })
@@ -161,30 +158,30 @@ var __pi: float
     (if-else (or (__is-zero (get a))
                  (__is-zero (get b))) {
       (if (__is-zero (get a)) {
-        (put (get (get b) mantissa) (get c) mantissa)
-        (put (get (get b) exponent) (get c) exponent)
+        (put (get (get b) float.mantissa) (get c) float.mantissa)
+        (put (get (get b) float.exponent) (get c) float.exponent)
       })
       (if (__is-zero (get b)) {
-        (put (get (get a) mantissa) (get c) mantissa)
-        (put (get (get a) exponent) (get c) exponent)
+        (put (get (get a) float.mantissa) (get c) float.mantissa)
+        (put (get (get a) float.exponent) (get c) float.exponent)
       })
     } {
-      var e: int (put (max (get (get a) exponent) (get (get b) exponent)) e)
-      var m-a: int (put (get (get a) mantissa) m-a)
-      var m-b: int (put (get (get b) mantissa) m-b)
+      var e: int (put (max (get (get a) float.exponent) (get (get b) float.exponent)) e)
+      var m-a: int (put (get (get a) float.mantissa) m-a)
+      var m-b: int (put (get (get b) float.mantissa) m-b)
 
-      (times (sub (get e) (get (get a) exponent)) {
+      (times (sub (get e) (get (get a) float.exponent)) {
         (do {(div 10)} m-a)
       })
 
-      (times (sub (get e) (get (get b) exponent)) {
+      (times (sub (get e) (get (get b) float.exponent)) {
         (do {(div 10)} m-b)
       })
 
       var m: int (put (add (get m-a) (get m-b)) m)
 
-      (put (get m) (get c) mantissa)
-      (put (get e) (get c) exponent)
+      (put (get m) (get c) float.mantissa)
+      (put (get e) (get c) float.exponent)
 
       (__shift-mantissa (get c))
     })

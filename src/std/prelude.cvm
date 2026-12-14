@@ -1,22 +1,23 @@
 const true = 1
 const false = 0
 
-const i8 = 1
-const u8 = 1
-const char = 1
-const byte = 1
-const bool = 1
+struct byte: (_: 1)
+struct i8: (_: byte)
+struct u8: (_: byte)
+struct char: (_: byte)
+struct bool: (_: byte)
 
-const i16 = 2
-const u16 = 2
-const int = 2
-const ptr = 2
-const str = 2
-const uint = 2
-const func = 2
-const size-t = 2
+struct word: (_[2]: byte)
+struct i16: (_: word)
+struct u16: (_: word)
+struct int: (_: word)
+struct uint: (_: word)
+struct ptr: (_: word)
+struct str: (_: word)
+struct func: (_: word)
+struct size-t: (_: word)
 
-const float = 4
+struct float: (mantissa: int, exponent: int)
 
 const null = 0
 

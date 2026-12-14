@@ -962,9 +962,10 @@ bool destruct(Arena *arena, Tokens *toks, Symbols *syms,
       GIVE_ERROR_WITH_LEXEME("'%.*s' is already defined", struct_name);
 
     if (!remove_token(toks, i)) return false;
+    if (!substitute(arena, toks, syms)) return false;
   }
 
-  return substitute(arena, toks, syms);
+  return true;
 }
 
 bool desymbolise(Arena *arena, Tokens *toks, Symbols *syms,

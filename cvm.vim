@@ -46,8 +46,8 @@ syntax keyword cvm_builtin
       \ float.neg float.mul float.div float.add float.sub float.put
 
 syntax keyword cvm_type
-      \ char byte bool i8 u8
-      \ int uint i16 u16 ptr func str exceptions size-t
+      \ byte byte char bool i8 u8
+      \ word int uint i16 u16 ptr func str exceptions size-t
       \ float
 
 syntax keyword cvm_enum
