@@ -22,6 +22,9 @@ const null = 0
 
 enum exceptions: (success, div-zero, root-neg, pow-neg,
                   not-implemented)
+
+enum locals: (sentinel, alloc)
+
 var exception: exceptions
 
 var __try-depth: int
@@ -272,12 +275,9 @@ var __reraise: bool
   mod
 }
 
--- ref-local returns the most recently allocated local with a given
--- id. we only use id -1 here, and, because we just allocated it, our
--- allocation will always be the most recent
 {:alloc <size -- ptr>
-  (push-local -1 swap)
-  (ref-local -1)
+  (push-local locals.alloc swap)
+  (ref-local locals.alloc)
 }
 
 -- functions for use by the compiler only:

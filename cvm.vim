@@ -47,7 +47,7 @@ syntax keyword cvm_builtin
 
 syntax keyword cvm_type
       \ byte byte char bool i8 u8
-      \ word int uint i16 u16 ptr func str exceptions size-t
+      \ word int uint i16 u16 ptr func str exceptions locals size-t
       \ float
 
 syntax keyword cvm_enum
@@ -57,6 +57,8 @@ syntax keyword cvm_enum
       \ exceptions.no-mem
       \
       \ exceptions.invalid-float
+      \
+      \ locals.sentinel locals.alloc
 
 syntax keyword cvm_std_module
       \ float heap bit str io is

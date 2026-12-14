@@ -6,6 +6,7 @@
 
 #define DEFAULT_CALL_STACK_DEPTH 1024
 
-bool simulate(Arena *arena, const char *s, Symbols *syms, size_t depth);
+bool simulate(Arena *arena, const char *s, Symbols *syms,
+    Symbols *vars, size_t depth);
 
 #endif // SIMULATOR_H

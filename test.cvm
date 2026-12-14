@@ -13,5 +13,7 @@ import io
 
   (float.sub (get a) float.pi b)
 
-  (io.putf b)
+  (io.putf b) io.putl
+
+  (io.puti locals.alloc) io.putl
 }

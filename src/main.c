@@ -304,7 +304,7 @@ int main(int argc, char **argv) {
   if (mode == MODE_INTERPRET) {
     char *tape = read_file(&arena, output);
     if (tape == NULL) cli_error("no such file", argv[0]);
-    if (!simulate(&arena, tape, &syms, call_stack_depth)) return 1;
+    if (!simulate(&arena, tape, &syms, &vars, call_stack_depth)) return 1;
   }
 
   arena_free(&arena);

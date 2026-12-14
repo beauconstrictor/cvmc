@@ -170,7 +170,7 @@ uint16_t locals_len;
 
 const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
     uint8_t *memory, int memsize, Symbols *syms, size_t stack_depth,
-    size_t max_depth) {
+    size_t max_depth, uint16_t sentinel) {
   char buf[256];
 
   int name_len;
@@ -226,7 +226,7 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
   #define CALL(addr) \
     do { \
         const char *error = execute(arena, dstack, addr, memory, \
-            memsize, syms, stack_depth+1, max_depth); \
+            memsize, syms, stack_depth+1, max_depth, sentinel); \
         if (error != NULL) { \
           size_t size = snprintf(NULL, 0, "  %sat%s '%s%.*s%s'\n%s", \
               cols.dim, cols.reset, cols.yellow, (int)name_len, \
@@ -552,8 +552,10 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
       } break;
 
       case OPCODE_PUSH_FRAME: {
-        for (int i = 0; i < 4; i++)
-          memory[locals_len++] = 0;
+        memory[locals_len++] = 0;
+        memory[locals_len++] = 0;
+        memory[locals_len++] = sentinel >> 8;
+        memory[locals_len++] = sentinel & 0xff;
 
         if (locals_len > 1024)
           THROW("locals overflow");
@@ -572,7 +574,7 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
           int var_addr = i - (int)size + 1;
           if (var_addr < 0) break;
 
-          if (uid == 0 && size == 0) {
+          if (uid == sentinel && size == 0) {
             locals_len = i + 1;
             found = true;
             break;
@@ -647,12 +649,17 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
 }
 
 bool simulate(Arena *arena, const char *s, Symbols *syms,
-    size_t depth) {
+    Symbols *vars, size_t depth) {
   int addr = -1;
 
   uint8_t memory[65536] = {0};
 
   DStack dstack = {0};
+
+  long sentinel;
+  if (!lookup_symbol("locals.sentinel", sizeof("locals.sentinel")-1,
+        vars, &sentinel))
+    cli_error("locals.sentinel is undefined", "cvmc");
 
   while (*s) {
     char c = *s++;
@@ -669,7 +676,7 @@ bool simulate(Arena *arena, const char *s, Symbols *syms,
       s += 4;
     } else if (c == '!') {
       const char *error = execute(arena, &dstack, read_hex_addr(s), memory,
-          sizeof(memory), syms, 0, depth);
+          sizeof(memory), syms, 0, depth, sentinel);
       if (error) {
         Colours cols = get_colours();
         fprintf(stderr, "%straceback (most recent call last): %s\n", cols.magenta, cols.reset);

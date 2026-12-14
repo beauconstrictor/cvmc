@@ -501,7 +501,7 @@ bool is_a_reflection(Token *tok) {
 }
 
 static bool delocalise_inner(Arena *arena, Tokens *toks,
-    Error *error, size_t *i, size_t *uid) {
+    Error *error, size_t *i, long *uid) {
   (*i)++;
   size_t start = *i;
 
@@ -655,9 +655,12 @@ static bool delocalise_inner(Arena *arena, Tokens *toks,
   return result;
 }
 
-bool delocalise(Arena *arena, Tokens *toks, Error *error) {
+bool delocalise(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
   size_t i = 0;
-  size_t uid = 1;
+  long uid;
+
+  if (!lookup_symbol("$locals", sizeof("$locals")-1, syms, &uid))
+    GIVE_ERROR("missing required enum: locals", toks->items[0]);
 
   while (i < toks->count) {
     Token tok = toks->items[i];
@@ -742,6 +745,7 @@ bool deenumerate(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
         GIVE_ERROR("unterminated enum definition", tok);
 
       Token ele = toks->items[x];
+  
       if (!remove_token(toks, x)) return false;
 
       if (ele.kind == TOKEN_RPARA) break;
@@ -760,6 +764,7 @@ bool deenumerate(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
           .length = strlen(value_name),
           .value = enum_count++,
       }, syms, &redefined)) return false;
+
       if (redefined)
         GIVE_ERROR_WITH_LEXEME("duplicate enum value: '%.*s'", ele);
 
@@ -774,6 +779,8 @@ bool deenumerate(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
         .length = counter_len,
         .value = enum_count,
     }, syms, NULL)) return false;
+
+    i--;
   }
 
   for (size_t i = 0; i < extended.count; i++) {
@@ -1630,7 +1637,7 @@ bool desugar(Arena *arena, Tokens *toks, Symbols *syms,
   if (stage == i++)                            return true;
 
   VERBOSE("desugarer", "desugaring local variables...");
-  if (!delocalise(arena, toks, error))         return false;
+  if (!delocalise(arena, toks, syms, error))   return false;
   if (stage == i++)                            return true;
 
   VERBOSE("desugarer", "desugaring anonymous blocks...");
