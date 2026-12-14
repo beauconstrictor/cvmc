@@ -27,6 +27,8 @@
  * TODO:  consider namespacing enum extensions somehow, like
  *        exceptions.heap.no-mem, or something
  * TODO:  order-independent struct definitions
+ * TODO:  give type definitions better error messages rather than
+ *        falling back to the struct messages
  *
  * before v1.0.0:
  *

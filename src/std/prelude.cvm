@@ -1,21 +1,21 @@
 const true = 1
 const false = 0
 
-struct byte: (_: 1)
-struct i8: (_: byte)
-struct u8: (_: byte)
-struct char: (_: byte)
-struct bool: (_: byte)
+type byte: 1
+type i8: byte
+type u8: byte
+type char: byte
+type bool: byte 
 
-struct word: (_[2]: byte)
-struct i16: (_: word)
-struct u16: (_: word)
-struct int: (_: word)
-struct uint: (_: word)
-struct ptr: (_: word)
-struct str: (_: word)
-struct func: (_: word)
-struct size-t: (_: word)
+type word[2]: byte
+type i16: word -- type A V -> struct A (_ V)
+type u16: word
+type int: word
+type uint: word
+type ptr: word
+type str: word
+type func: word
+type size-t: word
 
 struct float: (mantissa: int, exponent: int)
 

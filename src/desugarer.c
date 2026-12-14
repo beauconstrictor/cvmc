@@ -5,13 +5,14 @@
  * 2.      descopification: give all variables global names from their positions
  * 3.      desymbolisation: remove constants (resolve to their values)
  * 4.        deenumeration: replace all enum statements with consts
- * 5.          destruction: replace all struct statements with consts and definitions
- * 6.   deparenthesisation: convert prefix expressions to postfix
- * 7.    destringification: convert string literals to blocks containing immediate bytes
- * 8.   dereflectification: evaluate compile-time reflection expressions
- * 9.      deglobalisation: statically allocate spaces for global variables
- * 10.      delocalisation: introduce stack frames for local variables
- * 11.   deanonymification:  extract nested anonymous blocks into the global scope
+ * 5.       detypification: replace all type declarations with structs
+ * 6.          destruction: replace all struct statements with consts and definitions
+ * 7.   deparenthesisation: convert prefix expressions to postfix
+ * 8.    destringification: convert string literals to blocks containing immediate bytes
+ * 9.   dereflectification: evaluate compile-time reflection expressions
+ * 10.     deglobalisation: statically allocate spaces for global variables
+ * 11.      delocalisation: introduce stack frames for local variables
+ * 12.   deanonymification:  extract nested anonymous blocks into the global scope
  */
 
 #include <stdio.h>
@@ -839,6 +840,73 @@ bool deenumerate(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
   return substitute(arena, toks, syms);
 }
 
+bool detypify(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
+  char buf[256];
+
+  size_t i = 0;
+
+  (void)arena;
+  (void)syms;
+
+  while (i < toks->count) {
+    Token tok = toks->items[i];
+
+    if (tok.kind != TOKEN_TYPE) {
+      i++;
+      continue;
+    }
+
+    if (!remove_token(toks, i)) return false;
+    if (!insert_token(toks, i++, (Token) {
+      .kind = TOKEN_STRUCT,
+      .start = STRUCT_WORD,
+      .length = sizeof(STRUCT_WORD) - 1,
+      .location = tok.location
+    })) return false;
+
+    if (i >= toks->count)
+      GIVE_ERROR("expected type name after 'type'", tok);
+    Token name = toks->items[i++];
+    if (name.kind != TOKEN_WORD)
+      GIVE_ERROR_WITH_LEXEME("expected type name, got '%.*s'", name);
+
+    if (!insert_token(toks, i++, (Token) {
+      .kind = TOKEN_WORD,
+      .start = ":",
+      .length = 1,
+      .location = tok.location
+    })) return false;
+    if (!insert_token(toks, i++, (Token) {
+      .kind = TOKEN_LPARA,
+      .start = "(",
+      .length = 1,
+      .location = tok.location
+    })) return false;
+    if (!insert_token(toks, i++, (Token) {
+      .kind = TOKEN_WORD,
+      .start = "_",
+      .length = 1,
+      .location = tok.location
+    })) return false;
+
+    if (toks->items[i].kind == TOKEN_LSQUARE)
+      i += 3;
+    i += 2;
+
+    if (i > toks->count)
+      GIVE_ERROR("expected type literal after type name", name);
+
+    if (!insert_token(toks, i++, (Token) {
+      .kind = TOKEN_RPARA,
+      .start = ")",
+      .length = 1,
+      .location = tok.location
+    })) return false;
+  }
+
+  return true;
+}
+
 bool destruct(Arena *arena, Tokens *toks, Symbols *syms,
     Error *error) {
   static char buf[256];
@@ -1534,6 +1602,10 @@ bool desugar(Arena *arena, Tokens *toks, Symbols *syms,
 
   VERBOSE("desugarer", "desugaring enums...");
   if (!deenumerate(arena, toks, syms, error))  return false;
+  if (stage == i++)                            return true;
+
+  VERBOSE("desugarer", "desugaring types...");
+  if (!detypify(arena, toks, syms, error))     return false;
   if (stage == i++)                            return true;
 
   VERBOSE("desugarer", "desugaring structs...");

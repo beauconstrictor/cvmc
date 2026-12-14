@@ -11,6 +11,7 @@
 #define EXTEND_WORD "extend"
 #define STRUCT_WORD "struct"
 #define CONST_WORD "const"
+#define TYPE_WORD "type"
 #define ENUM_WORD "enum"
 #define VAR_WORD "var"
 
@@ -34,6 +35,7 @@
   X(WORD) \
   X(ADDR) \
   X(ENUM) \
+  X(TYPE) \
   X(BYTE) \
   X(VAR) \
   X(EOF)
