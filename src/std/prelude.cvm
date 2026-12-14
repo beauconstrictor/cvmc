@@ -2,7 +2,6 @@ const true = 1
 const false = 0
 
 type byte: 1
-type i8: byte
 type u8: byte
 type char: byte
 type bool: byte 

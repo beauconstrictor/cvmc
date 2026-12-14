@@ -871,7 +871,7 @@ bool detypify(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
       GIVE_ERROR_WITH_LEXEME("expected type name, got '%.*s'", name);
 
     if (!insert_token(toks, i++, (Token) {
-      .kind = TOKEN_WORD,
+      .kind = TOKEN_COLON,
       .start = ":",
       .length = 1,
       .location = tok.location
