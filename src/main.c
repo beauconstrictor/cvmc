@@ -29,11 +29,11 @@
  * TODO:  order-independent struct definitions
  * TODO:  give type definitions better error messages rather than
  *        falling back to the struct messages
+ * FIXME: there is a memory leak if you get a throw in the simulator
  *
  * before v1.0.0:
  *
  * TODO:  implement a proper first-fit allocator in heap
- * FIXME: there is a memory leak if you get a throw in the simulator
  */
 
 #define USAGE "Usage: %s [OPTION]... [MODE] FILE \n" \
