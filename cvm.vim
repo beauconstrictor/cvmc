@@ -83,8 +83,8 @@ highlight link cvm_str_literal String
 syntax match cvm_str_escape "\\." contained
 highlight link cvm_str_escape SpecialChar
 
-syntax match cvm_int_literal "\<-\?\d\+\>"
-highlight link cvm_int_literal Number
+syntax match cvm_number "\<-\?\d\+\(\.\d\+\)\?\>"
+highlight link cvm_number Number
 
 syntax region cvm_char_literal start=+'+ skip=+\\.+ end=+'+ contains=cvm_str_escape
 highlight link cvm_char_literal Character
