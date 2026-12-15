@@ -7,7 +7,7 @@ type char: byte
 type bool: byte 
 
 type word[2]: byte
-type i16: word -- type A V -> struct A (_ V)
+type i16: word
 type u16: word
 type int: word
 type uint: word
