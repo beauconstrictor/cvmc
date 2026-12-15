@@ -1,0 +1,49 @@
+cvm has a concept of 'annotations'. these are multiline comments
+marked by angled brackets (<...>), and are used to give structured
+information about certain things.
+
+here are common annotations:
+
+after a function definition name:
+
+- <a b c -- a b c> indicates the stack effect of a function. the
+  names can be expressions, so something like <a b -- b a+b> is
+  allowed, if desired.
+- <a b c -- /> indicates that a function takes arguments on the
+  stack, but never returns.
+- <*a b *c -- a *b c> asterisks indicate that an argument is a
+  pointer, usually to a struct or other wide value, which cannot be
+  passed in on the data stack
+- if a function takes no arguments or returns no arguments, a space
+  should still be placed on the corresponding side of the
+  double-dash, i.e. < -- > and not <-->
+
+- <!exception-name> a series of these annotations may be used to
+  specify the possible exceptions that a function might raise.
+- <!*> indicates that a function may raise many exceptions (too many
+  too list), so a catch-all try handler may be desirable.
+
+- examples:
+
+  {:float-to-int <*f -- i> <!overflow> ...}
+  {:rot <a b c -- b c a> ...}
+  {:puti <a -- > ...}
+
+after a 'ptr' type:
+
+- <type> indicates what type a pointer points to (char, int, float,
+  etc.)
+- <type-a|type-b> indicates that a pointer may point to one of
+  multiple different types, somewhat similar to c unions (so there is
+  usually an indicator somewhere of what type is pointed to, like an
+  enum).
+- if you want to include str or func in a pointer union, use a ' to
+  indicate that it is a not a pointer to a str/func (itself a pointer)
+
+- examples
+
+  var a: ptr<float>
+  var f: ptr<'func|my-vm-bytecode>
+
+  note that str and func are both pointer types already, so they do
+  not need to be specified as ptr<str> or ptr<func>.

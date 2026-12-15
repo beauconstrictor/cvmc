@@ -38,8 +38,8 @@ var __reraise: bool
 {:forever* <body -- /> (while (swap {true}))}
 
 {:try* <block if-err if-no-err -- >
-  var if-no-err: exceptions (put if-no-err)
-  var if-err: exceptions (put if-err)
+  var if-no-err: func (put if-no-err)
+  var if-err: func (put if-err)
   var block: func (put block)
 
   var prev-exception: exceptions (put (get exception) prev-exception)
