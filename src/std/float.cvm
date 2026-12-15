@@ -17,21 +17,9 @@ extend exceptions: (invalid-float)
 
 const __zero = 0
 
-{:zero < -- 0:f>    "\0\0\0"}
-
-var __pi: float
-
-{:pi < -- 3.141:f>
-  (put 3142 __pi float.mantissa)
-  (put -3 __pi float.exponent)
-  __pi
-}
-
-{:e < -- 3.141:f>
-  (put 2718 __pi float.mantissa)
-  (put -3 __pi float.exponent)
-  __pi
-}
+{:zero 0.0}
+{:pi 3.142}
+{:e  2.718}
 
 {:__is-zero <*float -- is> (eq (abs (get float.mantissa)) __zero) }
 

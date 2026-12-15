@@ -23,6 +23,7 @@
  * TODO:  give type definitions better error messages rather than
  *        falling back to the struct messages
  * FIXME: there is a memory leak if you get a throw in the simulator
+ * TODO:  better error message for struct redefinition
  *
  * before v1.0.0:
  *

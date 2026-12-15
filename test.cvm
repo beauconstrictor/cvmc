@@ -1,6 +1,10 @@
 import float
 import io
 
+-- equivalent:
+struct num: (_[2]: float)
+
 {:main
-  (io.putf 3.14159)
+  var a: num (float.put 3.1 a)
+  (io.putf a)
 }
