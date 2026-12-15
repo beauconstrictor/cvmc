@@ -192,8 +192,6 @@ const char *parse_float(const char *s, int *mantissa, int *exponent) {
     char c = '\0';
     if (!padding) c = s[i];
 
-    *mantissa *= 10;
-
     if ((isdigit((unsigned char)c) || c == '.') && !padding)
       s_man[digits] = c;
     else {
