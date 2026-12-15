@@ -22,7 +22,7 @@
 
 {:putu <n -- >
   (if (gt (ucmp dup 9)) {
-    (puti (udiv dup 10))
+    (putu (udiv dup 10))
   })
   (putc (add (umod 10) '0'))
 }
