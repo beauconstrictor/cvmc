@@ -35,7 +35,7 @@ syntax keyword cvm_builtin
       \ dup drop swap over rot nip tuck
       \
       \ io.putc io.puti io.puti io.putu io.puts io.putl io.putb io.putf
-      \ io.gets io.getc io.geti
+      \ io.gets io.getc io.geti io.getf
       \
       \ str.len str.end str.cpy str.cmp
       \

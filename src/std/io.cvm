@@ -63,7 +63,7 @@
   (get acc)
 }
 
-{:putf <*float -- > <!not-implemented>
+{:putf <*float -- >
   require float
 
   var f: ptr<float> (put f)
