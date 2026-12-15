@@ -173,7 +173,9 @@
       (store (load (add (get s) (get i))) c)
     })
 
-    (if-else (and (load c) (not (get padding))) {
+    (if-else (and (or (__isdigit (load c))
+                      (eq (load c) '.'))
+                  (not (get padding))) {
       (store (load c) (add mantissa (get digits)))
     } {
       (store true padding)

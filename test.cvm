@@ -3,15 +3,7 @@ import io
 
 {:main
   var a: float
-  var b: float
-  var c: float
 
-  (drop (io.getf "123" a))
-  (drop (io.getf "123.4" b))
-
-  (float.sub a b c)
-
-  (io.putf a) (io.puts " - ")
-  (io.putf b) (io.puts " = ")
-  (io.putf c) io.putl
+  (io.puts (io.getf "123,234" a)) io.putl
+  (io.putf a)
 }
