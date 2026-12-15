@@ -8,7 +8,7 @@
  * 5.       detypification: replace all type declarations with structs
  * 6.          destruction: replace all struct statements with consts and definitions
  * 7.   deparenthesisation: convert prefix expressions to postfix
- * 8.    destringification: convert string literals to blocks containing immediate bytes
+ * 8.     deliteralisation: convert wide literals to blocks containing immediate bytes
  * 9.   dereflectification: evaluate compile-time reflection expressions
  * 10.     deglobalisation: statically allocate spaces for global variables
  * 11.      delocalisation: introduce stack frames for local variables
@@ -16,6 +16,7 @@
  */
 
 #include <stdio.h>
+#include <ctype.h>
 #include <assert.h>
 #include <stdlib.h>
 #include <string.h>
@@ -173,78 +174,203 @@ bool deparenthesise(Tokens *toks, Error *error) {
   return true;
 }
 
-bool destringify(Arena *arena, Tokens *toks, Error *error) {
+const char *parse_float(const char *s, int *mantissa, int *exponent) {
+  bool is_neg = false;
+
+  if (*s == '-') {
+    is_neg = true;
+    s++;
+  }
+
+  int i = 0;
+  int digits = 0;
+  bool padding = false;
+
+  char s_man[5] = {0};
+
+  while (digits < 4) {
+    char c = '\0';
+    if (!padding) c = s[i];
+
+    *mantissa *= 10;
+
+    if ((isdigit((unsigned char)c) || c == '.') && !padding)
+      s_man[digits] = c;
+    else {
+      s_man[digits] = '0';
+      padding = true;
+    }
+
+    i++;
+    if (isdigit((unsigned char)c) || padding) digits++;
+  }
+
+  *mantissa = atoi(s_man);
+  if (is_neg) *mantissa *= -1;
+
+  bool found_point = false;
+  i = 0;
+
+  while (!found_point) {
+    found_point = !isdigit((unsigned char)s[i]);
+    i++;
+  }
+
+  *exponent = i - 5;
+
+  found_point = false;
+  i = 0;
+
+  while (isdigit((unsigned char)s[i]) || (s[i] == '.' && !found_point)) {
+    if (s[i] == '.') found_point = true;
+    i++;
+  }
+
+  if (i == 0) {
+    *mantissa = 0;
+    *exponent = 0;
+    if (is_neg) s--;
+  }
+
+  return s + i;
+}
+
+bool deliteralise(Arena *arena, Tokens *toks, Error *error) {
   for (size_t i = 0; i < toks->count; i++) {
     Token tok = toks->items[i];
-    if (tok.kind != TOKEN_STRING) continue;
-  
-    if (!insert_token(toks, i++, (Token) {
-        .kind = TOKEN_LBRACE,
-        .start = "{",
-        .length = 1,
-        .location = tok.location,
-    })) return false;
 
-    if (!remove_token(toks, i--)) return false;
+    switch (tok.kind) {
+      case TOKEN_FLOAT: {
+        if (!insert_token(toks, i++, (Token) {
+            .kind = TOKEN_LBRACE,
+            .start = "{",
+            .length = 1,
+            .location = tok.location,
+        })) return false;
 
-    const char *s = tok.start;
-    bool in_escape = false;
+        int mantissa;
+        int exponent;
 
-    while (s < tok.start + tok.length) {
-      char *num = arena_alloc(arena, 4);
-      if (num == NULL) return false;
+        const char *end = parse_float(tok.start, &mantissa, &exponent);
+        size_t len = end - tok.start;
 
-      char c = *s;
-
-      if (c == '\\' && !in_escape) {
-        in_escape = true;
-        s++;
-        continue;
-      }
-
-      if (in_escape) {
-        c = escapes[(unsigned char)c];
-        if (c == 0) {
-          static char err_msg[256];
-          snprintf(err_msg, sizeof(err_msg), "invalid escape sequence: '\\%c'", *s);
-          *error = (Error) {
+        if (len != tok.length) {
+          *error = (Error) { \
             .location = {
-              .line = tok.location.line,
-              .col = tok.location.col + s - tok.start,
               .path = tok.location.path,
+              .line = tok.location.line,
+              .col = tok.location.col + end - tok.start,
             },
-            .message = err_msg,
+            .message = "unexpected trailing garbage after float literal",
             .set = true,
           };
           return false;
         }
-        if (c == -1) c = 0;
-        in_escape = false;
-      }
 
-      int len = snprintf(num, 4, "%d", c);
+        const char *man_hi = arena_sprintf(arena, "%d", mantissa >> 8);
+        const char *man_lo = arena_sprintf(arena, "%d", mantissa & 0xff);
+        const char *exp_hi = arena_sprintf(arena, "%d", exponent >> 8);
+        const char *exp_lo = arena_sprintf(arena, "%d", exponent & 0xff);
 
-      if (!insert_token(toks, ++i, (Token) {
-          .kind = TOKEN_BYTE,
-          .start = num,
-          .length = len,
-          .location = tok.location,
-      })) return false;
-      s++;
+  
+        #define EMIT_BYTE(val) \
+          if (!insert_token(toks, i++, (Token) { \
+              .kind = TOKEN_BYTE, \
+              .start = (val), \
+              .length = strlen((val)), \
+              .location = tok.location, \
+          })) return false
+
+        EMIT_BYTE(man_hi);
+        EMIT_BYTE(man_lo);
+        EMIT_BYTE(exp_hi);
+        EMIT_BYTE(exp_lo);
+
+        #undef EMIT_BYTE
+
+        if (!insert_token(toks, i++, (Token) {
+            .kind = TOKEN_RBRACE,
+            .start = "}",
+            .length = 1,
+            .location = tok.location,
+        })) return false;
+
+        if (!remove_token(toks, i--)) return false;
+      } break;
+
+      case TOKEN_STRING: {
+        if (!insert_token(toks, i++, (Token) {
+            .kind = TOKEN_LBRACE,
+            .start = "{",
+            .length = 1,
+            .location = tok.location,
+        })) return false;
+
+        if (!remove_token(toks, i--)) return false;
+
+        const char *s = tok.start;
+        bool in_escape = false;
+
+        while (s < tok.start + tok.length) {
+          char *num = arena_alloc(arena, 4);
+          if (num == NULL) return false;
+
+          char c = *s;
+
+          if (c == '\\' && !in_escape) {
+            in_escape = true;
+            s++;
+            continue;
+          }
+
+          if (in_escape) {
+            c = escapes[(unsigned char)c];
+            if (c == 0) {
+              static char err_msg[256];
+              snprintf(err_msg, sizeof(err_msg), "invalid escape sequence: '\\%c'", *s);
+              *error = (Error) {
+                .location = {
+                  .line = tok.location.line,
+                  .col = tok.location.col + s - tok.start,
+                  .path = tok.location.path,
+                },
+                .message = err_msg,
+                .set = true,
+              };
+              return false;
+            }
+            if (c == -1) c = 0;
+            in_escape = false;
+          }
+
+          int len = snprintf(num, 4, "%d", c);
+
+          if (!insert_token(toks, ++i, (Token) {
+              .kind = TOKEN_BYTE,
+              .start = num,
+              .length = len,
+              .location = tok.location,
+          })) return false;
+          s++;
+        }
+
+        assert(OPCODE_RET == 0x00); // as long as the implicit return at
+                                    // the end of all blocks is opcode 0,
+                                    // then it serves as an automatic
+                                    // null-terminator, so we don't need
+                                    // to add one
+
+        if (!insert_token(toks, ++i, (Token) {
+            .kind = TOKEN_RBRACE,
+            .start = "}",
+            .length = 1,
+            .location = tok.location,
+        })) return false;
+      } break;
+
+      default: break;
     }
-
-    assert(OPCODE_RET == 0x00); // as long as the implicit return at
-                                // the end of all blocks is opcode 0,
-                                // then it serves as an automatic
-                                // null-terminator, so we don't need
-                                // to add one
-
-    if (!insert_token(toks, ++i, (Token) {
-        .kind = TOKEN_RBRACE,
-        .start = "}",
-        .length = 1,
-        .location = tok.location,
-    })) return false;
+    
   }
 
   return true;
@@ -1625,7 +1751,7 @@ bool desugar(Arena *arena, Tokens *toks, Symbols *syms,
   if (stage == i++)                            return true;
 
   VERBOSE("desugarer", "desugaring string literals...");
-  if (!destringify(arena, toks, error))        return false;
+  if (!deliteralise(arena, toks, error))        return false;
   if (stage == i++)                            return true;
 
   VERBOSE("desugarer", "desugaring compile-time reflections...");

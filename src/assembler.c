@@ -76,6 +76,7 @@ bool verify_syntax(Tokens *toks, Error *error, Symbols *custom_opcodes) {
       case TOKEN_LPARA:
       case TOKEN_RPARA:
       case TOKEN_COLON:
+      case TOKEN_FLOAT:
       case TOKEN_TYPE:
       case TOKEN_ENUM:
       case TOKEN_VAR: {

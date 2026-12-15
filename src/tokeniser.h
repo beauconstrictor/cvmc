@@ -32,6 +32,7 @@
   X(RPARA) \
   X(CONST) \
   X(COLON) \
+  X(FLOAT) \
   X(WORD) \
   X(ADDR) \
   X(ENUM) \

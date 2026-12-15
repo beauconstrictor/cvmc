@@ -162,7 +162,7 @@
 
   var mantissa[5]: char
 
-  var i: str
+  var i: int
   var digits: int
   var padding: bool
 
@@ -217,7 +217,6 @@
         (and (eq (load c) '.')
              (not (load found-point))))
   } {
-
     (if (eq (load c) '.') {
       (store true found-point)
     })

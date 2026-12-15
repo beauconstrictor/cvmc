@@ -247,8 +247,18 @@ bool lexer(const char *s, const char *path, Tokens *toks, Error *error) {
     } else if ((isdigit((unsigned char)*s)
         || (*s == '-' && isdigit((unsigned char)s[1])))
         && start == s) {
-      EXHAUST(isdigit);
-      FLUSH_TOK(TOKEN_NUMBER);
+      if (*s == '-') s++;
+
+      while (isdigit((unsigned char)*s)) s++;
+
+      bool is_float = false;
+      if (*s == '.' && isdigit((unsigned char)s[1])) {
+        is_float = true;
+        s++;
+        while (isdigit((unsigned char)*s)) s++;
+      }
+
+      FLUSH_TOK(is_float ? TOKEN_FLOAT : TOKEN_NUMBER);
       continue;
     } else if (*s == '\'' && s[1] && s[2] == '\'') {
       EXHAUST_UNTIL("'");

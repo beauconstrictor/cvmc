@@ -2,8 +2,5 @@ import float
 import io
 
 {:main
-  var a: float
-
-  (io.puts (io.getf "123,234" a)) io.putl
-  (io.putf a)
+  (io.putf 3.14159)
 }
