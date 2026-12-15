@@ -29,7 +29,7 @@ var __pi: float
 
 {:__is-zero <*float -- is> (eq (abs (get float.mantissa)) __zero) }
 
-{:__debug <*float>
+{:repr <*float>
   (io.putc '[')
   (io.puti (get dup float.mantissa))
   (io.putc ']')
