@@ -6,12 +6,12 @@ import io
   var b: float
   var c: float
 
-  (drop (io.getf "-5.2" a))
-  (drop (io.getf "2" b))
+  (drop (io.getf "123" a))
+  (drop (io.getf "123.4" b))
 
-  (float.div a b c)
+  (float.sub a b c)
 
-  (io.putf a) (io.puts " / ")
+  (io.putf a) (io.puts " - ")
   (io.putf b) (io.puts " = ")
   (io.putf c) io.putl
 }

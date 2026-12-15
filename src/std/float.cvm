@@ -22,7 +22,7 @@ const __zero = 0
 var __pi: float
 
 {:pi < -- 3.141:f>
-  (put 3141 __pi float.mantissa)
+  (put 3142 __pi float.mantissa)
   (put -3 __pi float.exponent)
   __pi
 }
