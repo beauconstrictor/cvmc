@@ -17,7 +17,6 @@ extend exceptions: (invalid-float)
 
 const __zero = 0
 
-{:zero 0.0}
 {:pi 3.142}
 {:e  2.718}
 

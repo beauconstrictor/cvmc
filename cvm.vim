@@ -65,7 +65,7 @@ syntax keyword cvm_std_module
       \ float heap bit str io is
 
 syntax keyword cvm_constant
-      \ float.zero float.pi float.e
+      \ float.pi float.e
 
 highlight link cvm_loop Repeat
 highlight link cvm_if Conditional

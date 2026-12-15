@@ -226,7 +226,7 @@
   -- if it turns out that we read no characters, skip any irrelevant
   -- stuff we ended up parsing
   (if (eq (get i) 0) {
-    (float.put float.zero (get f))
+    (float.put 0.0 (get f))
     (if (load is-neg) { (do {dec} s) })
   })
 
