@@ -27,6 +27,12 @@ var __pi: float
   __pi
 }
 
+{:e < -- 3.141:f>
+  (put 2718 __pi float.mantissa)
+  (put -3 __pi float.exponent)
+  __pi
+}
+
 {:__is-zero <*float -- is> (eq (abs (get float.mantissa)) __zero) }
 
 {:repr <*float>
