@@ -21,7 +21,6 @@
 }
 
 {:putu <n -- >
-  require bam
   (if (gt (ucmp dup 9)) {
     (puti (udiv dup 10))
   })
