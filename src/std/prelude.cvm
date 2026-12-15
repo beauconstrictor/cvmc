@@ -76,7 +76,7 @@ var __reraise: bool
 {:catch* <block if-err -- > (try {})}
 {:ignore* <block -- > (catch {})}
 
-{:reraise < -- >
+{:reraise* < -- >
   (store true __reraise)
   (if (and (eq (get __try-depth) 0) raised) {
     (abort exception-name)
@@ -106,7 +106,7 @@ var __reraise: bool
 {:at* <arr width idx -- ptr> (add mul)}
 {:clear* <ptr -- > (put 0 swap)}
 
-{:memset <buf size c -- >
+{:memset* <buf size c -- >
   var c: byte (put c)
   (add over) swap
   (while {(gt over over)} {
@@ -209,7 +209,7 @@ var __reraise: bool
   (get i)
 }
 
-{:udiv-mod <a b -- a/b a%b> <!div-zero>
+{:udiv-mod* <a b -- a/b a%b> <!div-zero>
   (if-else (eq dup 0) {
     (raise exceptions.div-zero)
   } {
@@ -229,7 +229,7 @@ var __reraise: bool
 {:udiv* <a b -- a/b> <!div-zero> (drop udiv-mod)}
 {:umod* <a b -- a%b> <!div-zero> (drop (swap udiv-mod))}
 
-{:div <a b -- a/b> <!div-zero>
+{:div* <a b -- a/b> <!div-zero>
   (if-else (eq dup 0) {
     (raise exceptions.div-zero)
   } {
@@ -275,7 +275,7 @@ var __reraise: bool
   mod
 }
 
-{:alloc <size -- ptr>
+{:alloc* <size -- ptr>
   (push-local locals.alloc swap)
   (ref-local locals.alloc)
 }
