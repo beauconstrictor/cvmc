@@ -2,16 +2,16 @@ import float
 import io
 
 {:main
-  var a: ptr<float>
-
-  (put a (alloc float))
-
-  (put 1234 (get a) float.mantissa)
-  (put 0 (get a) float.exponent)
-
+  var a: float
   var b: float
+  var c: float
 
-  (float.sub (get a) float.pi b)
+  (drop (io.getf "-5.2" a))
+  (drop (io.getf "2" b))
 
-  (io.putf b) io.putl
+  (float.div a b c)
+
+  (io.putf a) (io.puts " / ")
+  (io.putf b) (io.puts " = ")
+  (io.putf c) io.putl
 }

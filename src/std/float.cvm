@@ -31,10 +31,10 @@ var __pi: float
 
 {:__debug <*float>
   (io.putc '[')
-  (io.puti (get dup mantissa))
+  (io.puti (get dup float.mantissa))
   (io.putc ']')
   (io.putc '[')
-  (io.puti (get exponent))
+  (io.puti (get float.exponent))
   (io.putc ']')
   io.putl
 }

@@ -146,3 +146,88 @@
     })
   })
 }
+
+{:getf <s *f -- after>
+  require float
+
+  var f: ptr<float> (put f)
+  var s: str (put s)
+
+  var is-neg: bool
+
+  (if (eq (load (get s)) '-') {
+    (store true is-neg)
+    (do {inc} s)
+  })
+
+  var mantissa[5]: char
+
+  var i: str
+  var digits: int
+  var padding: bool
+
+  (while {(lt (get digits) 4)} {
+    var c: char 
+
+    (if (not (load padding)) {
+      (store (load (add (get s) (get i))) c)
+    })
+
+    (if-else (and (load c) (not (get padding))) {
+      (store (load c) (add mantissa (get digits)))
+    } {
+      (store true padding)
+      (store '0' (add mantissa (get digits)))
+    })
+
+    (do {inc} i)
+
+    (if (or (__isdigit (load c)) (load padding)) {
+      (do {inc} digits)
+    })
+  })
+
+  (io.geti mantissa)
+  (if (load is-neg) {neg})
+  (put (get f) float.mantissa)
+
+  var found-point: bool
+
+  (put 0 i)
+
+  (while {(not (load found-point))} {
+    var c: char (store (load (add (get s) (get i))) c)
+    (store (not (__isdigit (load c))) found-point)
+    (do {inc} i)
+  })
+
+  (put (sub (get i) 5) (get f) float.exponent)
+
+  (store false found-point)
+
+  (put 0 i)
+
+  var c: char
+
+  (while {
+    (store (load (add (get s) (get i))) c)
+    (or (__isdigit (load c))
+        (and (eq (load c) '.')
+             (not (load found-point))))
+  } {
+
+    (if (eq (load c) '.') {
+      (store true found-point)
+    })
+    (do {inc} i)
+  })
+
+  -- if it turns out that we read no characters, skip any irrelevant
+  -- stuff we ended up parsing
+  (if (eq (get i) 0) {
+    (float.put float.zero (get f))
+    (if (load is-neg) { (do {dec} s) })
+  })
+
+  (add (get s) (get i))
+}
