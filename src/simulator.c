@@ -527,23 +527,23 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
 
       } break;
 
-      case OPCODE_PUSH_LOCAL: {
-        uint16_t size;
-        POP(size);
-        uint16_t uid;
-        POP(uid);
+      // case OPCODE_PUSH_LOCAL: {
+      //   uint16_t size;
+      //   POP(size);
+      //   uint16_t uid;
+      //   POP(uid);
 
-        for (uint16_t i = 0; i < size; i++)
-          memory[locals_len++] = 0;
+      //   for (uint16_t i = 0; i < size; i++)
+      //     memory[locals_len++] = 0;
 
-        memory[locals_len++] = size >> 8;
-        memory[locals_len++] = size & 0xff;
-        memory[locals_len++] = uid >> 8;
-        memory[locals_len++] = uid & 0xff;
+      //   memory[locals_len++] = size >> 8;
+      //   memory[locals_len++] = size & 0xff;
+      //   memory[locals_len++] = uid >> 8;
+      //   memory[locals_len++] = uid & 0xff;
 
-        if (locals_len > 1024)
-          THROW("locals overflow");
-      } break;
+      //   if (locals_len > 1024)
+      //     THROW("locals overflow");
+      // } break;
 
       case OPCODE_DROP_FRAME: {
         bool found = false;
