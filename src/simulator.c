@@ -164,13 +164,9 @@ DebuggerMode debugger(Arena *arena, Instruction inst, DStack *dstack,
   }
 }
 
-// TODO: i know globals are bad, but this is only temporary
-//       functionality until it's implemented in the prelude anyway
-uint16_t locals_len;
-
 const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
-    uint8_t *memory, int memsize, Symbols *syms, size_t stack_depth,
-    size_t max_depth, uint16_t sentinel) {
+    uint8_t *memory, int memsize, Symbols *syms, Symbols *vars,
+    size_t stack_depth, size_t max_depth, uint16_t sentinel) {
   char buf[256];
 
   int name_len;
@@ -220,7 +216,8 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
   #define CALL(addr) \
     do { \
         const char *error = execute(arena, dstack, addr, memory, \
-            memsize, syms, stack_depth+1, max_depth, sentinel); \
+            memsize, syms, vars, stack_depth+1, max_depth, sentinel); \
+        locals_len = (memory[locals_len_addr] << 8) | (memory[locals_len_addr+1] & 0xff); \
         if (error != NULL) { \
           size_t size = snprintf(NULL, 0, "  %sat%s '%s%.*s%s'\n%s", \
               cols.dim, cols.reset, cols.yellow, (int)name_len, \
@@ -232,6 +229,21 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
           return msg; \
         } \
     } while (false)
+  #define FLUSH_LOCALS_LEN() \
+    do { \
+      memory[locals_len_addr] = locals_len >> 8; \
+      memory[locals_len_addr+1] = locals_len & 0xff; \
+    } while (false)
+
+  long locals_addr;
+  if (!lookup_symbol("__locals", sizeof("__locals")-1, vars, &locals_addr))
+    THROW("undefined symbol '__locals'");
+  uint8_t *locals = memory + locals_addr;
+
+  long locals_len_addr;
+  if (!lookup_symbol("__locals-len", sizeof("__locals-len")-1, vars, &locals_len_addr))
+    THROW("undefined symbol '__locals-len'");
+  int locals_len = (memory[locals_len_addr] << 8) | (memory[locals_len_addr+1] & 0xff);
 
   if (stack_depth > max_depth)
     THROW("call stack exhausted");
@@ -527,39 +539,22 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
 
       } break;
 
-      // case OPCODE_PUSH_LOCAL: {
-      //   uint16_t size;
-      //   POP(size);
-      //   uint16_t uid;
-      //   POP(uid);
-
-      //   for (uint16_t i = 0; i < size; i++)
-      //     memory[locals_len++] = 0;
-
-      //   memory[locals_len++] = size >> 8;
-      //   memory[locals_len++] = size & 0xff;
-      //   memory[locals_len++] = uid >> 8;
-      //   memory[locals_len++] = uid & 0xff;
-
-      //   if (locals_len > 1024)
-      //     THROW("locals overflow");
-      // } break;
-
       case OPCODE_DROP_FRAME: {
         bool found = false;
 
-        int i = (int)locals_len - 1;
+        int i = locals_len - 1;
         while (i >= 3) {
-          uint16_t uid = memory[i--];
-          uid |= (uint16_t)memory[i--] << 8;
-          uint16_t size = memory[i--];
-          size |= (uint16_t)memory[i--] << 8;
+          uint16_t uid = locals[i--];
+          uid |= (uint16_t)locals[i--] << 8;
+          uint16_t size = locals[i--];
+          size |= (uint16_t)locals[i--] << 8;
 
           int var_addr = i - (int)size + 1;
           if (var_addr < 0) break;
 
           if (uid == sentinel && size == 0) {
             locals_len = i + 1;
+            FLUSH_LOCALS_LEN();
             found = true;
             break;
           }
@@ -567,8 +562,10 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
           i -= (int)size;
         }
 
-        if (!found)
+        if (!found) {
           locals_len = 0;
+          FLUSH_LOCALS_LEN();
+        }
       } break;
 
       case OPCODE_REF_LOCAL: {
@@ -580,10 +577,10 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
         uint16_t addr = 0;
 
         while (i >= 3) {
-          uint16_t uid = memory[i--];
-          uid |= (uint16_t)memory[i--] << 8;
-          uint16_t size = memory[i--];
-          size |= (uint16_t)memory[i--] << 8;
+          uint16_t uid = locals[i--];
+          uid |= (uint16_t)locals[i--] << 8;
+          uint16_t size = locals[i--];
+          size |= (uint16_t)locals[i--] << 8;
 
           int var_addr = i - (int)size + 1;
           if (var_addr < 0) break;
@@ -630,6 +627,7 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
   #undef POP
   #undef CALL
   #undef THROW
+  #undef FLUSH_LOCALS_LEN
 }
 
 bool simulate(Arena *arena, const char *s, Symbols *syms,
@@ -660,7 +658,7 @@ bool simulate(Arena *arena, const char *s, Symbols *syms,
       s += 4;
     } else if (c == '!') {
       const char *error = execute(arena, &dstack, read_hex_addr(s), memory,
-          sizeof(memory), syms, 0, depth, sentinel);
+          sizeof(memory), syms, vars, 0, depth, sentinel);
       if (error) {
         Colours cols = get_colours();
         fprintf(stderr, "%straceback (most recent call last): %s\n", cols.magenta, cols.reset);

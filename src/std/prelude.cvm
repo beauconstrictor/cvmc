@@ -280,10 +280,15 @@ var __locals-len: int
 
 {:push-local <uid size -- ?/>
   dup (while {dup} {
-    (store 0 (at __locals (width __locals) (__locals-len)))
+    (store 0 (add __locals (get __locals-len)))
     (do {inc} __locals-len)
     dec
-  })
+  }) drop
+
+  (put (add __locals (get __locals-len)))
+  (do {(add 2)} __locals-len)
+  (put (add __locals (get __locals-len)))
+  (do {(add 2)} __locals-len)
 }
 
 {:push-frame* < -- ?/>
