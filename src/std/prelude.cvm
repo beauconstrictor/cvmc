@@ -104,7 +104,6 @@ var __reraise: bool
 {:ucmp* <a b -- a' b'> (sub 32768) swap (sub 32768) swap}
 
 {:at* <arr width idx -- ptr> (add mul)}
-{:clear* <ptr -- > (put 0 swap)}
 
 {:memset* <buf size c -- >
   var c: byte (put c)
@@ -289,10 +288,35 @@ var __locals-len: int
   (do {(add 2)} __locals-len)
   (put (add __locals (get __locals-len)))
   (do {(add 2)} __locals-len)
+
+  (assert (lt (get __locals-len) (size __locals)) "call stack overflow")
 }
 
 {:push-frame* < -- ?/>
-  (push-local 0 0)
+  (put 0 (add __locals (get __locals-len)))
+  (do {(add 2)} __locals-len)
+  (put locals.sentinel (add __locals (get __locals-len)))
+  (do {(add 2)} __locals-len)
+
+  (assert (lt (get __locals-len) (size __locals)) "call stack overflow")
+}
+
+var __df-searching: bool
+var __df-i: int
+
+{:drop-frame* < -- >
+  (store true __df-searching)
+  (put (dec (get __locals-len)) __df-i)
+
+  (while {(and (ge (get __df-i) 3) (load __df-searching))} {
+    (if-else (eq (get (add __locals (get __df-i))) locals.sentinel) {
+      (put (sub (get __df-i) 3) __locals-len)
+      (store false __df-searching)
+    } {
+      (do {(sub 4)} __df-i)
+      (do {(sub (get (add __locals (inc (get __df-i)))))} __df-i)
+    })
+  })
 }
 
 {:alloc* <size -- ptr>

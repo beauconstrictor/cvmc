@@ -43,7 +43,6 @@
 // temporary opcodes that i haven't implemented in the language
 // itself yet
 
-#define OPCODE_DROP_FRAME 0x42
 #define OPCODE_REF_LOCAL  0x43
 
 #define INSTRUCTIONS                     \
@@ -72,7 +71,6 @@
   X("abort",   OPCODE_ABORT)             \
   X("break",   OPCODE_BREAK)             \
                                          \
-  X("drop-frame", OPCODE_DROP_FRAME)   \
   X("ref-local",  OPCODE_REF_LOCAL)    \
 
 bool verify_syntax(Tokens *toks, Error *error, Symbols *custom_opcodes);

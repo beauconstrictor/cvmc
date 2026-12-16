@@ -539,35 +539,6 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
 
       } break;
 
-      case OPCODE_DROP_FRAME: {
-        bool found = false;
-
-        int i = locals_len - 1;
-        while (i >= 3) {
-          uint16_t uid = locals[i--];
-          uid |= (uint16_t)locals[i--] << 8;
-          uint16_t size = locals[i--];
-          size |= (uint16_t)locals[i--] << 8;
-
-          int var_addr = i - (int)size + 1;
-          if (var_addr < 0) break;
-
-          if (uid == sentinel && size == 0) {
-            locals_len = i + 1;
-            FLUSH_LOCALS_LEN();
-            found = true;
-            break;
-          }
-
-          i -= (int)size;
-        }
-
-        if (!found) {
-          locals_len = 0;
-          FLUSH_LOCALS_LEN();
-        }
-      } break;
-
       case OPCODE_REF_LOCAL: {
         uint16_t var;
         POP(var);
