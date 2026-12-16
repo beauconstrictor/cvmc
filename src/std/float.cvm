@@ -79,7 +79,7 @@ const __zero = 0
   
   (if (not raised) {
     (put __zero (get c) float.mantissa)
-    (clear (get c) float.exponent)
+    (put 0 (get c) float.exponent)
 
     (if (not (or (__is-zero (get a))
                  (__is-zero (get b)))) {
@@ -118,7 +118,7 @@ const __zero = 0
   (if (not raised) {
     (if-else (__is-zero (get a)) {
       (put __zero (get c) float.mantissa)
-      (clear (get c) float.exponent)
+      (put 0 (get c) float.exponent)
     } {
       var abs-a: int (put (div (get (get a) float.mantissa) 100) abs-a)
       var abs-b: int (put (div (get (get b) float.mantissa) 100) abs-b)
