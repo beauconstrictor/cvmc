@@ -217,7 +217,6 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
     do { \
         const char *error = execute(arena, dstack, addr, memory, \
             memsize, syms, vars, stack_depth+1, max_depth, sentinel); \
-        locals_len = (memory[locals_len_addr] << 8) | (memory[locals_len_addr+1] & 0xff); \
         if (error != NULL) { \
           size_t size = snprintf(NULL, 0, "  %sat%s '%s%.*s%s'\n%s", \
               cols.dim, cols.reset, cols.yellow, (int)name_len, \
@@ -243,7 +242,6 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
   long locals_len_addr;
   if (!lookup_symbol("__locals-len", sizeof("__locals-len")-1, vars, &locals_len_addr))
     THROW("undefined symbol '__locals-len'");
-  int locals_len = (memory[locals_len_addr] << 8) | (memory[locals_len_addr+1] & 0xff);
 
   if (stack_depth > max_depth)
     THROW("call stack exhausted");
@@ -543,7 +541,8 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
         uint16_t var;
         POP(var);
 
-        int i = (int)locals_len - 1;
+        int i = ((memory[locals_len_addr] << 8)
+            | (memory[locals_len_addr+1] & 0xff)) - 1;
         bool found = false;
         uint16_t addr = 0;
 
