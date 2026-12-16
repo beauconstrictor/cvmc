@@ -1,10 +1,10 @@
 import float
 import io
 
--- equivalent:
-struct num: (_[2]: float)
-
 {:main
-  var a: num (float.put 3.1 a)
-  (io.putf a)
+  var a: float
+
+  (float.put 0.3333 a)
+
+  (float.repr a)
 }

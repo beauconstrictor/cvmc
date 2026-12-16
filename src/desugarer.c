@@ -228,6 +228,17 @@ const char *parse_float(const char *s, int *mantissa, int *exponent) {
     *mantissa = 0;
     *exponent = 0;
     if (is_neg) s--;
+  } else {
+    if (*mantissa != 0) {
+      while (abs(*mantissa) < 1000) {
+        *mantissa *= 10;
+        (*exponent)--;
+      }
+      while (abs(*mantissa) > 9999) {
+        *mantissa /= 10;
+        (*exponent)++;
+      }
+    }
   }
 
   return s + i;

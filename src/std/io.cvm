@@ -225,9 +225,11 @@
 
   -- if it turns out that we read no characters, skip any irrelevant
   -- stuff we ended up parsing
-  (if (eq (get i) 0) {
+  (if-else (eq (get i) 0) {
     (float.put 0.0 (get f))
     (if (load is-neg) { (do {dec} s) })
+  } {
+    (float.__shift-mantissa (get f))
   })
 
   (add (get s) (get i))
