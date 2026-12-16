@@ -545,16 +545,6 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
           THROW("locals overflow");
       } break;
 
-      case OPCODE_PUSH_FRAME: {
-        memory[locals_len++] = 0;
-        memory[locals_len++] = 0;
-        memory[locals_len++] = sentinel >> 8;
-        memory[locals_len++] = sentinel & 0xff;
-
-        if (locals_len > 1024)
-          THROW("locals overflow");
-      } break;
-
       case OPCODE_DROP_FRAME: {
         bool found = false;
 

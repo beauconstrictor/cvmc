@@ -44,7 +44,6 @@
 // itself yet
 
 #define OPCODE_PUSH_LOCAL 0x40
-#define OPCODE_PUSH_FRAME 0x41
 #define OPCODE_DROP_FRAME 0x42
 #define OPCODE_REF_LOCAL  0x43
 
@@ -75,7 +74,6 @@
   X("break",   OPCODE_BREAK)             \
                                          \
   X("push-local", OPCODE_PUSH_LOCAL)   \
-  X("push-frame", OPCODE_PUSH_FRAME)   \
   X("drop-frame", OPCODE_DROP_FRAME)   \
   X("ref-local",  OPCODE_REF_LOCAL)    \
 

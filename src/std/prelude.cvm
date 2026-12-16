@@ -275,6 +275,10 @@ var __reraise: bool
   mod
 }
 
+{:push-frame*
+  (push-local 0 0)
+}
+
 {:alloc* <size -- ptr>
   (push-local locals.alloc swap)
   (ref-local locals.alloc)

@@ -6,5 +6,5 @@ import io
 
   (float.put 0.3333 a)
 
-  (float.repr a)
+  (io.putf a)
 }
