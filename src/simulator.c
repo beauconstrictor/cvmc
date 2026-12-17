@@ -169,8 +169,8 @@ DebuggerMode debugger(Arena *arena, Instruction inst, DStack *dstack,
 uint16_t locals_len;
 
 const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
-    uint8_t *memory, int memsize, Symbols *syms, size_t stack_depth,
-    size_t max_depth, uint16_t sentinel) {
+    uint8_t *memory, int memsize, Symbols *syms, Symbols *vars,
+    size_t stack_depth, size_t max_depth, uint16_t sentinel) {
   char buf[256];
 
   int name_len;
@@ -220,7 +220,7 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
   #define CALL(addr) \
     do { \
         const char *error = execute(arena, dstack, addr, memory, \
-            memsize, syms, stack_depth+1, max_depth, sentinel); \
+            memsize, syms, vars, stack_depth+1, max_depth, sentinel); \
         if (error != NULL) { \
           size_t size = snprintf(NULL, 0, "  %sat%s '%s%.*s%s'\n%s", \
               cols.dim, cols.reset, cols.yellow, (int)name_len, \
@@ -238,16 +238,21 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
 
   bool single_step = false;
 
-    Instruction inst = {
-      .mnemonic = "call",
-      .a = addr,
-      .b = 0,
-      .c = 0,
-      .a_is_callable = true,
-      .b_is_callable = false,
-      .c_is_callable = false,
-      .op_count = 1,
-    };
+  Instruction inst = {
+    .mnemonic = "call",
+    .a = addr,
+    .b = 0,
+    .c = 0,
+    .a_is_callable = true,
+    .b_is_callable = false,
+    .c_is_callable = false,
+    .op_count = 1,
+  };
+
+  long locals_addr;
+  if (!lookup_symbol("__locals", sizeof("__locals")-1, vars, &locals_addr))
+    THROW("undefined symbol '__locals'");
+  uint8_t *locals = memory + locals_addr;
 
   for (;;) {
     if (addr >= memsize) return "segmentation fault";
@@ -534,22 +539,22 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
         POP(uid);
 
         for (uint16_t i = 0; i < size; i++)
-          memory[locals_len++] = 0;
+          locals[locals_len++] = 0;
 
-        memory[locals_len++] = size >> 8;
-        memory[locals_len++] = size & 0xff;
-        memory[locals_len++] = uid >> 8;
-        memory[locals_len++] = uid & 0xff;
+        locals[locals_len++] = size >> 8;
+        locals[locals_len++] = size & 0xff;
+        locals[locals_len++] = uid >> 8;
+        locals[locals_len++] = uid & 0xff;
 
         if (locals_len > 1024)
           THROW("locals overflow");
       } break;
 
       case OPCODE_PUSH_FRAME: {
-        memory[locals_len++] = 0;
-        memory[locals_len++] = 0;
-        memory[locals_len++] = sentinel >> 8;
-        memory[locals_len++] = sentinel & 0xff;
+        locals[locals_len++] = 0;
+        locals[locals_len++] = 0;
+        locals[locals_len++] = sentinel >> 8;
+        locals[locals_len++] = sentinel & 0xff;
 
         if (locals_len > 1024)
           THROW("locals overflow");
@@ -560,10 +565,10 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
 
         int i = (int)locals_len - 1;
         while (i >= 3) {
-          uint16_t uid = memory[i--];
-          uid |= (uint16_t)memory[i--] << 8;
-          uint16_t size = memory[i--];
-          size |= (uint16_t)memory[i--] << 8;
+          uint16_t uid = locals[i--];
+          uid |= (uint16_t)locals[i--] << 8;
+          uint16_t size = locals[i--];
+          size |= (uint16_t)locals[i--] << 8;
 
           int var_addr = i - (int)size + 1;
           if (var_addr < 0) break;
@@ -590,10 +595,10 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
         uint16_t addr = 0;
 
         while (i >= 3) {
-          uint16_t uid = memory[i--];
-          uid |= (uint16_t)memory[i--] << 8;
-          uint16_t size = memory[i--];
-          size |= (uint16_t)memory[i--] << 8;
+          uint16_t uid = locals[i--];
+          uid |= (uint16_t)locals[i--] << 8;
+          uint16_t size = locals[i--];
+          size |= (uint16_t)locals[i--] << 8;
 
           int var_addr = i - (int)size + 1;
           if (var_addr < 0) break;
@@ -608,6 +613,7 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
         }
   
         if (!found) THROW("reference to non-existent variable, most likely a result of memory corruption");
+        addr += locals_addr;
         PUSH(addr);
       } break;
 
@@ -670,7 +676,7 @@ bool simulate(Arena *arena, const char *s, Symbols *syms,
       s += 4;
     } else if (c == '!') {
       const char *error = execute(arena, &dstack, read_hex_addr(s), memory,
-          sizeof(memory), syms, 0, depth, sentinel);
+          sizeof(memory), syms, vars, 0, depth, sentinel);
       if (error) {
         Colours cols = get_colours();
         fprintf(stderr, "%straceback (most recent call last): %s\n", cols.magenta, cols.reset);
