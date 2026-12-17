@@ -277,7 +277,7 @@ var __reraise: bool
 var __locals[__call-stack-size]: byte
 var __locals-len: int
 
-{:push-local <uid size -- ?/>
+{:push-local* <uid size -- ?/>
   dup (while {dup} {
     (store 0 (add __locals (get __locals-len)))
     (do {inc} __locals-len)
