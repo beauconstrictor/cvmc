@@ -48,12 +48,15 @@ typedef struct {
 } Symbols;
 
 typedef struct {
-    const char *red;
-    const char *bold;
-    const char *yellow;
     const char *magenta;
-    const char *dim;
+    const char *yellow;
+    const char *green;
     const char *reset;
+    const char *blue;
+    const char *cyan;
+    const char *bold;
+    const char *red;
+    const char *dim;
 } Colours;
 
 extern const int escapes[256];

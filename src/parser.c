@@ -226,11 +226,15 @@ bool colour_allowed(void) {
 
 Colours get_colours(void) {
     bool colour = colour_allowed();
+
     return (Colours) {
         .red     = colour ? "\033[31m" : "",
-        .bold    = colour ? "\033[1m"  : "",
+        .green   = colour ? "\033[32m" : "",
         .yellow  = colour ? "\033[33m" : "",
+        .blue    = colour ? "\033[34m" : "",
         .magenta = colour ? "\033[35m" : "",
+        .cyan    = colour ? "\033[36m" : "",
+        .bold    = colour ? "\033[1m"  : "",
         .dim     = colour ? "\033[2m"  : "",
         .reset   = colour ? "\033[0m"  : "",
     };

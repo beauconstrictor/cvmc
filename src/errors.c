@@ -2,8 +2,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "tokeniser.h"
 #include "parser.h"
 #include "errors.h"
+#include "syntax.h"
 
 void print_error(const Error *error) {
   Colours cols = get_colours();
@@ -33,10 +35,57 @@ void print_error(const Error *error) {
 
   int col = error->location.col;
 
-  fprintf(stderr, "%5zu%s | %s%s%s%5s | %s%s%*c%s\n",
-      error->location.line, cols.dim, cols.reset, line,
-      cols.dim, "", cols.reset, cols.yellow, (int)col, '^', cols.reset);
+  Tokens toks = {0};
+  Error lex_error = {0};
 
+  fprintf(stderr, "%5zu%s | %s", error->location.line, cols.dim,
+      cols.reset);
+
+  if (lexer(line, error->location.path, &toks, &lex_error)) {
+    size_t i = 0;
+    size_t col = 0;
+
+    while (line[col]) {
+
+
+      while (i < toks.count) {
+        Token tok = toks.items[i];
+
+        if (tok.kind == TOKEN_STRING) tok.length += 2;
+        if (tok.kind == TOKEN_DEFINITION) tok.length += 1;
+
+        size_t start = tok.location.col - 1;
+        size_t end = start + tok.length;
+
+        if (col >= end) {
+          fputs(cols.reset, stderr);
+          i++;
+          continue;
+        }
+
+        const char *colour;
+        if (tok.kind == TOKEN_STRING)
+          colour = cols.green;
+        else if (tok.kind == TOKEN_DEFINITION)
+          colour = cols.cyan;
+        else
+          colour = token_colour(tok.start, tok.length, cols);
+
+        if (col == start) fputs(colour, stderr);
+
+        break;
+      }
+
+      fputc(line[col++], stderr);
+    }
+  } else {
+    fputs(line, stderr);
+  }
+  
+  fprintf(stderr, "%s%5s | %s%s%*c%s\n", cols.dim, "", cols.reset,
+      cols.yellow, (int)col, '^', cols.reset);
+
+  free(toks.items);
   fclose(f);
 }
 
