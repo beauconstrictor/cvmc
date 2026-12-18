@@ -46,8 +46,6 @@ void print_error(const Error *error) {
     size_t col = 0;
 
     while (line[col]) {
-
-
       while (i < toks.count) {
         Token tok = toks.items[i];
 
@@ -64,12 +62,43 @@ void print_error(const Error *error) {
         }
 
         const char *colour;
-        if (tok.kind == TOKEN_STRING)
-          colour = cols.green;
-        else if (tok.kind == TOKEN_DEFINITION)
-          colour = cols.cyan;
-        else
-          colour = token_colour(tok.start, tok.length, cols);
+
+        switch (tok.kind) {
+          case TOKEN_LSQUARE:
+          case TOKEN_RSQUARE:
+          case TOKEN_LBRACE:
+          case TOKEN_RBRACE:
+          case TOKEN_ASSIGN:
+          case TOKEN_LPARA:
+          case TOKEN_RPARA:
+          case TOKEN_COLON:
+          case TOKEN_ADDR:
+          case TOKEN_BYTE:
+          case TOKEN_EOF:
+            colour = cols.reset;
+            break;
+
+          case TOKEN_STRING:
+            colour = cols.green;
+            break;
+          case TOKEN_DEFINITION:
+            colour = cols.cyan;
+            break;
+          case TOKEN_NUMBER:
+          case TOKEN_FLOAT:
+            colour = cols.magenta;
+            break;
+          case TOKEN_REQUIRE:
+          case TOKEN_IMPORT:
+          case TOKEN_STRUCT:
+          case TOKEN_EXTEND:
+          case TOKEN_CONST:
+          case TOKEN_ENUM:
+          case TOKEN_WORD:
+          case TOKEN_TYPE:
+          case TOKEN_VAR:
+            colour = token_colour(tok.start, tok.length, cols);
+        }
 
         if (col == start) fputs(colour, stderr);
 

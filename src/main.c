@@ -21,6 +21,8 @@
  * TODO:  make float operations more precise
  * TODO:  order-independent struct definitions
  * FIXME: there is a memory leak if you get a throw in the simulator
+ * TODO:  come up with some ingenious way to keep syntax.c and cvm.vim
+ *        in sync
  *
  * before v1.0.0:
  *
