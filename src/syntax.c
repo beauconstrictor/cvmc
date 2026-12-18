@@ -22,119 +22,135 @@ static bool word_in(
     return false;
 }
 
-#define MATCHES(words) \
-    word_in(text, length, words, sizeof(words) / sizeof(words[0]))
 
 const char *token_colour(const char *text, size_t length,
-    Colours cols) {
-    static const char *const loops[] = {
-        "while", "do-while", "forever", "times"
-    };
+   #define MATCHES(words) \
+      word_in(text, length, words, sizeof(words) / sizeof(words[0]))
 
-    static const char *const conditionals[] = {
-        "if", "unless", "if-else", "try", "catch",
-        "raise", "reraise", "ignore"
-    };
+  Colours cols) {
+  static const char *const loops[] = {
+    "while", "do-while", "forever", "times"
+  };
 
-    static const char *const keywords[] = {
-        "width", "size", "len",
-        "var", "const", "enum", "extend", "struct", "type",
-        "import", "require",
-        "get", "put", "load", "store", "at",
-        "do", "doc",
-        "break", "abort", "assert",
-        "exception", "exceptions", "exceptions.nameof",
-        "drop-exception", "raised", "exception-was",
-        "exception-name",
-        "push-frame", "drop-frame", "push-local", "ref-local"
-    };
+  static const char *const conditionals[] = {
+    "if", "unless", "if-else", "try", "catch",
+    "raise", "reraise", "ignore"
+  };
 
-    static const char *const builtins[] = {
-        "call",
-        "neg", "abs", "sgn", "set-sgn",
-        "add", "sub", "inc", "dec", "mul",
-        "div-mod", "div", "mod", "udiv-mod", "udiv", "umod",
-        "pow", "sqrt", "nroot",
+  static const char *const keywords[] = {
+    "width", "size", "len",
+    "var", "const", "enum", "extend", "struct", "type",
+    "import", "require",
+    "get", "put", "load", "store", "at",
+    "do", "doc",
+    "break", "abort", "assert",
+    "exception", "exceptions", "exceptions.nameof",
+    "drop-exception", "raised", "exception-was",
+    "exception-name",
+    "push-frame", "drop-frame", "push-local", "ref-local"
+  };
 
-        "memset",
+  static const char *const builtins[] = {
+    "call",
+    "neg", "abs", "sgn", "set-sgn",
+    "add", "sub", "inc", "dec", "mul",
+    "div-mod", "div", "mod", "udiv-mod", "udiv", "umod",
+    "pow", "sqrt", "nroot",
 
-        "bit.shl", "bit.shr", "bit.not", "bit.and",
-        "bit.nand", "bit.or", "bit.nor", "bit.xor",
+    "memset",
 
-        "gt", "lt", "ge", "le", "eq", "ne", "ucmp",
-        "min", "max", "clamp",
+    "bit.shl", "bit.shr", "bit.not", "bit.and",
+    "bit.nand", "bit.or", "bit.nor", "bit.xor",
 
-        "not", "and", "nand", "or", "nor", "xor",
-        "dup", "drop", "swap", "over", "rot", "nip", "tuck",
+    "gt", "lt", "ge", "le", "eq", "ne", "ucmp",
+    "min", "max", "clamp",
 
-        "io.putc", "io.puti", "io.putu", "io.puts",
-        "io.putl", "io.putb", "io.putf",
-        "io.gets", "io.getc", "io.geti", "io.getf",
+    "not", "and", "nand", "or", "nor", "xor",
+    "dup", "drop", "swap", "over", "rot", "nip", "tuck",
 
-        "str.len", "str.end", "str.cpy", "str.cmp",
+    "io.putc", "io.puti", "io.putu", "io.puts",
+    "io.putl", "io.putb", "io.putf",
+    "io.gets", "io.getc", "io.geti", "io.getf",
 
-        "is.digit", "is.lower", "is.upper",
-        "is.alpha", "is.alnum", "is.space",
+    "str.len", "str.end", "str.cpy", "str.cmp",
 
-        "heap.alloc", "heap.free",
+    "is.digit", "is.lower", "is.upper",
+    "is.alpha", "is.alnum", "is.space",
 
-        "float.neg", "float.mul", "float.div",
-        "float.add", "float.sub", "float.put",
-        "float.repr"
-    };
+    "heap.alloc", "heap.free",
 
-    static const char *const types[] = {
-        "byte", "char", "bool", "i8", "u8",
-        "word", "int", "uint", "i16", "u16",
-        "ptr", "func", "str", "exceptions", "locals",
-        "size-t", "float"
-    };
+    "float.neg", "float.mul", "float.div",
+    "float.add", "float.sub", "float.put",
+    "float.repr"
+  };
 
-    static const char *const enums_and_constants[] = {
-        "exceptions.success",
-        "exceptions.div-zero",
-        "exceptions.root-neg",
-        "exceptions.pow-neg",
-        "exceptions.not-implemented",
-        "exceptions.no-mem",
-        "exceptions.invalid-float",
+  static const char *const types[] = {
+    "byte", "char", "bool", "i8", "u8",
+    "word", "int", "uint", "i16", "u16",
+    "ptr", "func", "str", "exceptions", "locals",
+    "size-t", "float"
+  };
 
-        "locals.sentinel",
-        "locals.alloc",
+  static const char *const enums_and_constants[] = {
+    "exceptions.success",
+    "exceptions.div-zero",
+    "exceptions.root-neg",
+    "exceptions.pow-neg",
+    "exceptions.not-implemented",
+    "exceptions.no-mem",
+    "exceptions.invalid-float",
 
-        "float.pi",
-        "float.e"
-    };
+    "locals.sentinel",
+    "locals.alloc",
 
-    static const char *const modules[] = {
-        "float", "heap", "bit", "str", "io", "is"
-    };
+    "float.pi",
+    "float.e"
+  };
 
-    static const char *const booleans[] = {
-        "true", "false"
-    };
+  static const char *const modules[] = {
+    "float", "heap", "bit", "str", "io", "is"
+  };
 
-    static const char *const nulls[] = {
-        "null"
-    };
+  static const char *const booleans[] = {
+    "true", "false"
+  };
 
-    if (MATCHES(loops) ||
-        MATCHES(conditionals) ||
-        MATCHES(keywords))
-        return cols.red;
+  static const char *const nulls[] = {
+    "null"
+  };
 
-    if (MATCHES(builtins))
-        return cols.green;
+  if (MATCHES(loops)
+      || MATCHES(conditionals)
+      || MATCHES(keywords))
+    return cols.red;
 
-    if (MATCHES(types) || MATCHES(modules))
-        return cols.yellow;
+  if (MATCHES(builtins))
+    return cols.green;
 
-    if (MATCHES(enums_and_constants) ||
-        MATCHES(booleans) ||
-        MATCHES(nulls))
-        return cols.magenta;
+  if (MATCHES(types) || MATCHES(modules))
+    return cols.yellow;
 
-    return cols.reset;
+  if (MATCHES(enums_and_constants)
+      || MATCHES(booleans)
+      || MATCHES(nulls))
+    return cols.magenta;
+
+  return cols.reset;
+
+  #undef MATCHES
 }
 
-#undef MATCHES
+const char *brace_colour(size_t nesting, Colours cols) {
+  const char *delimiter_colours[] = {
+    cols.red,
+    cols.yellow,
+    cols.blue,
+    cols.cyan,
+    cols.green,
+    cols.magenta,
+  };
+
+  return delimiter_colours[nesting
+    % (sizeof(delimiter_colours)
+      / sizeof(delimiter_colours[0]))];
+}

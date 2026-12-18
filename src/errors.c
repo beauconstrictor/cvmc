@@ -44,6 +44,7 @@ void print_error(const Error *error) {
   if (lexer(line, error->location.path, &toks, &lex_error)) {
     size_t i = 0;
     size_t col = 0;
+    size_t nesting = 0;
 
     while (line[col]) {
       while (i < toks.count) {
@@ -61,21 +62,24 @@ void print_error(const Error *error) {
           continue;
         }
 
-        const char *colour;
+        const char *colour = cols.reset;
 
         switch (tok.kind) {
-          case TOKEN_LSQUARE:
-          case TOKEN_RSQUARE:
-          case TOKEN_LBRACE:
-          case TOKEN_RBRACE:
           case TOKEN_ASSIGN:
-          case TOKEN_LPARA:
-          case TOKEN_RPARA:
           case TOKEN_COLON:
           case TOKEN_ADDR:
           case TOKEN_BYTE:
           case TOKEN_EOF:
             colour = cols.reset;
+            break;
+
+          case TOKEN_LSQUARE:
+          case TOKEN_RSQUARE:
+          case TOKEN_LBRACE:
+          case TOKEN_RBRACE:
+          case TOKEN_LPARA:
+          case TOKEN_RPARA:
+            colour = brace_colour(nesting, cols);
             break;
 
           case TOKEN_STRING:
@@ -100,13 +104,34 @@ void print_error(const Error *error) {
             colour = token_colour(tok.start, tok.length, cols);
         }
 
-        if (col == start) fputs(colour, stderr);
+        if (col == start) {
+          switch (tok.kind) {
+            case TOKEN_LSQUARE:
+            case TOKEN_LBRACE:
+            case TOKEN_LPARA:
+              nesting++;
+              break;
+
+            case TOKEN_RSQUARE:
+            case TOKEN_RBRACE:
+            case TOKEN_RPARA:
+              nesting--;
+              break;
+
+            default:
+              break;
+          }
+
+          fputs(colour, stderr);
+        }
 
         break;
       }
 
       fputc(line[col++], stderr);
     }
+
+    fputs(cols.reset, stderr);
   } else {
     fputs(line, stderr);
   }
