@@ -56,6 +56,15 @@ bool append_block(Tokens block, struct Blocks *blocks) {
   return true;
 }
 
+bool is_declaration(TokenKind kind) {
+  return kind == TOKEN_EXTEND
+      || kind == TOKEN_STRUCT
+      || kind == TOKEN_CONST
+      || kind == TOKEN_ENUM
+      || kind == TOKEN_TYPE
+      || kind == TOKEN_VAR;
+}
+
 bool namespace(Arena *arena, Tokens *toks, const char *namespace, size_t len) {
   if (strlen(namespace) == 0) return true;
 
@@ -77,23 +86,13 @@ bool namespace(Arena *arena, Tokens *toks, const char *namespace, size_t len) {
       continue;
     }
 
-    switch (tok->kind) {
-      case TOKEN_DEFINITION:
-        name = tok;
-        break;
-
-      case TOKEN_STRUCT:
-      case TOKEN_CONST:
-      case TOKEN_TYPE:
-      case TOKEN_ENUM:
-      case TOKEN_VAR:
-        if (i + 1 < toks->count)
-            name = &toks->items[i + 1];
-        break;
-
-      default:
-        continue;
-    }
+    if (tok->kind == TOKEN_DEFINITION)
+      name = tok;
+    else if (is_declaration(tok->kind) && tok->kind != TOKEN_EXTEND
+        && i + 1 < toks->count)
+          name = &toks->items[i + 1];
+    else
+      continue;
 
     char *prefix = arena_sprintf(arena, "%.*s.", (int)len, namespace);
     size_t prefix_len = strlen(prefix);
@@ -496,7 +495,7 @@ bool substitute(Arena *arena, Tokens *toks, Symbols *syms) {
     bool has_prev = i > 0;
     if (has_prev) {
       Token prev = toks->items[i-1];
-      if (prev.kind == TOKEN_VAR) continue;
+      if (is_declaration(prev.kind) || prev.kind == TOKEN_IMPORT) continue;
     }
 
     long value;
@@ -1081,6 +1080,16 @@ bool destruct(Arena *arena, Tokens *toks, Symbols *syms,
 
     Token struct_name = toks->items[i+1];
 
+    bool redefined;
+    append_symbol((Symbol) {
+      .name = struct_name.start,
+      .length = struct_name.length,
+      .value = 0,
+    }, syms, &redefined);
+
+    if (redefined)
+      GIVE_ERROR_WITH_LEXEME("'%.*s' is already defined", struct_name);
+
     for (int x = 0; x < 4; x++)
       if (!remove_token(toks, i)) return false;
     
@@ -1161,15 +1170,11 @@ bool destruct(Arena *arena, Tokens *toks, Symbols *syms,
       total_size += size;
     }
 
-    bool redefined;
     append_symbol((Symbol) {
       .name = struct_name.start,
       .length = struct_name.length,
       .value = total_size,
-    }, syms, &redefined);
-
-    if (redefined)
-      GIVE_ERROR_WITH_LEXEME("'%.*s' is already defined", struct_name);
+    }, syms, NULL);
 
     if (!remove_token(toks, i)) return false;
     if (!substitute(arena, toks, syms)) return false;
