@@ -722,8 +722,7 @@ static bool delocalise_inner(Arena *arena, Tokens *toks,
 
     char *size_str = arena_sprintf(arena, "%zu", size);
     if (size_str == NULL) return false;
-    char *uid_str = arena_sprintf(arena, "%zu", uid,
-        (int)uids.items[x].length, uids.items[x].name);
+    char *uid_str = arena_sprintf(arena, "%ld", uid);
     if (uid_str == NULL) return false;
 
     if (!insert_token(toks, start, (Token) {
