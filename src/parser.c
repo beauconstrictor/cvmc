@@ -117,10 +117,11 @@ bool lookup_symbol(const char *s, size_t length, Symbols *syms, long *value) {
     return false;
 }
 
+
 long read_number(const Token *tok, Error *error) {
   char buf[256];
 
-  if (tok->length >= 256) {
+  if (tok->length >= sizeof(buf)) {
     *error = (Error) {
       .location = tok->location,
       .message = "integer literal too large",
@@ -130,12 +131,11 @@ long read_number(const Token *tok, Error *error) {
   }
 
   snprintf(buf, sizeof(buf), "%.*s", (int)tok->length, tok->start);
-  char *end;
-  errno = 0;
-  long value = strtol(buf, &end, 0);
 
-  if (tok->length == 3 && tok->start[0] == '\'' && tok->start[2] == '\'')
+  if (tok->length == 3 && tok->start[0] == '\''
+      && tok->start[2] == '\'')
     return (long)tok->start[1];
+
   if (tok->length == 4 && tok->start[0] == '\''
       && tok->start[1] == '\\' && tok->start[3] == '\'') {
     char c = escapes[(unsigned char)tok->start[2]];
@@ -151,7 +151,26 @@ long read_number(const Token *tok, Error *error) {
     return c;
   }
 
-  if (end != buf + tok->length) {
+  size_t parse_len = tok->length;
+  size_t prefix = (buf[0] == '+' || buf[0] == '-') ? 1 : 0;
+  int base = 10;
+
+  if (prefix + 1 < parse_len && buf[prefix] == '0'
+      && (buf[prefix + 1] == 'x' || buf[prefix + 1] == 'X')) {
+    base = 16;
+  } else if (prefix + 1 < parse_len && buf[prefix] == '0'
+      && (buf[prefix + 1] == 'b' || buf[prefix + 1] == 'B')) {
+    base = 2;
+    memmove(buf + prefix, buf + prefix + 2,
+            parse_len - prefix - 2 + 1);
+    parse_len -= 2;
+  }
+
+  char *end;
+  errno = 0;
+  long value = strtol(buf, &end, base);
+
+  if (end == buf || end != buf + parse_len) {
     *error = (Error) {
       .location = tok->location,
       .message = "expected a number",
@@ -168,7 +187,7 @@ long read_number(const Token *tok, Error *error) {
     };
     return -1;
   }
-  
+
   return value;
 }
 

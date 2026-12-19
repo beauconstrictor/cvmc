@@ -23,6 +23,7 @@
  * FIXME: there is a memory leak if you get a throw in the simulator
  * TODO:  come up with some ingenious way to keep syntax.c and cvm.vim
  *        in sync
+ * TODO:  make str.cpy throw if the buffer is too small (or truncate)
  *
  * before v1.0.0:
  *
