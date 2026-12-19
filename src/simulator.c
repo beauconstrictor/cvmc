@@ -164,9 +164,20 @@ DebuggerMode debugger(Arena *arena, Instruction inst, DStack *dstack,
   }
 }
 
-// TODO: i know globals are bad, but this is only temporary
-//       functionality until it's implemented in the prelude anyway
-uint16_t locals_len;
+void set_locals_len(uint8_t *memory, uint16_t addr, uint16_t val) {
+  memory[addr] = val >> 8;
+  memory[addr+1] = val & 0xff;
+}
+
+uint16_t get_locals_len(uint8_t *memory, uint16_t addr) {
+  return (memory[addr] << 8) | memory[addr+1];
+}
+
+uint16_t inc_locals_len(uint8_t *memory, uint16_t addr) {
+  uint16_t orig = get_locals_len(memory, addr);
+  set_locals_len(memory, addr, orig+1);
+  return orig;
+}
 
 const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
     uint8_t *memory, int memsize, Symbols *syms, Symbols *vars,
@@ -253,6 +264,10 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
   if (!lookup_symbol("__locals", sizeof("__locals")-1, vars, &locals_addr))
     THROW("undefined symbol '__locals'");
   uint8_t *locals = memory + locals_addr;
+
+  long l_len_addr;
+  if (!lookup_symbol("__locals-len", sizeof("__locals-len")-1, vars, &l_len_addr))
+    THROW("undefined symbol '__locals-len'");
 
   for (;;) {
     if (addr >= memsize) return "segmentation fault";
@@ -539,31 +554,32 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
         POP(uid);
 
         for (uint16_t i = 0; i < size; i++)
-          locals[locals_len++] = 0;
+          locals[inc_locals_len(memory, l_len_addr)] = 0;
 
-        locals[locals_len++] = size >> 8;
-        locals[locals_len++] = size & 0xff;
-        locals[locals_len++] = uid >> 8;
-        locals[locals_len++] = uid & 0xff;
+        locals[inc_locals_len(memory, l_len_addr)] = size >> 8;
+        locals[inc_locals_len(memory, l_len_addr)] = size & 0xff;
+        locals[inc_locals_len(memory, l_len_addr)] = uid >> 8;
+        locals[inc_locals_len(memory, l_len_addr)] = uid & 0xff;
 
-        if (locals_len > 1024)
+        if (get_locals_len(memory, l_len_addr) > 1024)
           THROW("locals overflow");
       } break;
 
       case OPCODE_PUSH_FRAME: {
-        locals[locals_len++] = 0;
-        locals[locals_len++] = 0;
-        locals[locals_len++] = sentinel >> 8;
-        locals[locals_len++] = sentinel & 0xff;
+        locals[inc_locals_len(memory, l_len_addr)] = 0;
+        locals[inc_locals_len(memory, l_len_addr)] = 0;
+        locals[inc_locals_len(memory, l_len_addr)] = sentinel >> 8;
+        locals[inc_locals_len(memory, l_len_addr)] = sentinel & 0xff;
 
-        if (locals_len > 1024)
+        if (get_locals_len(memory, l_len_addr) > 1024)
           THROW("locals overflow");
       } break;
 
       case OPCODE_DROP_FRAME: {
         bool found = false;
 
-        int i = (int)locals_len - 1;
+        int i = (int)get_locals_len(memory, l_len_addr) - 1;
+
         while (i >= 3) {
           uint16_t uid = locals[i--];
           uid |= (uint16_t)locals[i--] << 8;
@@ -574,7 +590,7 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
           if (var_addr < 0) break;
 
           if (uid == sentinel && size == 0) {
-            locals_len = i + 1;
+            set_locals_len(memory, l_len_addr, i + 1);
             found = true;
             break;
           }
@@ -583,14 +599,14 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
         }
 
         if (!found)
-          locals_len = 0;
+          set_locals_len(memory, l_len_addr, 0);
       } break;
 
       case OPCODE_REF_LOCAL: {
         uint16_t var;
         POP(var);
 
-        int i = (int)locals_len - 1;
+        int i = (int)get_locals_len(memory, l_len_addr) - 1;
         bool found = false;
         uint16_t addr = 0;
 
