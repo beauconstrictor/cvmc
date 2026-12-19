@@ -29,7 +29,7 @@ extend exceptions: (x-stack)
 
 struct stack: (
   data[16]: int
-  top: ptr
+  top: ptr<int>
 )
 
 var op-stack: stack
