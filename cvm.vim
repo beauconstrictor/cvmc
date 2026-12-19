@@ -27,7 +27,8 @@ syntax keyword cvm_builtin
       \
       \ memset
       \
-      \ bit.shl bit.shr bit.not bit.and bit.nand bit.or bit.nor bit.xor
+      \ bit.shl bit.shr bit.not bit.wise bit.and bit.nand bit.or
+      \ bit.nor bit.xor
       \
       \ gt lt ge le eq ne ucmp
       \ min max clamp

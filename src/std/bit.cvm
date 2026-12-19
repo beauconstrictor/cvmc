@@ -1,7 +1,7 @@
 {:shl <n count -- n shl count> (mul (pow 2 swap))}
 {:shr <n count -- n shr count> (udiv (pow 2 swap))}
 
-{:__bitwise <a b op -- n>
+{:bit.wise <a b op -- n>
   var op: func
   var a: int
   var b: int
@@ -35,8 +35,8 @@
 }
 
 {:bit.not <n -- ~n> (sub neg 1)}
-{:bit.and <a b -- a b-and b>   (__bitwise {and})}
-{:bit.nand <a b -- a b-nand b> (__bitwise {nand})}
-{:bit.or <a b -- a b-or b>     (__bitwise {or})}
-{:bit.nor <a b -- a b-nor b>   (__bitwise {nor})}
-{:bit.xor <a b -- a b-xor b>   (__bitwise {xor})}
+{:bit.and <a b -- a b-and b>   (bit.wise {and})}
+{:bit.nand <a b -- a b-nand b> (bit.wise {nand})}
+{:bit.or <a b -- a b-or b>     (bit.wise {or})}
+{:bit.nor <a b -- a b-nor b>   (bit.wise {nor})}
+{:bit.xor <a b -- a b-xor b>   (bit.wise {xor})}
