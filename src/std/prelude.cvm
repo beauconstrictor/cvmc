@@ -259,6 +259,7 @@ var __reraise: bool
 {:mod* <a b -- a%b> <!div-zero>
   var n: int (put abs n)
   var a: int (put a)
+
   (umod (abs (get a)) (abs (get n)))
   (if (lt (get a) 0) {
     (if (ne dup 0) {
