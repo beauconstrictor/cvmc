@@ -74,9 +74,6 @@
   X("abort",   OPCODE_ABORT)             \
   X("break",   OPCODE_BREAK)             \
                                          \
-  X("push-local", OPCODE_PUSH_LOCAL)   \
-  X("push-frame", OPCODE_PUSH_FRAME)   \
-  X("drop-frame", OPCODE_DROP_FRAME)   \
   X("ref-local",  OPCODE_REF_LOCAL)    \
 
 bool verify_syntax(Tokens *toks, Error *error, Symbols *custom_opcodes);

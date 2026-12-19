@@ -547,6 +547,15 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
 
       } break;
 
+      // NOTE: these locals instructions aren't mentioned in the
+      //       assembler's mnemonic list. this means that they are
+      //       disabled by default and the language's implementations
+      //       are used instead. as they are a common source of bugs,
+      //       it may be worthwhile to re-enable these functions if
+      //       a bug is proving hard to track down. to do this, just
+      //       add the relevant mnemonics to the INSTRUCTIONS x-macro
+      //       (opcodes are already defined).
+
       case OPCODE_PUSH_LOCAL: {
         uint16_t size;
         POP(size);
