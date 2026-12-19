@@ -1243,6 +1243,12 @@ bool deglobalise(Arena *arena, Tokens *toks, Symbols *syms,
   while (i < toks->count) {
     Token tok = toks->items[i];
 
+    bool has_prev = i > 0;
+    Token prev;
+    if (has_prev) prev = toks->items[i-1];
+
+    bool is_static = has_prev && prev.kind == TOKEN_STATIC;
+
     if (tok.kind == TOKEN_LBRACE) {
       nesting++;
       i++;
@@ -1254,9 +1260,13 @@ bool deglobalise(Arena *arena, Tokens *toks, Symbols *syms,
       continue;
     }
 
-    if (tok.kind != TOKEN_VAR || nesting > 0) {
+    if (tok.kind != TOKEN_VAR || (nesting > 0 && !is_static)) {
       i++;
       continue;
+    }
+    
+    if (is_static) {
+      remove_token(toks, --i);
     }
 
     Token lval;

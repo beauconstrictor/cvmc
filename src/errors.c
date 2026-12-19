@@ -96,6 +96,7 @@ void print_error(const Error *error) {
           case TOKEN_IMPORT:
           case TOKEN_STRUCT:
           case TOKEN_EXTEND:
+          case TOKEN_STATIC:
           case TOKEN_CONST:
           case TOKEN_ENUM:
           case TOKEN_WORD:

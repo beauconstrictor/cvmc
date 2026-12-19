@@ -294,52 +294,52 @@ var __locals-len: int
 
 {:push-frame* < -- ?/> (push-local locals.sentinel 0)}
 
-var __df-searching: bool
-var __df-i: int
-
 {:drop-frame* < -- >
-  (store true __df-searching)
-  (put (dec (get __locals-len)) __df-i)
+  static var searching: bool
+  static var i: int
 
-  (while {(and (ge (get __df-i) 3) (load __df-searching))} {
-    (if-else (eq (get (add __locals (dec (get __df-i)))) locals.sentinel) {
-      (put (sub (get __df-i) 3) __locals-len)
-      (store false __df-searching)
+  (store true searching)
+  (put (dec (get __locals-len)) i)
+
+  (while {(and (ge (get i) 3) (load searching))} {
+    (if-else (eq (get (add __locals (dec (get i)))) locals.sentinel) {
+      (put (sub (get i) 3) __locals-len)
+      (store false searching)
     } {
-      (do {(sub 4)} __df-i)
-      (do {(sub (get (add __locals (inc (get __df-i)))))} __df-i)
+      (do {(sub 4)} i)
+      (do {(sub (get (add __locals (inc (get i)))))} i)
     })
   })
 }
 
-var __rl-searching: bool
-var __rl-addr: int
-var __rl-uid: int
-var __rl-var: int
-var __rl-i: int
-
 {:ref-local* <uid -- addr>
-  (put __rl-var)
+  static var searching: bool
+  static var target: int
+  static var addr: int
+  static var uid: int
+  static var i: int
 
-  (put (dec (get __locals-len)) __rl-i)
-  (store true __rl-searching)
+  (put target)
 
-  (while {(and (ge (get __rl-i) 3) (load __rl-searching))} {
-    (put (get (add __locals (dec (get __rl-i)))) __rl-uid)
-    (do {(sub 4)} __rl-i)
-    (do {(sub (get (add __locals (inc (get __rl-i)))))} __rl-i)
+  (put (dec (get __locals-len)) i)
+  (store true searching)
 
-    (if-else (lt (inc (get __rl-i)) 0) {
-      (store false __rl-searching)
+  (while {(and (ge (get i) 3) (load searching))} {
+    (put (get (add __locals (dec (get i)))) uid)
+    (do {(sub 4)} i)
+    (do {(sub (get (add __locals (inc (get i)))))} i)
+
+    (if-else (lt (inc (get i)) 0) {
+      (store false searching)
     } {
-      (if (eq (get __rl-uid) (get __rl-var)) {
-        (add __locals (inc (get __rl-i)))
-        (store false __rl-searching)
+      (if (eq (get uid) (get target)) {
+        (add __locals (inc (get i)))
+        (store false searching)
       })
     })
   })
 
-  (assert (not (load __rl-searching)) "reference to non-existent local")
+  (assert (not (load searching)) "reference to non-existent local")
 }
 
 {:alloc* <size -- ptr>

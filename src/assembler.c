@@ -72,6 +72,7 @@ bool verify_syntax(Tokens *toks, Error *error, Symbols *custom_opcodes) {
       case TOKEN_ASSIGN:
       case TOKEN_IMPORT:
       case TOKEN_STRUCT:
+      case TOKEN_STATIC:
       case TOKEN_CONST:
       case TOKEN_LPARA:
       case TOKEN_RPARA:

@@ -10,6 +10,7 @@
 #define IMPORT_WORD "import"
 #define EXTEND_WORD "extend"
 #define STRUCT_WORD "struct"
+#define STATIC_WORD "static"
 #define CONST_WORD "const"
 #define TYPE_WORD "type"
 #define ENUM_WORD "enum"
@@ -28,6 +29,7 @@
   X(RBRACE) \
   X(ASSIGN) \
   X(STRUCT) \
+  X(STATIC) \
   X(LPARA) \
   X(RPARA) \
   X(CONST) \

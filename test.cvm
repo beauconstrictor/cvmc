@@ -1,8 +1,6 @@
 import float
 import io
 
-type int: 1
-
 {:main
   var a: float
 
