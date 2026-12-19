@@ -292,14 +292,7 @@ var __locals-len: int
   (assert (le (get __locals-len) (size __locals)) "call stack overflow")
 }
 
-{:push-frame* < -- ?/>
-  (put 0 (add __locals (get __locals-len)))
-  (do {(add 2)} __locals-len)
-  (put locals.sentinel (add __locals (get __locals-len)))
-  (do {(add 2)} __locals-len)
-
-  (assert (le (get __locals-len) (size __locals)) "call stack overflow")
-}
+{:push-frame* < -- ?/> (push-local locals.sentinel 0)}
 
 var __df-searching: bool
 var __df-i: int
@@ -317,6 +310,36 @@ var __df-i: int
       (do {(sub (get (add __locals (inc (get __df-i)))))} __df-i)
     })
   })
+}
+
+var __rl-searching: bool
+var __rl-addr: int
+var __rl-uid: int
+var __rl-var: int
+var __rl-i: int
+
+{:ref-local* <uid -- addr>
+  (put __rl-var)
+
+  (put (dec (get __locals-len)) __rl-i)
+  (store true __rl-searching)
+
+  (while {(and (ge (get __rl-i) 3) (load __rl-searching))} {
+    (put (get (add __locals (dec (get __rl-i)))) __rl-uid)
+    (do {(sub 4)} __rl-i)
+    (do {(sub (get (add __locals (inc (get __rl-i)))))} __rl-i)
+
+    (if-else (lt (inc (get __rl-i)) 0) {
+      (store false __rl-searching)
+    } {
+      (if (eq (get __rl-uid) (get __rl-var)) {
+        (add __locals (inc (get __rl-i)))
+        (store false __rl-searching)
+      })
+    })
+  })
+
+  (assert (not (load __rl-searching)) "reference to non-existent local")
 }
 
 {:alloc* <size -- ptr>

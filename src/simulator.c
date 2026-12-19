@@ -616,30 +616,27 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
         POP(var);
 
         int i = (int)get_locals_len(memory, l_len_addr) - 1;
-        bool found = false;
-        uint16_t addr = 0;
+        bool searching = true;
 
-        while (i >= 3) {
+        while (i >= 3 && searching) {
           uint16_t uid = locals[i--];
           uid |= (uint16_t)locals[i--] << 8;
+
           uint16_t size = locals[i--];
           size |= (uint16_t)locals[i--] << 8;
-
-          int var_addr = i - (int)size + 1;
-          if (var_addr < 0) break;
-
-          if (uid == var) {
-            addr = (uint16_t)var_addr;
-            found = true;
-            break;
-          }
-
           i -= (int)size;
+
+          if (i + 1 < 0) {
+            searching = false;
+          } else {
+            if (uid == var) {
+              PUSH(locals_addr + i + 1);
+              searching = false;
+            }
+          }
         }
   
-        if (!found) THROW("reference to non-existent variable, most likely a result of memory corruption");
-        addr += locals_addr;
-        PUSH(addr);
+        if (searching) THROW("reference to non-existent local");
       } break;
 
       default: {
