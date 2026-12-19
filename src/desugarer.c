@@ -1260,6 +1260,9 @@ bool deglobalise(Arena *arena, Tokens *toks, Symbols *syms,
       continue;
     }
 
+    if (nesting == 0 && is_static)
+      GIVE_ERROR("'static' specifier has no effect on global variables", prev);
+
     if (tok.kind != TOKEN_VAR || (nesting > 0 && !is_static)) {
       i++;
       continue;
