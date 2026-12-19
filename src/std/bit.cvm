@@ -2,21 +2,13 @@
 {:shr <n count -- n shr count> (udiv (pow 2 swap))}
 
 {:bit.wise <a b op -- n>
-  var op: func
-  var a: int
-  var b: int
+  var op: func (put op)
+  var b: int (put b)
+  var a: int (put a)
 
-  (put op)
-  (put b)
-  (put a)
-
-  var acc: int
-  var weight: int
-  var i: int
-
-  (put 0 acc)
-  (put 1 weight)
-  (put 0 i)
+  var acc: int (put 0 acc)
+  var weight: int (put 1 weight)
+  var i: int (put 0 i)
 
   (while {(lt (get i) 16)} {
     (if (mod (get a) 2)
