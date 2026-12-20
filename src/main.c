@@ -24,11 +24,8 @@
  * TODO:  come up with some ingenious way to keep syntax.c and
  *        cvm.vim in sync
  * TODO:  make str.cpy throw if the buffer is too small (or truncate)
- * TODO:  somehow implement a variadic function called bind that
- *        takes a function pointer and a series of stack arguments
- *        and returns a new (dynamically allocated, so must be freed)
- *        function pointer that calls the original function but
- *        automatically pushes those stack arguments first.
+ * TODO:  implement a new reflection or something that gives you the
+ *        opcode of an instruction, to make codegen easier
  *
  * before v1.0.0:
  *

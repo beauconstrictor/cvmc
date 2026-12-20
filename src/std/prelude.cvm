@@ -37,6 +37,17 @@ var __reraise: bool
 {:doc* <op r[1] -- > (load dup) (call rot) (store swap)}
 {:forever* <body -- /> (while (swap {true}))}
 
+{:times* <times block -- >
+  var b: func (put b)
+  var t: int (put t)
+  var i: int
+
+  (while {(lt (get i) (get t))} {
+    (call (get b))
+    (do {inc} i)
+  })
+}
+
 {:try* <block if-err if-no-err -- >
   var if-no-err: func (put if-no-err)
   var if-err: func (put if-err)
@@ -62,17 +73,6 @@ var __reraise: bool
   (store (load prev-reraise) __reraise)
 }
 
-{:times* <times block -- >
-  var b: func (put b)
-  var t: int (put t)
-  var i: int
-
-  (while {(lt (get i) (get t))} {
-    (call (get b))
-    (do {inc} i)
-  })
-}
-
 {:catch* <block if-err -- > (try {})}
 {:ignore* <block -- > (catch {})}
 
@@ -84,6 +84,10 @@ var __reraise: bool
 }
 
 {:raise* <err -- > (put __exceptions) reraise}
+{:raised* < -- exception!=0> (ne (get __exceptions) exceptions.success)}
+{:exception-was* <exception -- was> (eq (get __exceptions))}
+{:drop-exception* < -- exception=0> (put exceptions.success __exceptions)}
+{:exception-name* < -- nameof-exception> (exceptions.nameof (get __exceptions))}
 
 {:assert* <condition msg -- /> <debugger use only> (if-else swap {drop} {abort})}
 
@@ -115,11 +119,6 @@ var __reraise: bool
   drop
 }
 
-{:raised* < -- exception!=0> (ne (get __exceptions) exceptions.success)}
-{:exception-was* <exception -- was> (eq (get __exceptions))}
-{:drop-exception* < -- exception=0> (put exceptions.success __exceptions)}
-{:exception-name* < -- nameof-exception> (exceptions.nameof (get __exceptions))}
-
 {:over* <a b -- a b a> swap dup rot swap}
 {:nip* <a b -- b> (drop swap)}
 {:tuck* <a b -- b a b> (over swap)}
@@ -133,11 +132,13 @@ var __reraise: bool
 
 {:neg* <n -- -n> (sub (swap 0))}
 {:abs* <n -- |n|> (if (lt dup 0) {neg})}
+
 {:sgn* <n -- n'> 
   (if (ne dup 0) {
     (if-else (gt 0) {1} {-1})
   })
 }
+
 {:set-sgn* <a b -- a'>
   (if-else (eq dup 0) {
     drop drop 0
@@ -316,7 +317,6 @@ var __locals-len: int
 {:ref-local* <uid -- addr>
   static var searching: bool
   static var target: int
-  static var addr: int
   static var uid: int
   static var i: int
 
@@ -346,6 +346,31 @@ var __locals-len: int
 {:alloc* <size -- ptr>
   (push-local locals.alloc swap)
   (ref-local locals.alloc)
+}
+
+{:bind <f [a b c .. * n] n -- f'>
+  require heap
+  
+  var n: int (put inc n)
+  var f: func (put (heap.alloc (add 5 (mul (get n) 3))) f)
+  var i: int (put (get f) i)
+
+  -- pushes all the bound arguments, and then the function (the inc
+  -- from above)
+  (while {(get n)} {
+    (store 0x02 (get i))  -- push instruction
+    (do {inc} i)
+    (put (get i))
+    (do {(add 2)} i)
+    (do {dec} n)
+  })
+
+  (store 0x01 (get i))    -- call instruction
+  (do {inc} i)
+  (store 0x00 (get i))    -- ret instruction 
+  (do {inc} i)
+
+  (get f)
 }
 
 -- functions for use by the compiler only:

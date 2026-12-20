@@ -19,6 +19,10 @@ after a function definition name:
 - if a function takes no arguments or returns no arguments, a space
   should still be placed on the corresponding side of the
   double-dash, i.e. < -- > and not <-->
+- if a return value is indicated with an apostrophe ('), then it
+  means that it is in some way related to the parameter with the same
+  name, but modified. for instance, {:sqrt <n -- sqrt(n)>} could
+  instead be annoted as {:sqrt <n -- n'>}, for brevity.
 
 - <!exception-name> a series of these annotations may be used to
   specify the possible exceptions that a function might raise.

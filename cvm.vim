@@ -19,6 +19,7 @@ syntax keyword cvm_keyword
       \ exception exceptions exceptions.nameof
       \ drop-exception raised exception-was exception-name
       \ push-frame drop-frame push-local ref-local
+      \ bind
 
 syntax keyword cvm_builtin
       \ call
