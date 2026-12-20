@@ -8,15 +8,14 @@ import io
   (io.puts "multiplier? ")
   (io.gets buf (size buf))
 
-  var multiplier: func<n -- n'>
+  var multiplier: func<n -- k*n>
     (put (bind {mul} (nip (io.geti buf)) 1) multiplier)
 
   (forever {
     (io.puts "n? ")
     (io.gets buf (size buf))
 
-    var n: int
-    (put (nip (io.geti buf)) n)
+    var n: int (put (nip (io.geti buf)) n)
 
     (call (get (multiplier (get n))))
     (io.puts "= ") (io.puti) io.putl
