@@ -47,7 +47,8 @@ const char *token_colour(const char *text, size_t length,
     "exception", "exceptions", "exceptions.nameof",
     "drop-exception", "raised", "exception-was",
     "exception-name",
-    "push-frame", "drop-frame", "push-local", "ref-local"
+    "push-frame", "drop-frame", "push-local", "ref-local",
+    "bind"
   };
 
   static const char *const builtins[] = {
