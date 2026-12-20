@@ -35,6 +35,7 @@
  *        locals from outer scopes during the duration of that scope
  *        by the size of the new stack frame
  * TODO:  allow hexadecimal escapes
+ * TODO:  use the new float parsing algorithm in io.getf
  */
 
 #define USAGE "Usage: %s [OPTION]... [MODE] FILE \n" \

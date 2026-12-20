@@ -174,73 +174,62 @@ bool deparenthesise(Tokens *toks, Error *error) {
 }
 
 const char *parse_float(const char *s, int *mantissa, int *exponent) {
-  bool is_neg = false;
+  const char *start = s;
+
+  bool significant = false;
+  bool any_digit = false;
+  bool negative = false;
+  bool decimal = false;
 
   if (*s == '-') {
-    is_neg = true;
+    negative = true;
     s++;
   }
 
-  int i = 0;
   int digits = 0;
-  bool padding = false;
+  int value = 0;
+  int exp = 0;
 
-  char s_man[5] = {0};
+  while ((isdigit((unsigned char)*s) || (*s == '.' && !decimal))) {
 
-  while (digits < 4) {
-    char c = '\0';
-    if (!padding) c = s[i];
+    if (*s == '.') {
+      decimal = true;
+    } else {
+      any_digit = true;
+      int digit = *s - '0';
 
-    if ((isdigit((unsigned char)c) || c == '.') && !padding)
-      s_man[digits] = c;
-    else {
-      s_man[digits] = '0';
-      padding = true;
+      if (!significant && digit != 0)
+        significant = true;
+
+      if (significant && digits < 4) {
+        value = value * 10 + digit;
+        digits++;
+
+        if (decimal) exp--;
+      } else if (significant) {
+        if (!decimal) exp++;
+      } else if (decimal) {
+        exp--;
+      }
     }
 
-    i++;
-    if (isdigit((unsigned char)c) || padding) digits++;
+    s++;
   }
 
-  *mantissa = atoi(s_man);
-  if (is_neg) *mantissa *= -1;
+  if (any_digit) {
+    while (digits > 0 && digits < 4) {
+      value *= 10;
+      digits++;
+      exp--;
+    }
 
-  bool found_point = false;
-  i = 0;
-
-  while (!found_point) {
-    found_point = !isdigit((unsigned char)s[i]);
-    i++;
-  }
-
-  *exponent = i - 5;
-
-  found_point = false;
-  i = 0;
-
-  while (isdigit((unsigned char)s[i]) || (s[i] == '.' && !found_point)) {
-    if (s[i] == '.') found_point = true;
-    i++;
-  }
-
-  if (i == 0) {
-    *mantissa = 0;
-    *exponent = 0;
-    if (is_neg) s--;
+    *mantissa = negative ? -value : value;
+    *exponent = exp;
   } else {
-    if (*mantissa != 0) {
-      while (abs(*mantissa) < 1000) {
-        *mantissa *= 10;
-        (*exponent)--;
-      }
-      while (abs(*mantissa) > 9999) {
-        *mantissa /= 10;
-        (*exponent)++;
-      }
-    }
+    s = start;
   }
 
-  return s + i;
+  return s;
 }
 
 bool deliteralise(Arena *arena, Tokens *toks, Error *error) {

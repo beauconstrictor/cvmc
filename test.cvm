@@ -1,0 +1,6 @@
+import float
+import io
+
+{:main
+  (io.putf 0.00012) io.putl
+}

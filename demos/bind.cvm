@@ -1,3 +1,4 @@
+import heap
 import io
 
 {:main
