@@ -1,0 +1,23 @@
+import heap
+import io
+
+{:main
+  var buf[256]: char
+
+  (io.puts "multiplier? ")
+  (io.gets buf (size buf))
+
+  var multiplier: func
+    (put (bind {mul} (nip (io.geti buf)) 1) multiplier)
+
+  (forever {
+    (io.puts "n? ")
+    (io.gets buf (size buf))
+
+    var n: int
+    (put (nip (io.geti buf)) n)
+
+    (call (get (multiplier (get n))))
+    (io.puts "= ") (io.puti) io.putl
+  })
+}

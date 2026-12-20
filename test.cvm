@@ -1,9 +1,0 @@
-import heap
-import io
-
-{:main
-  var double: func
-
-  (put (bind {mul} 2 1) double)
-  (io.puti (call (get (double 5))))
-}
