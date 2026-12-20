@@ -1,13 +1,13 @@
-import heap
 import io
 
 {:main
   var buf[256]: char
 
+  (io.puts "cvmc/demos - Runtime Function Binding\n")
   (io.puts "multiplier? ")
   (io.gets buf (size buf))
 
-  var multiplier: func
+  var multiplier: func<n -- n'>
     (put (bind {mul} (nip (io.geti buf)) 1) multiplier)
 
   (forever {

@@ -55,3 +55,8 @@ after a 'ptr' type:
 
   note that str and func are both pointer types already, so they do
   not need to be specified as ptr<str> or ptr<func>.
+
+after a 'func' type:
+
+- the same stack effect annotations used in function definitions.
+- these are optional, and often omitted if it's obvious in context.
