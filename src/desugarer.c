@@ -1016,8 +1016,8 @@ bool detypify(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
     })) return false;
     if (!insert_token(toks, i++, (Token) {
       .kind = TOKEN_WORD,
-      .start = "_",
-      .length = 1,
+      .start = "type",
+      .length = sizeof("type")-1,
       .location = tok.location
     })) return false;
 
@@ -1645,7 +1645,7 @@ bool deinclude(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
     append_symbol((Symbol) {
         .name = width_name,
         .length = strlen(width_name),
-        .value = 1, // (including the implicit null terminator)
+        .value = 1,
     }, syms, NULL);
   }
 

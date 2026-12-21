@@ -3,5 +3,6 @@ import io
 include "annotations.txt" as annotations
 
 {:main
-  (io.puti (size annotations))
+  (io.puti (size annotations)) io.putl
+  (io.puti (len int.type))     io.putl
 }
