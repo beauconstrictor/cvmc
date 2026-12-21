@@ -29,9 +29,9 @@
  *
  * TODO:  implement a proper first-fit allocator in heap
  * TODO:  local variables inside anonymous blocks should create their
- *        own stack frames, and then increment all the offsets for
- *        locals from outer scopes during the duration of that scope
- *        by the size of the new stack frame
+ *        own stack frames. currently, their variables are allocated
+ *        in the parent stack frame. potential solution: just move
+ *        delocalise to after deanonymify
  * TODO:  allow hexadecimal escapes
  * TODO:  use the new float parsing algorithm in io.getf
  */

@@ -4,7 +4,7 @@ setlocal iskeyword+=-
 setlocal iskeyword+=.
 
 syntax keyword cvm_loop
-      \ while do-while forever times
+      \ while do-while forever times stop
 
 syntax keyword cvm_if
       \ if unless if-else try catch raise reraise ignore
@@ -46,6 +46,8 @@ syntax keyword cvm_builtin
       \
       \ heap.alloc heap.free
       \
+      \ rand.seed rand.next rand.state
+      \
       \ float.neg float.mul float.div float.add float.sub float.put
       \ float.repr
 
@@ -62,10 +64,10 @@ syntax keyword cvm_enum
       \
       \ exceptions.invalid-float
       \
-      \ locals.sentinel locals.alloc
+      \ locals.sentinel locals.alloc locals.times-stop
 
 syntax keyword cvm_std_module
-      \ float heap bit str io is
+      \ float heap rand bit str io is
 
 syntax keyword cvm_constant
       \ float.pi float.e

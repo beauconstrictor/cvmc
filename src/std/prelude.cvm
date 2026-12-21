@@ -23,7 +23,7 @@ const null = 0
 enum exceptions: (success, div-zero, root-neg, pow-neg,
                   not-implemented)
 
-enum locals: (sentinel, alloc)
+enum locals: (sentinel, alloc, times-stop)
 
 var __exceptions: exceptions
 
@@ -38,15 +38,22 @@ var __reraise: bool
 {:forever* <body -- /> (while (swap {true}))}
 {:icall <*func(...) -- (...)> get call}
 
-{:times* <times block -- >
+{:times <times block -- >
   var b: func (put b)
   var t: int (put t)
   var i: int
 
-  (while {(lt (get i) (get t))} {
+  (push-local locals.times-stop bool)
+
+  (while {(and (lt (get i) (get t))
+               (not (load (ref-local locals.times-stop))))} {
     (icall b)
     (do {inc} i)
   })
+}
+
+{:stop
+  (store true (ref-local locals.times-stop))
 }
 
 {:try* <block if-err if-no-err -- >
