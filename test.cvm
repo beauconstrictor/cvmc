@@ -2,7 +2,6 @@ import io
 
 include "annotations.txt" as annotations
 
-enum annotations: (what)
-
 {:main
+  (io.puts (size annotations))
 }

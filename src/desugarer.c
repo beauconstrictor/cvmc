@@ -3,17 +3,17 @@
  *
  * 1.        deimportation: insert the contents of imported files
  * 2.          deinclusion: create definitions for all included fuiles
- * 2.      descopification: give all variables global names from their positions
- * 3.      desymbolisation: remove constants (resolve to their values)
- * 4.        deenumeration: replace all enum statements with consts
- * 5.       detypification: replace all type declarations with structs
- * 6.          destruction: replace all struct statements with consts and definitions
- * 7.   deparenthesisation: convert prefix expressions to postfix
- * 8.     deliteralisation: convert wide literals to blocks containing immediate bytes
- * 9.   dereflectification: evaluate compile-time reflection expressions
- * 10.     deglobalisation: statically allocate spaces for global variables
- * 11.      delocalisation: introduce stack frames for local variables
- * 12.   deanonymification:  extract nested anonymous blocks into the global scope
+ * 3.      descopification: give all variables global names from their positions
+ * 4.      desymbolisation: remove constants (resolve to their values)
+ * 5.        deenumeration: replace all enum statements with consts
+ * 6.       detypification: replace all type declarations with structs
+ * 7.          destruction: replace all struct statements with consts and definitions
+ * 8.   deparenthesisation: convert prefix expressions to postfix
+ * 9.     deliteralisation: convert wide literals to blocks containing immediate bytes
+ * 10.  dereflectification: evaluate compile-time reflection expressions
+ * 11.     deglobalisation: statically allocate spaces for global variables
+ * 12.      delocalisation: introduce stack frames for local variables
+ * 13.   deanonymification:  extract nested anonymous blocks into the global scope
  */
 
 #include <stdio.h>
@@ -935,7 +935,6 @@ bool deenumerate(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
 
     Tokens enum_options = enums.items[name.value];
 
-
     for (size_t j = 0; j < enum_options.count; j++) {
       Token option = enum_options.items[j];
 
@@ -1300,7 +1299,7 @@ bool deglobalise(Arena *arena, Tokens *toks, Symbols *syms,
 }
 
 bool dereflectify(Arena *arena, Symbols *syms, Tokens *toks, Error *error) {
-  char buf[256];
+  static char buf[256];
 
   for (size_t i = 0; i < toks->count; i++) {
     Token tok = toks->items[i];
@@ -1541,7 +1540,7 @@ char *read_module(Arena *arena, const char *name, const char *from) {
 }
 
 bool deinclude(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
-  char buf[256];
+  static char buf[256];
 
   size_t i = 0;
 
@@ -1587,9 +1586,18 @@ bool deinclude(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
       .kind = TOKEN_LBRACE,
       .location = tok.location,
     });
+
+    // HACK: we give it this prefixed name so that it isn't replaced.
+    //       this is because we have to add the alias to the symbol
+    //       table so that later stages know it is defined, but this
+    //       means that it would get substituted with its placeholder
+    //       value, so we rename the definition and everywhere it's
+    //       referenced to include.*.
+    char *name = arena_sprintf(arena, "include.%.*s", (int)alias.length, alias.start);
+
     insert_token(toks, i++, (Token) {
-      .start = alias.start,
-      .length = alias.length,
+      .start = name,
+      .length = strlen(name),
       .kind = TOKEN_DEFINITION,
         .location = alias.location,
     });
@@ -1611,15 +1619,29 @@ bool deinclude(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
       .location = tok.location,
     });
 
+    bool redefined;
+    append_token_symbol(syms, &alias, 0, &redefined);
+
+    if (redefined)
+      GIVE_ERROR_WITH_LEXEME("'%.*s' is already defined", alias);
+
     append_token_symbol(&included, &alias, 0, NULL);
-    append_token_symbol(syms, &alias, 0, NULL);
+
+    // see above HACK
+    char *size_name = arena_sprintf(arena, "#include.%.*s", (int)alias.length, alias.start);
+
+    append_symbol((Symbol) {
+        .name = size_name,
+        .length = strlen(size_name),
+        .value = size + 1, // (including the implicit null terminator)
+    }, syms, NULL);
   }
 
   i = 0;
 
   while (i < toks->count) {
-    Token tok = toks->items[i];
-    if (tok.kind != TOKEN_WORD) {
+    Token *tok = toks->items + i;
+    if (tok->kind != TOKEN_WORD) {
       i++;
       continue;
     }
@@ -1633,10 +1655,14 @@ bool deinclude(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
       }
     }
 
-    if (!lookup_symbol(tok.start, tok.length, &included, NULL)) {
+    if (!lookup_symbol(tok->start, tok->length, &included, NULL)) {
       i++;
       continue;
     }
+
+    char *name = arena_sprintf(arena, "include.%.*s", (int)tok->length, tok->start);
+    tok->start = name;
+    tok->length = strlen(name);
 
     insert_token(toks, i++, (Token) {
       .start = "&",

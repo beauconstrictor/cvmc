@@ -7,41 +7,13 @@
 #include "errors.h"
 #include "syntax.h"
 
-void print_error(const Error *error) {
+void highlight_line(const char *line, const char *path) {
   Colours cols = get_colours();
-
-  fprintf(stderr, "%s%s:%zu:%zu: %serror: %s%s\n", cols.bold,
-      error->location.path, error->location.line,
-      error->location.col, cols.red, cols.reset, error->message);
-
-  FILE *f = fopen(error->location.path, "r");
-
-  // if we can't show the error line for whatever reason, we just
-  // don't bother
-  if (f == NULL) {
-    fprintf(stderr, "\n");
-    return;
-  }
-
-  char line[4096];
-
-  for (size_t i = 1; i <= error->location.line; i++) {
-    if (fgets(line, sizeof(line), f) == NULL) {
-      fclose(f);
-      fprintf(stderr, "\n");
-      return;
-    }
-  }
-
-  int col = error->location.col;
 
   Tokens toks = {0};
   Error lex_error = {0};
 
-  fprintf(stderr, "%5zu%s | %s", error->location.line, cols.dim,
-      cols.reset);
-
-  if (lexer(line, error->location.path, &toks, &lex_error)) {
+  if (lexer(line, path, &toks, &lex_error)) {
     size_t i = 0;
     size_t col = 0;
     size_t nesting = 0;
@@ -130,11 +102,46 @@ void print_error(const Error *error) {
   } else {
     fputs(line, stderr);
   }
+
+  free(toks.items);
+}
+
+void print_error(const Error *error) {
+  Colours cols = get_colours();
+
+  fprintf(stderr, "%s%s:%zu:%zu: %serror: %s%s\n", cols.bold,
+      error->location.path, error->location.line,
+      error->location.col, cols.red, cols.reset, error->message);
+
+  FILE *f = fopen(error->location.path, "r");
+
+  // if we can't show the error line for whatever reason, we just
+  // don't bother
+  if (f == NULL) {
+    fprintf(stderr, "\n");
+    return;
+  }
+
+  char line[4096];
+
+  for (size_t i = 1; i <= error->location.line; i++) {
+    if (fgets(line, sizeof(line), f) == NULL) {
+      fclose(f);
+      fprintf(stderr, "\n");
+      return;
+    }
+  }
+
+  int col = error->location.col;
+
+  fprintf(stderr, "%5zu%s | %s", error->location.line, cols.dim,
+      cols.reset);
+
+  highlight_line(line, error->location.path);
   
   fprintf(stderr, "%s%5s | %s%s%*c%s\n", cols.dim, "", cols.reset,
       cols.yellow, (int)col, '^', cols.reset);
 
-  free(toks.items);
   fclose(f);
 }
 
