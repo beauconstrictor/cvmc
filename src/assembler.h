@@ -17,32 +17,26 @@
 #define OPCODE_IF    0x03
 #define OPCODE_WHIL  0x04
 
-#define OPCODE_SUB   0x06
+#define OPCODE_SUB   0x05
+#define OPCODE_GT    0x06
 
-#define OPCODE_GT    0x07
+#define OPCODE_DUP   0x07
+#define OPCODE_DROP  0x08
+#define OPCODE_SWAP  0x09
+#define OPCODE_ROT   0x0a
 
-#define OPCODE_DUP   0x08
-#define OPCODE_DROP  0x09
-#define OPCODE_SWAP  0x0a
-#define OPCODE_ROT   0x0b
+#define OPCODE_GET   0x0b
+#define OPCODE_PUT   0x0c
+#define OPCODE_LOAD  0x0d
+#define OPCODE_STORE 0x0e
 
-#define OPCODE_GET   0x0c
-#define OPCODE_PUT   0x0d
-#define OPCODE_LOAD  0x0e
-#define OPCODE_STORE 0x0f
-
-#define OPCODE_PUTC  0x10
-#define OPCODE_GETS  0x11
+#define OPCODE_PUTC  0x1f
+#define OPCODE_GETS  0x10
 
 // opcodes for 0x80 onward are reserved for debuggers
 
 #define OPCODE_ABORT 0x80
 #define OPCODE_BREAK 0x81
-
-#define OPCODE_PUSH_LOCAL 0x40
-#define OPCODE_PUSH_FRAME 0x41
-#define OPCODE_DROP_FRAME 0x42
-#define OPCODE_REF_LOCAL  0x43
 
 #define INSTRUCTIONS                     \
   X("call",    OPCODE_CALL)              \
