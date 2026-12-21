@@ -2,13 +2,13 @@
  * desugaring steps:
  *
  * 1.        deimportation: insert the contents of imported files
- * 2.          deinclusion: create definitions for all included fuiles
  * 3.      descopification: give all variables global names from their positions
  * 4.      desymbolisation: remove constants (resolve to their values)
  * 5.        deenumeration: replace all enum statements with consts
  * 6.       detypification: replace all type declarations with structs
  * 7.          destruction: replace all struct statements with consts and definitions
  * 8.   deparenthesisation: convert prefix expressions to postfix
+ * 2.          deinclusion: create definitions for all included fuiles
  * 9.     deliteralisation: convert wide literals to blocks containing immediate bytes
  * 10.  dereflectification: evaluate compile-time reflection expressions
  * 11.     deglobalisation: statically allocate spaces for global variables
@@ -1627,13 +1627,25 @@ bool deinclude(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
 
     append_token_symbol(&included, &alias, 0, NULL);
 
-    // see above HACK
     char *size_name = arena_sprintf(arena, "#include.%.*s", (int)alias.length, alias.start);
-
     append_symbol((Symbol) {
         .name = size_name,
         .length = strlen(size_name),
         .value = size + 1, // (including the implicit null terminator)
+    }, syms, NULL);
+
+    char *length_name = arena_sprintf(arena, "$include.%.*s", (int)alias.length, alias.start);
+    append_symbol((Symbol) {
+        .name = length_name,
+        .length = strlen(length_name),
+        .value = size + 1, // (including the implicit null terminator)
+    }, syms, NULL);
+
+    char *width_name = arena_sprintf(arena, "@include.%.*s", (int)alias.length, alias.start);
+    append_symbol((Symbol) {
+        .name = width_name,
+        .length = strlen(width_name),
+        .value = 1, // (including the implicit null terminator)
     }, syms, NULL);
   }
 
@@ -1655,6 +1667,10 @@ bool deinclude(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
       }
     }
 
+    bool has_next = toks->count > i+1;
+    Token *next;
+    if (has_next) next = toks->items + i+1;
+
     if (!lookup_symbol(tok->start, tok->length, &included, NULL)) {
       i++;
       continue;
@@ -1664,11 +1680,12 @@ bool deinclude(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
     tok->start = name;
     tok->length = strlen(name);
 
-    insert_token(toks, i++, (Token) {
-      .start = "&",
-      .length = 1,
-      .kind = TOKEN_ADDR
-    });
+    if (!has_next || !is_a_reflection(next))
+      insert_token(toks, i++, (Token) {
+        .start = "&",
+        .length = 1,
+        .kind = TOKEN_ADDR
+      });
 
     i++;
   }
@@ -1884,10 +1901,6 @@ bool desugar(Arena *arena, Tokens *toks, Symbols *syms,
   if (!deimport(arena, toks, error))           return false;
   if (stage == i++)                            return true;
 
-  VERBOSE("desugarer", "desugaring inclusions...");
-  if (!deinclude(arena, toks, syms, error))    return false;
-  if (stage == i++)                            return true;
-
   VERBOSE("desugarer", "desugaring lexical scopes...");
   if (!descopify(arena, toks, error, 0, "",
         false))                                return false;
@@ -1911,6 +1924,10 @@ bool desugar(Arena *arena, Tokens *toks, Symbols *syms,
 
   VERBOSE("desugarer", "desugaring parenthetical expressions...");
   if (!deparenthesise(toks, error))            return false;
+  if (stage == i++)                            return true;
+
+  VERBOSE("desugarer", "desugaring inclusions...");
+  if (!deinclude(arena, toks, syms, error))    return false;
   if (stage == i++)                            return true;
 
   VERBOSE("desugarer", "desugaring string literals...");
