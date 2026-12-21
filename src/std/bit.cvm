@@ -13,7 +13,7 @@
   (while {(lt (get i) 16)} {
     (if (mod (get a) 2)
         (mod (get b) 2)
-        (call (get op)) {
+        (icall op) {
       (do {(add (get weight))} acc)
     })
 

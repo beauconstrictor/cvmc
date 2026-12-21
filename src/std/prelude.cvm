@@ -36,6 +36,7 @@ var __reraise: bool
 {:do* <op r[2] -- > (get dup) (call rot) (put swap)}
 {:doc* <op r[1] -- > (load dup) (call rot) (store swap)}
 {:forever* <body -- /> (while (swap {true}))}
+{:icall <*func(...) -- (...)> get call}
 
 {:times* <times block -- >
   var b: func (put b)
@@ -43,7 +44,7 @@ var __reraise: bool
   var i: int
 
   (while {(lt (get i) (get t))} {
-    (call (get b))
+    (icall b)
     (do {inc} i)
   })
 }
@@ -59,7 +60,7 @@ var __reraise: bool
   drop-exception
 
   (do {inc} __try-depth)
-  (call (get block))
+  (icall block)
   (do {dec} __try-depth)
 
   (store false __reraise)
@@ -387,7 +388,7 @@ var __nameof-val: int
   (put __nameof-val)
   null
 
-  (call (get block))
+  (icall block)
 
   dup {nip} {drop "unknown"} if-else
 }

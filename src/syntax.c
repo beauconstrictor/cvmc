@@ -48,11 +48,10 @@ const char *token_colour(const char *text, size_t length,
     "drop-exception", "raised", "exception-was",
     "exception-name",
     "push-frame", "drop-frame", "push-local", "ref-local",
-    "bind"
+    "bind", "call", "icall"
   };
 
   static const char *const builtins[] = {
-    "call",
     "neg", "abs", "sgn", "set-sgn",
     "add", "sub", "inc", "dec", "mul",
     "div-mod", "div", "mod", "udiv-mod", "udiv", "umod",
@@ -68,6 +67,8 @@ const char *token_colour(const char *text, size_t length,
 
     "not", "and", "nand", "or", "nor", "xor",
     "dup", "drop", "swap", "over", "rot", "nip", "tuck",
+
+    "alloc",
 
     "io.putc", "io.puti", "io.putu", "io.puts",
     "io.putl", "io.putb", "io.putf",

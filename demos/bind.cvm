@@ -17,7 +17,7 @@ import io
 
     var n: int (put (nip (io.geti buf)) n)
 
-    (call (get (multiplier (get n))))
+    (icall (multiplier (get n)))
     (io.puts "= ") (io.puti) io.putl
   })
 }

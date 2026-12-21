@@ -19,10 +19,9 @@ syntax keyword cvm_keyword
       \ exception exceptions exceptions.nameof
       \ drop-exception raised exception-was exception-name
       \ push-frame drop-frame push-local ref-local
-      \ bind
+      \ bind call icall
 
 syntax keyword cvm_builtin
-      \ call
       \ neg abs sgn set-sgn
       \ add sub inc dec mul div-mod div mod udiv-mod udiv umod pow sqrt nroot
       \
@@ -36,7 +35,9 @@ syntax keyword cvm_builtin
       \ not and nand or nor xor 
       \ dup drop swap over rot nip tuck
       \
-      \ io.putc io.puti io.puti io.putu io.puts io.putl io.putb io.putf
+      \ alloc
+      \
+      \ io.putc io.puti io.putu io.puts io.putl io.putb io.putf
       \ io.gets io.getc io.geti io.getf
       \
       \ str.len str.end str.cpy str.cmp
