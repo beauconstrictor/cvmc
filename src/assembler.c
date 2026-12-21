@@ -67,6 +67,7 @@ bool verify_syntax(Tokens *toks, Error *error, Symbols *custom_opcodes) {
       case TOKEN_LSQUARE:
       case TOKEN_RSQUARE:
       case TOKEN_REQUIRE:
+      case TOKEN_INCLUDE:
       case TOKEN_EXTEND:
       case TOKEN_STRING:
       case TOKEN_ASSIGN:
@@ -80,7 +81,8 @@ bool verify_syntax(Tokens *toks, Error *error, Symbols *custom_opcodes) {
       case TOKEN_FLOAT:
       case TOKEN_TYPE:
       case TOKEN_ENUM:
-      case TOKEN_VAR: {
+      case TOKEN_VAR:
+      case TOKEN_AS: {
         GIVE_ERROR_WITH_LEXEME("unexpected '%.*s'", tok);
       } break;
 

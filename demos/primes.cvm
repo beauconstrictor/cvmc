@@ -1,6 +1,6 @@
 import io
 
-const limit = 10000
+const limit = 1000
 
 {:main
   static var sieve[limit]: bool

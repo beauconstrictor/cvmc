@@ -7,6 +7,7 @@
 #include "errors.h"
 
 #define REQUIRE_WORD "require"
+#define INCLUDE_WORD "include"
 #define IMPORT_WORD "import"
 #define EXTEND_WORD "extend"
 #define STRUCT_WORD "struct"
@@ -15,12 +16,14 @@
 #define TYPE_WORD "type"
 #define ENUM_WORD "enum"
 #define VAR_WORD "var"
+#define AS_WORD "as"
 
 #define TOKEN_TYPES \
   X(DEFINITION) \
   X(LSQUARE) \
   X(RSQUARE) \
   X(REQUIRE) \
+  X(INCLUDE) \
   X(IMPORT) \
   X(EXTEND) \
   X(NUMBER) \
@@ -41,7 +44,8 @@
   X(TYPE) \
   X(BYTE) \
   X(VAR) \
-  X(EOF)
+  X(EOF) \
+  X(AS)
 
 #define X(name) TOKEN_##name,
 

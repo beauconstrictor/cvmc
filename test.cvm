@@ -1,8 +1,8 @@
-import heap
 import io
 
-{:test <a b c -- > io.putc io.putc io.putc}
+include "annotations.txt" as annotations
+
+enum annotations: (what)
 
 {:main
-  (call (bind 'a' 'b' 'c' 3 {test}))
 }

@@ -16,8 +16,6 @@
 
 /*
  * TODO:  remove duplicated subroutines (by content, not name)
- * TODO:  add 'include "file" as name to make a definition containing
- *        inline bytes of a binary (or not) file
  * TODO:  make float operations more precise
  * TODO:  order-independent struct definitions
  * FIXME: there is a memory leak if you get a throw in the simulator

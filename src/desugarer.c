@@ -1,7 +1,8 @@
 /*
  * desugaring steps:
  *
- * 1.        deimportation: insert the contents of imported files (namespacing in the future?)
+ * 1.        deimportation: insert the contents of imported files
+ * 2.          deinclusion: create definitions for all included fuiles
  * 2.      descopification: give all variables global names from their positions
  * 3.      desymbolisation: remove constants (resolve to their values)
  * 4.        deenumeration: replace all enum statements with consts
@@ -62,7 +63,8 @@ bool is_declaration(TokenKind kind) {
       || kind == TOKEN_CONST
       || kind == TOKEN_ENUM
       || kind == TOKEN_TYPE
-      || kind == TOKEN_VAR;
+      || kind == TOKEN_VAR
+      || kind == TOKEN_AS;
 }
 
 bool namespace(Arena *arena, Tokens *toks, const char *namespace, size_t len) {
@@ -623,7 +625,7 @@ bool is_a_reflection(Token *tok) {
   return false;
 }
 
-static bool delocalise_inner(Arena *arena, Tokens *toks,
+static bool delocalise_inner(Arena *arena, Tokens *toks, Symbols *syms,
     Error *error, size_t *i, long *uid) {
   (*i)++;
   size_t start = *i;
@@ -675,9 +677,10 @@ static bool delocalise_inner(Arena *arena, Tokens *toks,
     bool redefined;
     if (!append_token_symbol(&sizes, &lval, size, &redefined)) return false;
     if (!append_token_symbol(&uids, &lval, *uid, &redefined)) return false;
+    if (!append_token_symbol(syms, &lval, *uid, &redefined)) return false;
 
     if (redefined)
-      GIVE_ERROR_WITH_LEXEME("variable '%.*s' is already defined", tok);
+      GIVE_ERROR_WITH_LEXEME("variable '%.*s' is already defined", lval);
 
     total_size += size;
     (*uid)++;
@@ -788,7 +791,7 @@ bool delocalise(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
     Token tok = toks->items[i];
 
     if (tok.kind == TOKEN_DEFINITION) {
-      if (!delocalise_inner(arena, toks, error, &i, &uid)) return false;
+      if (!delocalise_inner(arena, toks, syms, error, &i, &uid)) return false;
     } else {
       i++;
     }
@@ -1140,16 +1143,20 @@ bool destruct(Arena *arena, Tokens *toks, Symbols *syms,
         .start = field_name,
         .length = strlen(field_name),
       })) return false;
-      if (!insert_token(toks, i++, (Token) {
-        .kind = TOKEN_NUMBER,
-        .start = offset,
-        .length = strlen(offset),
-      })) return false;
-      if (!insert_token(toks, i++, (Token) {
-        .kind = TOKEN_WORD,
-        .start = "add",
-        .length = 3,
-      })) return false;
+
+      if (total_size > 0) {
+        if (!insert_token(toks, i++, (Token) {
+          .kind = TOKEN_NUMBER,
+          .start = offset,
+          .length = strlen(offset),
+        })) return false;
+        if (!insert_token(toks, i++, (Token) {
+          .kind = TOKEN_WORD,
+          .start = "add",
+          .length = 3,
+        })) return false;
+      }
+
       if (!insert_token(toks, i++, (Token) {
         .kind = TOKEN_RBRACE,
         .start = "}",
@@ -1533,6 +1540,118 @@ char *read_module(Arena *arena, const char *name, const char *from) {
   }
 }
 
+bool deinclude(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
+  char buf[256];
+
+  size_t i = 0;
+
+  Symbols included = {0};
+
+  while (i < toks->count) {
+    Token tok = toks->items[i];
+
+    if (tok.kind != TOKEN_INCLUDE) {
+      i++;
+      continue;
+    }
+
+    if (toks->count - i < 4)
+      GIVE_ERROR("expected filename, 'as', and alias after " INCLUDE_WORD, toks->items[i]);
+    if (toks->items[i+1].kind != TOKEN_STRING)
+      GIVE_ERROR("expected filename after " INCLUDE_WORD, toks->items[i+1]);
+    if (toks->items[i+2].kind != TOKEN_AS)
+      GIVE_ERROR("expected 'as' after filename", toks->items[i+2]);
+    if (toks->items[i+3].kind != TOKEN_WORD)
+      GIVE_ERROR("expected alias after 'as'", toks->items[i+3]);
+
+    Token filename = toks->items[i+1];
+    Token alias = toks->items[i+3];
+
+    for (int x = 0; x < 4; x++)
+      remove_token(toks, i);
+
+    char *from_copy = strdup(filename.location.path);
+    char *dir = dirname(from_copy);
+    char *path = arena_sprintf(arena, "%s/%.*s", dir, (int)filename.length, filename.start);
+    free(from_copy);
+
+    size_t size;
+    const unsigned char *bytes = read_file_bin(arena, path, &size);
+
+    if (bytes == NULL)
+      GIVE_ERROR_WITH_LEXEME("failed to open '%.*s'", filename);
+
+    insert_token(toks, i++, (Token) {
+      .start = "{",
+      .length = 1,
+      .kind = TOKEN_LBRACE,
+      .location = tok.location,
+    });
+    insert_token(toks, i++, (Token) {
+      .start = alias.start,
+      .length = alias.length,
+      .kind = TOKEN_DEFINITION,
+        .location = alias.location,
+    });
+
+    for (size_t x = 0; x < size; x++) {
+      char *byte = arena_sprintf(arena, "%d", bytes[x]);
+      insert_token(toks, i++, (Token) {
+        .start = byte,
+        .length = strlen(byte),
+        .kind = TOKEN_BYTE,
+        .location = tok.location,
+      });
+    }
+
+    insert_token(toks, i++, (Token) {
+      .start = "}",
+      .length = 1,
+      .kind = TOKEN_RBRACE,
+      .location = tok.location,
+    });
+
+    append_token_symbol(&included, &alias, 0, NULL);
+    append_token_symbol(syms, &alias, 0, NULL);
+  }
+
+  i = 0;
+
+  while (i < toks->count) {
+    Token tok = toks->items[i];
+    if (tok.kind != TOKEN_WORD) {
+      i++;
+      continue;
+    }
+
+    bool has_prev = i > 0;
+    if (has_prev) {
+      Token prev = toks->items[i-1];
+      if (is_declaration(prev.kind) || prev.kind == TOKEN_IMPORT) {
+        i++;
+        continue;
+      }
+    }
+
+    if (!lookup_symbol(tok.start, tok.length, &included, NULL)) {
+      i++;
+      continue;
+    }
+
+    insert_token(toks, i++, (Token) {
+      .start = "&",
+      .length = 1,
+      .kind = TOKEN_ADDR
+    });
+
+    i++;
+  }
+
+  free(included.items);
+
+  return true;
+}
+
 bool import(Arena *arena, Tokens *toks, Symbols *imported,
     const char *name, size_t len, size_t position, Error *error,
     bool perform_namespacing, const char *from) {
@@ -1556,13 +1675,12 @@ bool import(Arena *arena, Tokens *toks, Symbols *imported,
   if (source == NULL) return false;
 
   if (!lexer(source, path, &new_toks, error)) return false;
+
   if (perform_namespacing)
     if (!namespace(arena, &new_toks, name, len)) return false;
 
-  for (size_t x = 0; x < new_toks.count; x++) {
-    Token subtok = new_toks.items[x];
-    if (!insert_token(toks, position++, subtok)) return false;
-  }
+  for (size_t x = 0; x < new_toks.count; x++)
+    if (!insert_token(toks, position++, new_toks.items[x])) return false;
 
   free(new_toks.items);
 
@@ -1738,6 +1856,10 @@ bool desugar(Arena *arena, Tokens *toks, Symbols *syms,
 
   VERBOSE("desugarer", "desugaring imports...");
   if (!deimport(arena, toks, error))           return false;
+  if (stage == i++)                            return true;
+
+  VERBOSE("desugarer", "desugaring inclusions...");
+  if (!deinclude(arena, toks, syms, error))    return false;
   if (stage == i++)                            return true;
 
   VERBOSE("desugarer", "desugaring lexical scopes...");

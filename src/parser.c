@@ -191,33 +191,34 @@ long read_number(const Token *tok, Error *error) {
   return value;
 }
 
-char *read_file(Arena *arena, const char *path) {
+
+unsigned char *read_file_bin(Arena *arena, const char *path, size_t *size) {
   FILE *file = fopen(path, "rb");
 
   if (file == NULL)
     return NULL;
 
   fseek(file, 0, SEEK_END);
-  long size = ftell(file);
+  *size = ftell(file);
   rewind(file);
 
-  if (size < 0) {
+  if (*size < 0) {
     fclose(file);
     return NULL;
   }
 
-  char *contents = arena_alloc(arena, (size_t)size + 1);
+  unsigned char *contents = arena_alloc(arena, *size + 1);
 
   if (contents == NULL) {
     fclose(file);
     return NULL;
   }
 
-  size_t bytes_read = fread(contents, 1, (size_t)size, file);
+  size_t bytes_read = fread(contents, 1, *size, file);
 
   fclose(file);
 
-  if (bytes_read != (size_t)size) {
+  if (bytes_read != *size) {
     free(contents);
     return NULL;
   }
@@ -225,6 +226,11 @@ char *read_file(Arena *arena, const char *path) {
   contents[bytes_read] = '\0';
 
   return contents;
+}
+
+char *read_file(Arena *arena, const char *path) {
+  size_t size;
+  return (char *)read_file_bin(arena, path, &size);
 }
 
 bool colour_allowed(void) {

@@ -69,6 +69,7 @@ void sort_symbols(Symbols *syms); // sort the tokens
 
 long read_number(const Token *tok, Error *error);
 
+unsigned char *read_file_bin(Arena *arena, const char *path, size_t *size);
 char *read_file(Arena *arena, const char *path);
 
 bool colour_allowed(void);

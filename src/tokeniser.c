@@ -169,14 +169,12 @@ bool lexer(const char *s, const char *path, Tokens *toks, Error *error) {
     } while (false)
 
   #define SPECIAL_WORD(name, kind) \
-    do { \
       if (strncmp(s, name " ", sizeof(name)) == 0) { \
         s += sizeof(name); \
         FLUSH_TOK(kind); \
         toks->items[toks->count-1].length -= 1; /* remove the space */ \
         continue; \
-      } \
-    } while (false)
+      }
 
   int comment_level = 0;
   bool single_line_comment = false;
@@ -331,6 +329,7 @@ bool lexer(const char *s, const char *path, Tokens *toks, Error *error) {
     if (*s == ':') FLUSH_WITH_BRACK(COLON);
 
     SPECIAL_WORD(REQUIRE_WORD, TOKEN_REQUIRE);
+    SPECIAL_WORD(INCLUDE_WORD, TOKEN_INCLUDE);
     SPECIAL_WORD(IMPORT_WORD, TOKEN_IMPORT);
     SPECIAL_WORD(EXTEND_WORD, TOKEN_EXTEND);
     SPECIAL_WORD(STRUCT_WORD, TOKEN_STRUCT);
@@ -339,6 +338,7 @@ bool lexer(const char *s, const char *path, Tokens *toks, Error *error) {
     SPECIAL_WORD(TYPE_WORD, TOKEN_TYPE);
     SPECIAL_WORD(ENUM_WORD, TOKEN_ENUM);
     SPECIAL_WORD(VAR_WORD, TOKEN_VAR);
+    SPECIAL_WORD(AS_WORD, TOKEN_AS);
 
     s++;
   }

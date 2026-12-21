@@ -40,7 +40,7 @@ const char *token_colour(const char *text, size_t length,
   static const char *const keywords[] = {
     "width", "size", "len",
     "var", "const", "enum", "extend", "struct", "type", "static",
-    "import", "require",
+    "import", "require", "include", "as",
     "get", "put", "load", "store", "at",
     "do", "doc",
     "break", "abort", "assert",

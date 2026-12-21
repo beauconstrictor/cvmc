@@ -93,6 +93,7 @@ void print_error(const Error *error) {
             colour = cols.magenta;
             break;
           case TOKEN_REQUIRE:
+          case TOKEN_INCLUDE:
           case TOKEN_IMPORT:
           case TOKEN_STRUCT:
           case TOKEN_EXTEND:
@@ -102,6 +103,7 @@ void print_error(const Error *error) {
           case TOKEN_WORD:
           case TOKEN_TYPE:
           case TOKEN_VAR:
+          case TOKEN_AS:
             colour = token_colour(tok.start, tok.length, cols);
         }
 
