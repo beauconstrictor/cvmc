@@ -148,6 +148,8 @@ var __reraise: bool
   })
 }
 
+{:add* (sub 0 swap) sub}
+
 {:mul* <a b -- a*b>
   (if (gt over over) {swap})
 

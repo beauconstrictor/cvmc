@@ -357,9 +357,7 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
         }
       } break;
 
-      BINARY_OPERATOR(ADD, a + b)
       BINARY_OPERATOR(SUB, a - b)
-
       BINARY_OPERATOR(GT,  a > b)
 
       case OPCODE_DUP: {

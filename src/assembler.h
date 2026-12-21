@@ -17,7 +17,6 @@
 #define OPCODE_IF    0x03
 #define OPCODE_WHIL  0x04
 
-#define OPCODE_ADD   0x05
 #define OPCODE_SUB   0x06
 
 #define OPCODE_GT    0x07
@@ -50,7 +49,6 @@
   X("if-else", OPCODE_IF)                \
   X("while",   OPCODE_WHIL)              \
                                          \
-  X("add",     OPCODE_ADD)               \
   X("sub",     OPCODE_SUB)               \
                                          \
   X("gt",      OPCODE_GT)                \
