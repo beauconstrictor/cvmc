@@ -64,6 +64,11 @@ void print_error(const Error *error) {
 
         const char *colour = cols.reset;
 
+        if (tok.kind == TOKEN_LSQUARE
+            || tok.kind == TOKEN_LBRACE
+            || tok.kind == TOKEN_LPARA)
+            nesting++;
+
         switch (tok.kind) {
           case TOKEN_ASSIGN:
           case TOKEN_COLON:
@@ -107,26 +112,13 @@ void print_error(const Error *error) {
             colour = token_colour(tok.start, tok.length, cols);
         }
 
-        if (col == start) {
-          switch (tok.kind) {
-            case TOKEN_LSQUARE:
-            case TOKEN_LBRACE:
-            case TOKEN_LPARA:
-              nesting++;
-              break;
+        if (tok.kind == TOKEN_RSQUARE
+            || tok.kind == TOKEN_RBRACE
+            || tok.kind == TOKEN_RPARA)
+            nesting++;
 
-            case TOKEN_RSQUARE:
-            case TOKEN_RBRACE:
-            case TOKEN_RPARA:
-              nesting--;
-              break;
-
-            default:
-              break;
-          }
-
+        if (col == start)
           fputs(colour, stderr);
-        }
 
         break;
       }
