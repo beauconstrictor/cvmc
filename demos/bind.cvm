@@ -9,7 +9,7 @@ import io
   (io.gets buf (size buf))
 
   var multiplier: func<n -- k*n>
-    (put (bind {mul} (nip (io.geti buf)) 1) multiplier)
+  (put (bind {mul} (nip (io.geti buf)) 1) multiplier)
 
   (forever {
     (io.puts "n? ")
