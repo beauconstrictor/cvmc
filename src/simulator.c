@@ -1,10 +1,11 @@
+#include <stdbool.h>
 #include <assert.h>
 #include <string.h>
 #include <stdint.h>
-#include <stdbool.h>
+#include <time.h>
 
-#include "assembler.h"
 #include "parser.h"
+#include "assembler.h"
 
 #include "simulator.h"
 
@@ -493,6 +494,15 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
           .op_count = 2,
         };
 
+      } break;
+
+      case OPCODE_TICKS: {
+        struct timespec ts;
+
+        if (clock_gettime(CLOCK_MONOTONIC, &ts) != 0)
+          PUSH(0);
+        else
+          PUSH((uint64_t)ts.tv_sec * 1000 + (uint64_t)ts.tv_nsec / 1000000);
       } break;
 
       case OPCODE_ABORT: {

@@ -4,6 +4,7 @@
 #include "../build/prelude.h"
 #include "../build/limits.h"
 #include "../build/float.h"
+#include "../build/rand.h"
 #include "../build/heap.h"
 #include "../build/bit.h"
 #include "../build/str.h"

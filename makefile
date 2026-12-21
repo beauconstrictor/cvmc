@@ -20,10 +20,10 @@ build:
 build/%.h: src/std/%.cvm | build
 	xxd -i $< $@
 
-build/s6.h: src/machine/s6.txt
+build/sim.h: src/machine/sim.txt
 	xxd -i $< $@
 
-build/%.o: src/%.c $(STDS) build/s6.h | build
+build/%.o: src/%.c $(STDS) build/sim.h | build
 	$(CC) $(CFLAGS) $(DEPFLAGS) -Isrc -c $< -o $@
 
 $(TARGET): $(STDS) $(OBJS)

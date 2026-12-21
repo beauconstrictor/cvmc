@@ -50,14 +50,14 @@
              "\t-s:    File to write a table of symbols values, sizes and lengths and assembled function addresses to\n" \
              "\t-o:    File to write binary/IR to\n" \
              "\t-d     Debugger's maximum call stack depth\n" \
-             "\t-m:    Machine definition file to use. Defaults to S6 if unspecified.\n" \
+             "\t-m:    Machine definition file to use. Defaults to 'sim' if unspecified.\n" \
              "Modes:\n" \
              "\t-l     Stop compilation after lexing\n" \
              "\t-pX    Stop compilation after a specific desugaring stage (0 for all)\n" \
              "\t-r     Run program after compilation\n" \
              "\n" \
              "Built-in definitions:\n" \
-             "\t's6'  Targets the Ozpex S6\n" \
+             "\t'sim'  Targets the builtin VM implementation\n" \
              "\n" \
              "Use '-' in place of paths to use the standard output.\n" \
 
@@ -129,10 +129,10 @@ void dump_symbols(Symbols *syms, FILE *f) {
 Symbols load_machine_definition(Arena *arena, const char *path, const char *binary) {
   char *s;
 
-  if (strcmp(path, "s6") == 0) {
-    s = arena_alloc(arena, src_machine_s6_txt_len+1);
-    memcpy(s, src_machine_s6_txt, src_machine_s6_txt_len);
-    s[src_machine_s6_txt_len] = '\0';
+  if (strcmp(path, "sim") == 0) {
+    s = arena_alloc(arena, src_machine_sim_txt_len+1);
+    memcpy(s, src_machine_sim_txt, src_machine_sim_txt_len);
+    s[src_machine_sim_txt_len] = '\0';
   } else {
     s = read_file(arena, path);
     if (s == NULL)
@@ -219,7 +219,7 @@ int main(int argc, char **argv) {
   }
 
   if (!machine_specified)
-    machine = load_machine_definition(&arena, "s6", argv[0]);
+    machine = load_machine_definition(&arena, "sim", argv[0]);
 
   if (!lookup_symbol("code", 4, &machine, NULL))
     cli_error("machine definition missing required range: code", argv[0]);

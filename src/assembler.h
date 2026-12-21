@@ -10,6 +10,8 @@
 #define ENTRY_POINT "__start"
 #define USER_ENTRY_POINT "main"
 
+// mandatory instructions
+
 #define OPCODE_RET   0x00
 #define OPCODE_CALL  0x01
 #define OPCODE_PUSH  0x02
@@ -33,7 +35,11 @@
 #define OPCODE_PUTC  0x1f
 #define OPCODE_GETS  0x10
 
-// opcodes for 0x80 onward are reserved for debuggers
+// optional, recommended instructions:
+
+#define OPCODE_TICKS 0x11
+
+// specialised instructions, not useful in the majority of vms:
 
 #define OPCODE_ABORT 0x80
 #define OPCODE_BREAK 0x81
@@ -59,6 +65,8 @@
                                          \
   X("__putc",  OPCODE_PUTC)              \
   X("__gets",  OPCODE_GETS)              \
+                                         \
+  X("ticks",   OPCODE_TICKS)             \
                                          \
   X("abort",   OPCODE_ABORT)             \
   X("break",   OPCODE_BREAK)             \

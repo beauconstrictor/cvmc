@@ -1,0 +1,10 @@
+var state: int
+
+{:seed <new-seed -- >
+  (put state)
+}
+
+{:next < -- n>
+  (do {(add (mul 25173) 13849)} state)
+  (get state)
+}
