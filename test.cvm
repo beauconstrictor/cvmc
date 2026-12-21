@@ -1,0 +1,8 @@
+import heap
+import io
+
+{:test <a b c -- > io.putc io.putc io.putc}
+
+{:main
+  (call (bind 'a' 'b' 'c' 3 {test}))
+}
