@@ -354,33 +354,29 @@ var __locals-len: int
 {:bind <[a b c .. * n] n f -- f'>
   require heap
  
-  swap
-  var n: int (put inc n)
-
-  (add 2 (mul (get n) 3))
-  var f: func (put (heap.alloc dup) f)
-  var i: int (put (dec (add (get f))) i)
+  var n: int (put swap inc n)
+  var f: func (put f (heap.alloc (add (mul (get n) 3) 2) dup) dec add)
 
   -- we traverse in reverse order to counteract the fact that we
-  -- read from the stack in reverse order too.
+  -- read from the stack in reverse order.
 
-  (store 0x00 (get i))    -- ret instruction
-  (do {dec} i)
-  (store 0x01 (get i))    -- call instruction 
-  (do {dec} i)
+  (store 0x00 (get f))    -- ret instruction
+  (do {dec} f)
+  (store 0x01 (get f))    -- call instruction 
+  (do {dec} f)
 
-  -- because of the inc above, this pushes one more than n things
-  -- from the stack, so f gets pushed too.
+  -- because of the inc above, this pushes n+1 things from the stack,
+  -- so f gets pushed too.
   (while {(get n)} {
-    (do {dec} i)          -- word
-    (put (get i))
-    (do {dec} i)
-    (store 0x02 (get i))  -- push instruction
-    (do {dec} i)
+    (do {dec} f)          -- word
+    (put (get f))
+    (do {dec} f)
+    (store 0x02 (get f))  -- push instruction
+    (do {dec} f)
     (do {dec} n)
   })
 
-  (get f)
+  (inc (get f))
 }
 
 -- functions for use by the compiler only:
