@@ -5,5 +5,4 @@ import io
 
 {:main
   (call (bind 'a' 'b' 'c' 3 {test}))
-  (call (bind 'c' 'b' 'a' 3 {test}))
 }
