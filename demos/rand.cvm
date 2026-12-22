@@ -1,3 +1,4 @@
+import time
 import rand
 import io
 
@@ -7,7 +8,8 @@ you have 5 attempts to guess a random number between 1 and 10.
 
 ")
 
-  (rand.seed ticks)
+  (rand.seed time.ticks)
+
   var n: int (put (inc (mod rand.next 10)) n)
   var correct: bool
 

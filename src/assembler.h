@@ -66,7 +66,7 @@
   X("__putc",  OPCODE_PUTC)              \
   X("__gets",  OPCODE_GETS)              \
                                          \
-  X("ticks",   OPCODE_TICKS)             \
+  X("__ticks", OPCODE_TICKS)             \
                                          \
   X("abort",   OPCODE_ABORT)             \
   X("break",   OPCODE_BREAK)             \

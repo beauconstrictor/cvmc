@@ -16,7 +16,7 @@ syntax keyword cvm_keyword
       \ get put load store at
       \ do doc
       \ break abort assert
-      \ exception exceptions exceptions.nameof
+      \ exception exceptions.nameof
       \ drop-exception raised exception-was exception-name
       \ push-frame drop-frame push-local ref-local
       \ bind call icall
@@ -46,6 +46,8 @@ syntax keyword cvm_builtin
       \
       \ heap.alloc heap.free
       \
+      \ time.ticks
+      \
       \ rand.seed rand.next rand.state
       \
       \ float.neg float.mul float.div float.add float.sub float.put
@@ -67,7 +69,7 @@ syntax keyword cvm_enum
       \ locals.sentinel locals.alloc locals.stop
 
 syntax keyword cvm_std_module
-      \ float heap rand bit str io is
+      \ float heap time rand bit str io is
 
 syntax keyword cvm_constant
       \ float.pi float.e

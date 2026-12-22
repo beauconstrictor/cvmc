@@ -1511,6 +1511,7 @@ char *read_module(Arena *arena, const char *name, const char *from) {
   STD_MODULE(prelude)
   STD_MODULE(limits)
   STD_MODULE(float)
+  STD_MODULE(time)
   STD_MODULE(rand)
   STD_MODULE(heap)
   STD_MODULE(bit)

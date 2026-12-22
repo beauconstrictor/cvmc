@@ -80,6 +80,8 @@ const char *token_colour(const char *text, size_t length,
     "is.digit", "is.lower", "is.upper",
     "is.alpha", "is.alnum", "is.space",
 
+    "time.ticks",
+
     "rand.seed", "rand.next", "rand.state",
 
     "heap.alloc", "heap.free",
@@ -114,7 +116,7 @@ const char *token_colour(const char *text, size_t length,
   };
 
   static const char *const modules[] = {
-    "float", "rand", "heap", "bit", "str", "io", "is"
+    "float", "time", "rand", "heap", "bit", "str", "io", "is"
   };
 
   static const char *const booleans[] = {
