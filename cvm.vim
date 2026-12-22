@@ -54,7 +54,7 @@ syntax keyword cvm_builtin
       \ float.repr float.from-int
 
 syntax keyword cvm_type
-      \ byte byte char bool i8 u8
+      \ byte char bool i8 u8
       \ word int uint i16 u16 ptr func str exceptions locals size-t
       \ float
 

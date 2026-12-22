@@ -25,7 +25,7 @@ enum exceptions: (success, div-zero, root-neg, pow-neg,
 
 enum locals: (sentinel, alloc, stop)
 
-var __exceptions: exceptions
+var __exception: exceptions
 
 var __try-depth: int
 var __reraise: bool
@@ -61,7 +61,7 @@ var __reraise: bool
   var if-err: func (put if-err)
   var block: func (put block)
 
-  var prev-exception: exceptions (put (get __exceptions) prev-exception)
+  var prev-exception: exceptions (put (get __exception) prev-exception)
   var prev-reraise: bool (store (load __reraise) prev-reraise)
 
   drop-exception
@@ -75,7 +75,7 @@ var __reraise: bool
   (if-else raised (get if-err) (get if-no-err))
 
   (if (not (load __reraise)) {
-    (put (get prev-exception) __exceptions)
+    (put (get prev-exception) __exception)
   })
 
   (store (load prev-reraise) __reraise)
@@ -91,11 +91,11 @@ var __reraise: bool
   })
 }
 
-{:raise* <err -- > (put __exceptions) reraise}
-{:raised* < -- exception!=0> (ne (get __exceptions) exceptions.success)}
-{:exception-was* <exception -- was> (eq (get __exceptions))}
-{:drop-exception* < -- exception=0> (put exceptions.success __exceptions)}
-{:exception-name* < -- nameof-exception> (exceptions.nameof (get __exceptions))}
+{:raise* <err -- > (put __exception) reraise}
+{:raised* < -- exception!=0> (ne (get __exception) exceptions.success)}
+{:exception-was* <exception -- was> (eq (get __exception))}
+{:drop-exception* < -- exception=0> (put exceptions.success __exception)}
+{:exception-name* < -- nameof-exception> (exceptions.nameof (get __exception))}
 
 {:assert* <condition msg -- /> <debugger use only> (if-else swap {drop} {abort})}
 
