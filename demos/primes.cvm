@@ -27,9 +27,9 @@ const limit = 2000
     (do {inc} i)
   })
 
-  (io.puts "\n\ncalculated ")
+  (io.puts "\n\ncalculated all primes up to ")
   (io.puti limit)
-  (io.puts " primes in ")
+  (io.puts " in ")
   (io.puti time.check)
   (io.puts " ms:\n")
 
@@ -37,7 +37,7 @@ const limit = 2000
   (put 2 n)
   (put 0 i)
 
-  (while {(lt (get n) limit)} {
+  (times (sub limit 2) {
     (if (not (load (at sieve (width sieve) (get n)))) {
       (io.puti (get n)) (io.putc ' ')
       (do {inc} i)
