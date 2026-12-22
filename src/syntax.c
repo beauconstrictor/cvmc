@@ -29,7 +29,7 @@ const char *token_colour(const char *text, size_t length,
 
   Colours cols) {
   static const char *const loops[] = {
-    "while", "do-while", "forever", "times"
+    "while", "do-while", "forever", "times", "stop"
   };
 
   static const char *const conditionals[] = {
@@ -61,6 +61,7 @@ const char *token_colour(const char *text, size_t length,
 
     "bit.shl", "bit.shr", "bit.not", "bit.and",
     "bit.nand", "bit.or", "bit.nor", "bit.xor",
+    "bit.wise",
 
     "gt", "lt", "ge", "le", "eq", "ne", "ucmp",
     "min", "max", "clamp",
@@ -78,6 +79,8 @@ const char *token_colour(const char *text, size_t length,
 
     "is.digit", "is.lower", "is.upper",
     "is.alpha", "is.alnum", "is.space",
+
+    "rand.seed", "rand.next", "rand.state",
 
     "heap.alloc", "heap.free",
 
@@ -104,13 +107,14 @@ const char *token_colour(const char *text, size_t length,
 
     "locals.sentinel",
     "locals.alloc",
+    "locals.stop",
 
     "float.pi",
     "float.e"
   };
 
   static const char *const modules[] = {
-    "float", "heap", "bit", "str", "io", "is"
+    "float", "rand", "heap", "bit", "str", "io", "is"
   };
 
   static const char *const booleans[] = {

@@ -64,7 +64,7 @@ syntax keyword cvm_enum
       \
       \ exceptions.invalid-float
       \
-      \ locals.sentinel locals.alloc locals.times-stop
+      \ locals.sentinel locals.alloc locals.stop
 
 syntax keyword cvm_std_module
       \ float heap rand bit str io is
