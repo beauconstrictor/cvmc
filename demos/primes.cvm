@@ -5,11 +5,8 @@ const limit = 2000
 
 {:main
   static var sieve[limit]: bool
-  var sqrt_limit: int
   var i: int
   var j: int
-
-  (put (sqrt limit) sqrt_limit)
 
   (io.puts "cvmc/demos - Sieve of Eratosthenes")
 
@@ -17,7 +14,7 @@ const limit = 2000
 
   time.begin
 
-  (while {(le (get i) (get sqrt_limit))} {
+  (times (sub (sqrt limit) 2) {
     (if (not (load (at sieve (width sieve) (get i)))) {
       (put (pow (get i) 2) j)
       (while {(lt (get j) limit)} {
@@ -27,7 +24,6 @@ const limit = 2000
     })
 
     (io.putc '.')
-
     (do {inc} i)
   })
 
