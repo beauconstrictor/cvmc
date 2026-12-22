@@ -80,7 +80,7 @@ const char *token_colour(const char *text, size_t length,
     "is.digit", "is.lower", "is.upper",
     "is.alpha", "is.alnum", "is.space",
 
-    "time.ticks",
+    "time.ticks", "time.begin", "time.check",
 
     "rand.seed", "rand.next", "rand.state",
 
@@ -88,7 +88,7 @@ const char *token_colour(const char *text, size_t length,
 
     "float.neg", "float.mul", "float.div",
     "float.add", "float.sub", "float.put",
-    "float.repr"
+    "float.repr", "float.from-int"
   };
 
   static const char *const types[] = {

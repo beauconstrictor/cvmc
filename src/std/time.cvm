@@ -1,1 +1,6 @@
 {:ticks < -- ms> __ticks}
+
+var start: uint
+
+{:begin < -- >   (put ticks start)}
+{:check < -- ms> (abs (sub ticks (get start)))}

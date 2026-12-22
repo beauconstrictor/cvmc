@@ -1,6 +1,7 @@
+import time
 import io
 
-const limit = 1000
+const limit = 2000
 
 {:main
   static var sieve[limit]: bool
@@ -10,9 +11,11 @@ const limit = 1000
 
   (put (sqrt limit) sqrt_limit)
 
-  (io.puts "calculating primes up to ") (io.puti limit) 
+  (io.puts "cvmc/demos - Sieve of Eratosthenes")
 
   (put 2 i)
+
+  time.begin
 
   (while {(le (get i) (get sqrt_limit))} {
     (if (not (load (at sieve (width sieve) (get i)))) {
@@ -28,14 +31,28 @@ const limit = 1000
     (do {inc} i)
   })
 
-  io.putl
+  (io.puts "\n\ncalculated ")
+  (io.puti limit)
+  (io.puts " primes in ")
+  (io.puti time.check)
+  (io.puts " ms:\n")
 
-  (put 2 i)
+  var n: int
+  (put 2 n)
+  (put 0 i)
 
-  (while {(lt (get i) limit)} {
-    (if (not (load (at sieve (width sieve) (get i)))) {
-      (io.puti (get i)) io.putl
+  (while {(lt (get n) limit)} {
+    (if (not (load (at sieve (width sieve) (get n)))) {
+      (io.puti (get n)) (io.putc ' ')
+      (do {inc} i)
     })
-    (do {inc} i)
+
+    (do {inc} n)
+    (if (eq (mod (get i) 15) 0) {
+      io.putl
+      (put 1 i)
+    })
   })
+
+  io.putl
 }

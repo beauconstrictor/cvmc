@@ -108,6 +108,8 @@ const __zero = 0
   var b: ptr<float> (put b)
   var a: ptr<float> (put a)
 
+  var res: float
+
   (norm (get a))
   (norm (get b))
 
@@ -189,4 +191,13 @@ const __zero = 0
   (float.neg neg-b)
 
   (float.add (get a) neg-b (get c))
+}
+
+{:from-int <n *f -- >
+  var f: ptr<float> (put f)
+
+  (put (get f) float.mantissa)
+  (put 0 (get f) float.exponent)
+
+  (__shift-mantissa (get f))
 }

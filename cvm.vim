@@ -46,12 +46,12 @@ syntax keyword cvm_builtin
       \
       \ heap.alloc heap.free
       \
-      \ time.ticks
+      \ time.ticks time.begin time.check
       \
       \ rand.seed rand.next rand.state
       \
       \ float.neg float.mul float.div float.add float.sub float.put
-      \ float.repr
+      \ float.repr float.from-int
 
 syntax keyword cvm_type
       \ byte byte char bool i8 u8
