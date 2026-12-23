@@ -169,7 +169,7 @@ bool lexer(const char *s, const char *path, Tokens *toks, Error *error) {
     } while (false)
 
   #define SPECIAL_WORD(name, kind) \
-      if (strncmp(s, name " ", sizeof(name)) == 0) { \
+      if (start == s && strncmp(s, name " ", sizeof(name)) == 0) { \
         s += sizeof(name); \
         FLUSH_TOK(kind); \
         toks->items[toks->count-1].length -= 1; /* remove the space */ \

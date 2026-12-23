@@ -1136,11 +1136,13 @@ bool destruct(Arena *arena, Tokens *toks, Symbols *syms,
         .kind = TOKEN_LBRACE,
         .start = "{",
         .length = 1,
+        .location = tok.location,
       })) return false;
       if (!insert_token(toks, i++, (Token) {
         .kind = TOKEN_DEFINITION,
         .start = field_name,
         .length = strlen(field_name),
+        .location = tok.location,
       })) return false;
 
       if (total_size > 0) {
@@ -1148,11 +1150,13 @@ bool destruct(Arena *arena, Tokens *toks, Symbols *syms,
           .kind = TOKEN_NUMBER,
           .start = offset,
           .length = strlen(offset),
+          .location = tok.location,
         })) return false;
         if (!insert_token(toks, i++, (Token) {
           .kind = TOKEN_WORD,
           .start = "add",
           .length = 3,
+          .location = tok.location,
         })) return false;
       }
 
@@ -1160,6 +1164,7 @@ bool destruct(Arena *arena, Tokens *toks, Symbols *syms,
         .kind = TOKEN_RBRACE,
         .start = "}",
         .length = 1,
+        .location = tok.location,
       })) return false;
 
       total_size += size;
