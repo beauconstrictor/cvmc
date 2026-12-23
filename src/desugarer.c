@@ -821,7 +821,7 @@ bool deenumerate(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
     if (tok.kind != TOKEN_ENUM && tok.kind != TOKEN_EXTEND) continue;
 
     if (nesting > 0)
-      GIVE_ERROR("struct definitions are not allowed inside functions", tok);
+      GIVE_ERROR("enum definitions are not allowed inside functions", tok);
 
     if (toks->count < i + 4
         || toks->items[i+1].kind != TOKEN_WORD
