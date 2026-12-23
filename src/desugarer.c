@@ -917,11 +917,11 @@ bool deenumerate(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
   for (size_t i = 0; i < enums_indexes.count; i++) {
     #define MAKE_TOK(type, lexeme, len) \
       do { \
-        append_token((Token) { \
+        if (!append_token((Token) { \
           .kind = TOKEN_##type, \
           .start = lexeme, \
           .length = len, \
-        }, toks); \
+        }, toks)) return false; \
       } while (false)
     #define MAKE_TOK_LITERAL(type, lexeme) MAKE_TOK(type, lexeme, (sizeof(lexeme)-1))
 
