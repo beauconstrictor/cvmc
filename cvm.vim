@@ -4,7 +4,7 @@ setlocal iskeyword+=-
 setlocal iskeyword+=.
 
 syntax keyword cvm_loop
-      \ while do-while forever times stop
+      \ while do-while forever range times stop
 
 syntax keyword cvm_if
       \ if unless if-else try catch raise reraise ignore

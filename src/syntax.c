@@ -29,7 +29,7 @@ const char *token_colour(const char *text, size_t length,
 
   Colours cols) {
   static const char *const loops[] = {
-    "while", "do-while", "forever", "times", "stop"
+    "while", "do-while", "forever", "range", "times", "stop"
   };
 
   static const char *const conditionals[] = {

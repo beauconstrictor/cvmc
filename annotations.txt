@@ -15,7 +15,7 @@ after a function definition name:
   stack, and might return, or might not.
 - <*a b *c -- a *b c> asterisks indicate that an argument is a
   pointer, usually to a struct or other wide value, which cannot be
-  passed in on the data stack
+  passed in on the data stack. a *? means it may be null.
 - if a function takes no arguments or returns no arguments, a space
   should still be placed on the corresponding side of the
   double-dash, i.e. < -- > and not <-->

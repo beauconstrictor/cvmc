@@ -5,18 +5,16 @@ const limit = 2000
 
 {:main
   static var sieve[limit]: bool
-  var i: int
-  var j: int
 
   (io.puts "cvmc/demos - Sieve of Eratosthenes")
 
-  (put 2 i)
-
   time.begin
 
-  (times (sub (sqrt limit) 2) {
+  var i: int
+
+  (range i 2 (sqrt limit) {
     (if (not (load (at sieve (width sieve) (get i)))) {
-      (put (pow (get i) 2) j)
+      var j: int (put (pow (get i) 2) j)
       (while {(lt (get j) limit)} {
         (store true (at sieve (width sieve) (get j)))
         (do {(add (get i))} j)
@@ -24,29 +22,25 @@ const limit = 2000
     })
 
     (io.putc '.')
-    (do {inc} i)
   })
 
-  (io.puts "\n\ncalculated all primes up to ")
+  (io.puts "\n\ncalculated all primes less than ")
   (io.puti limit)
   (io.puts " in ")
   (io.puti time.check)
   (io.puts " ms:\n")
 
   var n: int
-  (put 2 n)
-  (put 0 i)
 
-  (times (sub limit 2) {
-    (if (not (load (at sieve (width sieve) (get n)))) {
-      (io.puti (get n)) (io.putc ' ')
-      (do {inc} i)
+  (range i 2 limit {
+    (if (not (load (at sieve (width sieve) (get i)))) {
+      (io.puti (get i)) (io.putc ' ')
+      (do {inc} n)
     })
 
-    (do {inc} n)
-    (if (eq (mod (get i) 15) 0) {
+    (if (eq (mod (get n) 15) 0) {
       io.putl
-      (put 1 i)
+      (put 1 n)
     })
   })
 

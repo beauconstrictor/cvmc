@@ -163,11 +163,10 @@ const __zero = 0
       var m-a: int (put (get (get a) float.mantissa) m-a)
       var m-b: int (put (get (get b) float.mantissa) m-b)
 
-      (times (sub (get e) (get (get a) float.exponent)) {
+      (times null (sub (get e) (get (get a) float.exponent)) {
         (do {(div 10)} m-a)
       })
-
-      (times (sub (get e) (get (get b) float.exponent)) {
+      (times null (sub (get e) (get (get b) float.exponent)) {
         (do {(div 10)} m-b)
       })
 

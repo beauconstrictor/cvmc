@@ -1,18 +1,15 @@
 import io
 
-{:fib <a b -- b a+b>
+{:fib-next <a b -- b a+b>
   dup rot add
 }
 
 {:main
-  var i: int
-
   0
   1
 
-  (while {(lt (get i) 24)} {
+  (times null 24 {
     (io.puti over) io.putl
-    fib
-    (do {inc} i)
+    fib-next
   })
 }

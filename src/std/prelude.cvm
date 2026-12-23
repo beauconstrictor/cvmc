@@ -38,18 +38,27 @@ var __reraise: bool
 {:forever* <body -- /> (while (swap {true}))}
 {:icall <*func(...) -- (...)> get call}
 
-{:times <times block -- >
-  var b: func (put b)
-  var t: int (put t)
-  var i: int
+{:range <*?counter start exclusive-end block -- >
+  var block: func (put block)
+  var end: int (put end)
+  var i: int (put i)
+  var counter: ptr<int> (put counter)
 
   (push-local locals.stop bool)
 
-  (while {(and (lt (get i) (get t))
+  (while {(and (lt (get i) (get end))
                (not (load (ref-local locals.stop))))} {
-    (icall b)
+    (if (get counter) {(put (get i) (get counter))})
+    (icall block)
     (do {inc} i)
   })
+}
+
+{:times <*?counter count block -- >
+  var block: func (put block)
+  var count: func (put count)
+  var counter: func (put counter)
+  (range (get counter) 0 (get count) (get block))
 }
 
 {:stop

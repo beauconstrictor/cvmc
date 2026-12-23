@@ -13,7 +13,7 @@ you have 5 attempts to guess a random number between 1 and 10.
   var n: int (put (inc (mod rand.next 10)) n)
   var correct: bool
 
-  (times 5 {
+  (times null 5 {
     var buf[256]: char
     (io.puts "your guess [between 1-10]: ")
     (io.gets buf (size buf))
