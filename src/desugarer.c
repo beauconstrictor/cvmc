@@ -8,12 +8,12 @@
  * 6.       detypification: replace all type declarations with structs
  * 7.          destruction: replace all struct statements with consts and definitions
  * 8.   deparenthesisation: convert prefix expressions to postfix
- * 2.          deinclusion: create definitions for all included fuiles
- * 9.     deliteralisation: convert wide literals to blocks containing immediate bytes
- * 10.  dereflectification: evaluate compile-time reflection expressions
- * 11.     deglobalisation: statically allocate spaces for global variables
- * 12.      delocalisation: introduce stack frames for local variables
- * 13.   deanonymification:  extract nested anonymous blocks into the global scope
+ * 9.          deinclusion: create definitions for all included fuiles
+ * 10.     deliteralisation: convert wide literals to blocks containing immediate bytes
+ * 11.  dereflectification: evaluate compile-time reflection expressions
+ * 12.     deglobalisation: statically allocate spaces for global variables
+ * 13.      delocalisation: introduce stack frames for local variables
+ * 14.   deanonymification:  extract nested anonymous blocks into the global scope
  */
 
 #include <stdio.h>
