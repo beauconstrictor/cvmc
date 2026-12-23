@@ -37,7 +37,7 @@ clean:
 run: $(TARGET)
 	ASAN_SYMBOLIZER_PATH=/usr/bin/llvm-symbolizer \
 	ASAN_OPTIONS=symbolize=1:fast_unwind_on_malloc=0 \
-	$(TARGET) -r demos/rand.cvm
+	$(TARGET) -r demos/fibonacci.cvm
 
 PHONY: test
 test: $(TARGET) | build

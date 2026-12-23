@@ -600,5 +600,13 @@ bool simulate(Arena *arena, const char *s, Symbols *syms,
     }
   }
 
+  if (dstack.head > 0) {
+    Colours cols = get_colours();
+    fprintf(stderr,
+        "%s%scvmc: %s%zu values remained on stack at program exit\n",
+        cols.red, cols.bold, cols.reset, dstack.head);
+    return false;
+  }
+
   return true;
 }
