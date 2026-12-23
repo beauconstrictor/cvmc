@@ -108,13 +108,13 @@ var __reraise: bool
 
 {:assert* <condition msg -- /> <debugger use only> (if-else swap {drop} {abort})}
 
-{:norm* <a -- not not a>  (if-else {true} {false})}
-{:not*  <a -- not a>      (if-else {false} {true})}
-{:and*  <a b -- a and b>  (eq (add (norm (norm swap) 2)))}
-{:or*   <a b -- a or b>   (gt (add (norm (norm swap) 0)))}
-{:xor*  <a b -- a xor b>  (eq (add norm (norm swap)) 1)}
+{:norm* <a -- not not a> (if-else {true} {false})}
+{:not* <a -- not a>      (if-else {false} {true})}
+{:and* <a b -- a or b> (eq (add (norm (norm swap))) 2)}
+{:or* <a b -- a or b>   (gt (add (norm (norm swap))) 0)}
+{:xor* <a b -- a xor b> (eq (add norm (norm swap)) 1)}
 {:nand* <a b -- a nand b> (not and)}
-{:nor*  <a b -- a nor b>  (not or)}
+{:nor* <a b -- a nor b>   (not or)}
 
 {:eq* <a b -- a == b> sub (if-else {false} {true})}
 {:ne* <a b -- a != b> sub (if-else {true} {false})}
@@ -140,6 +140,9 @@ var __reraise: bool
 {:nip* <a b -- b> (drop swap)}
 {:tuck* <a b -- b a b> (over swap)}
 
+{:dec* <n -- n-1> (sub 1)}
+{:inc* <n -- n+1> (add 1)}
+
 {:min* <a b -- min(a b)> (if-else (gt over over) {nip} {drop})}
 {:max* <a b -- max(a b)> (if-else (gt over over) {drop} {nip})}
 {:clamp* <a lo hi -- a'> (max (min rot))}
@@ -147,9 +150,6 @@ var __reraise: bool
 {:neg* <n -- -n> (sub (swap 0))}
 {:add* neg sub}
 {:abs* <n -- |n|> (if (lt dup 0) {neg})}
-
-{:dec* <n -- n-1> (sub 1)}
-{:inc* <n -- n+1> (add 1)}
 
 {:sgn* <n -- n'> 
   (if (ne dup 0) {
