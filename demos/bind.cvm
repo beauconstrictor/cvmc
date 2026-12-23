@@ -4,20 +4,24 @@ import io
 {:main
   var buf[256]: char
 
-  (io.puts "cvmc/demos - Runtime Function Binding\n")
-  (io.puts "multiplier? ")
+  (io.puts "cvmc/demos - Runtime Function Binding
+
+This program creates a function, at runtime that multiplies a number by a constant, k.\n")
+
+  (io.puts "k  = ")
   (io.gets buf (size buf))
+  io.putl
 
   var multiplier: func<n -- k*n>
   (put (bind (nip (io.geti buf)) 1 {mul}) multiplier)
 
   (forever {
-    (io.puts "n? ")
+    (io.puts "n  = ")
     (io.gets buf (size buf))
 
     var n: int (put (nip (io.geti buf)) n)
 
     (icall (multiplier (get n)))
-    (io.puts "= ") (io.puti) io.putl
+    (io.puts "kn = ") (io.puti) io.putl
   })
 }

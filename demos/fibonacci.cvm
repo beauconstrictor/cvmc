@@ -12,4 +12,6 @@ import io
     (io.puti over) io.putl
     fib-next
   })
+
+  drop drop
 }

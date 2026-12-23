@@ -22,7 +22,7 @@ you have 5 attempts to guess a random number between 1 and 10.
 
     (if-else (eq dup (get n)) {
       (store true correct)
-      stop
+      drop stop
     } {
       (if-else (lt (get n)) {
         (io.puts "wrong, too low!\n")
