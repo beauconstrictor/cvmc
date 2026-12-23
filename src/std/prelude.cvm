@@ -110,8 +110,8 @@ var __reraise: bool
 
 {:norm* <a -- not not a> (if-else {true} {false})}
 {:not* <a -- not a>      (if-else {false} {true})}
-{:and* <a b -- a or b> (eq (add (norm (norm swap))) 2)}
-{:or* <a b -- a or b>   (gt (add (norm (norm swap))) 0)}
+{:and* <a b -- a or b>  (eq (add norm (norm swap)) 2)}
+{:or* <a b -- a or b>   (gt (add norm (norm swap)) 0)}
 {:xor* <a b -- a xor b> (eq (add norm (norm swap)) 1)}
 {:nand* <a b -- a nand b> (not and)}
 {:nor* <a b -- a nor b>   (not or)}
