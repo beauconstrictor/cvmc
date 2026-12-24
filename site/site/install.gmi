@@ -1,0 +1,28 @@
+# Install CVMC
+
+## Release binaries
+
+=> https://github.com/beauconstrictor/cvmc/releases/latest/download/cvmc-linux-x86_64 Linux x86-64
+
+## Building from source
+
+If your platform does not have a release binary, then you will need to build from source. Luckily, CVMC has a very small codebase and minimal dependencies, so it compiles quickly and easily.
+
+First, you will need to install these packages:
+
+* Git
+* Clang
+* Make
+* XXD (usually packaged with Vim)
+
+Then, just run these commands:
+
+```
+$ git clone https://github.com/beauconstrictor/cvmc
+$ cd cvmc/
+$ make
+```
+
+If you use Vim, there is also a syntax highlighter included in the repo, called 'cvm.vim'.
+
+Compilation has not been verified outside of POSIX systems so, if you are building on Windows, it may be wise to build under MSYS2 (this is tested to work correctly).
