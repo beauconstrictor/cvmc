@@ -62,7 +62,7 @@ var __reraise: bool
 }
 
 {:stop
-  (store true (ref-local locals.stop))
+  (set (ref-local locals.stop))
 }
 
 {:__getc <buf -- after c> (load dup) swap inc swap}
@@ -105,7 +105,7 @@ var __reraise: bool
 {:ignore* <block -- > (catch {})}
 
 {:reraise* < -- >
-  (store true __reraise)
+  (set __reraise)
   (if (and (eq (get __try-depth) 0) raised) {
     (abort exception-name)
   })
@@ -146,6 +146,9 @@ var __reraise: bool
   })
   drop
 }
+
+{:set <addr -- > (store true swap)}
+{:unset <addr -- > (store false swap)}
 
 {:swap* <a b -- b a> dup rot rot drop}
 {:over* <a b -- a b a> swap dup rot swap}
@@ -331,13 +334,13 @@ var __locals-len: int
   static var searching: bool
   static var i: int
 
-  (store true searching)
+  (set searching)
   (put (dec (get __locals-len)) i)
 
   (while {(and (ge (get i) 3) (load searching))} {
     (if-else (eq (get (add __locals (dec (get i)))) locals.sentinel) {
       (put (sub (get i) 3) __locals-len)
-      (store false searching)
+      (unset searching)
     } {
       (do {(sub 4)} i)
       (do {(sub (get (add __locals (inc (get i)))))} i)
@@ -354,7 +357,7 @@ var __locals-len: int
   (put target)
 
   (put (dec (get __locals-len)) i)
-  (store true searching)
+  (set searching)
 
   (while {(and (ge (get i) 3) (load searching))} {
     (put (get (add __locals (dec (get i)))) uid)
@@ -362,7 +365,7 @@ var __locals-len: int
     (do {(sub (get (add __locals (inc (get i)))))} i)
 
     (if-else (lt (inc (get i)) 0) {
-      (store false searching)
+      (unset searching)
     } {
       (if (eq (get uid) (get target)) {
         (add __locals (inc (get i)))

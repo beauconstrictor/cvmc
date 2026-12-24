@@ -16,7 +16,7 @@ const limit = 1000
     (if (not (load (at sieve (width sieve) (get i)))) {
       var j: int (put (pow (get i) 2) j)
       (while {(get j) (lt limit)} {
-        (store true (at sieve (width sieve) (get j)))
+        (set (at sieve (width sieve) (get j)))
         (do {(add (get i))} j)
       })
     })

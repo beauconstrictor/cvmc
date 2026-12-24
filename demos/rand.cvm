@@ -21,7 +21,7 @@ you have 5 attempts to guess a random number between 1 and 10.
     (nip (io.geti buf))
 
     (if-else dup (eq (get n)) {
-      (store true correct)
+      (set correct)
       drop stop
     } {
       (if-else (lt (get n)) {

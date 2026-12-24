@@ -8,12 +8,12 @@ import io
 
     (if (get i) (mod 3) (eq 0) {
       (io.puts "Fizz")
-      (store true fizzbuzzed)
+      (set fizzbuzzed)
     })
 
     (if (get i) (mod 5) (eq 0) {
       (io.puts "Buzz")
-      (store true fizzbuzzed)
+      (set fizzbuzzed)
     })
 
     (if (not (load fizzbuzzed)) {

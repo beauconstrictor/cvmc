@@ -40,7 +40,7 @@
 
   (if (eq (load dup) '-') {
     (store (not (__isdigit (load (inc dup)))) is-hyphen)
-    (store true is-neg)
+    (set is-neg)
     inc
   })
 
@@ -156,7 +156,7 @@
   var is-neg: bool
 
   (if (eq (load (get s)) '-') {
-    (store true is-neg)
+    (set is-neg)
     (do {inc} s)
   })
 
@@ -178,7 +178,7 @@
                   (not (get padding))) {
       (store (load c) (add mantissa (get digits)))
     } {
-      (store true padding)
+      (set padding)
       (store '0' (add mantissa (get digits)))
     })
 
@@ -205,7 +205,7 @@
 
   (put (sub (get i) 5) (get f) float.exponent)
 
-  (store false found-point)
+  (unset found-point)
 
   (put 0 i)
 
@@ -218,7 +218,7 @@
              (not (load found-point))))
   } {
     (if (eq (load c) '.') {
-      (store true found-point)
+      (set found-point)
     })
     (do {inc} i)
   })

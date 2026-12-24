@@ -13,7 +13,7 @@ syntax keyword cvm_keyword
       \ width size len
       \ var const enum extend struct type static
       \ import require include as
-      \ get put load store at
+      \ get put load store at set unset
       \ do doc
       \ break abort assert
       \ exception exceptions.nameof

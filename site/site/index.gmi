@@ -64,11 +64,7 @@ you have 5 attempts to guess a random number between 1 and 10.
     (nip (io.geti buf))
 
     (if-else (eq dup (get n)) {
-      -- previously, we used 'get' and 'put' so read and write
-      -- variables. those functions are specifically designed
-      -- for 16-bit values. since booleans are only a single
-      -- byte, you must use 'store' and 'load' instead.
-      (store true correct)
+      (set correct)
       -- 'stop' tells times to exit the loop once this iteration 
       -- finishes. it does NOT break from the loop immediately.
       drop stop
@@ -81,6 +77,10 @@ you have 5 attempts to guess a random number between 1 and 10.
     })
   })
 
+  -- previously, we used 'get' and 'put' so read and write
+  -- variables. those functions are specifically designed
+  -- for 16-bit values. since booleans are only a single
+  -- byte, you must use 'store' and 'load' instead.
   (if-else (load correct) {
     (io.puts "correct, well done!\n")
   } {
