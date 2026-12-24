@@ -234,7 +234,7 @@ int main(int argc, char **argv) {
         (sym.length == 6 && !memcmp(sym.name, "locals", 6)))
       continue;
 
-    if (sym.value < 0x00 | sym.value > 0xff)
+    if (sym.value < 0x00 || sym.value > 0xff)
       cli_error("opcodes for custom instructions must be in the range 0x00-0xff", argv[0]);
     bool redefined;
     append_symbol(sym, &custom_opcodes, &redefined);
