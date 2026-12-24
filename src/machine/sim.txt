@@ -1,8 +1,8 @@
-locals = 0400
-heap   = 2000
+locals = 2000
+heap   = 4000
 
-code = 0800 3fff
-data = 4000 6fff
+data = 0100 7fff
+code = 8000 ffff
 
 __ticks = 10
 abort = 11
