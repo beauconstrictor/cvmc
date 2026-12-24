@@ -23,6 +23,7 @@ CVM is a low-level, untyped, concatenative programming language designed for res
 
 * There are only a few syntactic constructs which compose naturally, namely: structs, enums, variables & functions.
 * There is no distinction in the syntax between variable references, function calls and type reflections, allowing them to be used almost interchangeably.
+* THe CVM bytecode ISA isn't set in stone, and different implementations can implement more or less instructions, while the compiler falls back gracefully to software implementations. You can even define custom instructions to interface with custom hardware features.
 
 ## A simple example
 
