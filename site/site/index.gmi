@@ -3,11 +3,11 @@
 CVM is a low-level, untyped, concatenative programming language designed for resource-constrained systems. Its minimal execution model, ease of implementation, and extensible language constructs make it particularly suited to homebrew computers and other ad-hoc targets.
 
 => https://example.com Install CVMC, the CVM compiler
-=> https://example.com Read the docs
+=> /docs/ Read the docs
 
 ### Explicit
 
-* The syntax makes normally implicit (yet costly on limited hardware) operations, like variable lookup, memory management and stack operations, explicit.
+* The syntax makes normally implicit (yet costly on limited hardware) operations, like variable lookup, memory management and stack manipulation, explicit.
 * There is no runtime whatsoever, so there is nothing in the background, chewing through CPU cycles, besides your own code.
 * Function bodies consist entirely of calls to functions, giving your code a one-to-one correspondence with the binary it compiles to.
 * Functions can declare their dependencies rather than importing them directly, forcing consumers to acknowledge and consider the cost of taking them on.

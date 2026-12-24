@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CVM Programming Language</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+
+    <style>
+        header {
+            background-color: #252422;
+        }
+
+        .header-content a {
+            color: #a89984;
+            font-family: sans-serif;
+        }
+
+        body {
+            background-color: #282724;
+            color: #e9cd96;
+        }
+
+        article pre {
+            scrollbar-color: #a89984;
+            color: #f3cc62;
+        }
+
+        article p, article pre, article a, article li {
+            margin-left: 20px;
+        }
+
+        article a {
+            text-decoration: none;
+            color: #fff7e6;
+            font-weight: 600;
+        }
+
+        article a:visited {
+            font-weight: 200;
+        }
+
+        article a::before, article li::before {
+            content: "> ";
+            display: block;
+            height: 0;
+            position: relative;
+            right: 2ch;
+            font-weight: 900;
+        }
+
+        article a::before {
+            content: "> ";
+            color: #458588;
+        }
+
+        article li::before {
+            content: "* ";
+            color: #f3cc62;
+        }
+
+        article li {
+            list-style: none;
+        }
+
+        article a:visited {
+            color: #b16286;
+        }
+
+        h1,h2,h3 {
+          color: #fff7e6;
+        }
+
+        :root {
+            font-size: 15px;
+        }
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+        }
+
+        ::selection {
+            background: #d65d0e;
+            color: #282828;
+        }
+
+        article {
+            max-width: 70ch;
+            padding: 30px;
+
+            margin: auto;
+
+            font-family: monospace;
+
+            padding-top: 60px;
+            padding-bottom: 200px;
+        }
+
+        article p,
+        article li {
+            line-height: 1.7rem;
+            font-size: 1.1rem;
+        }
+
+        article ul {
+            padding: 7px;
+        }
+
+        article h1 {
+            font-size: 2rem;
+            padding-bottom: 10px;
+        }
+
+        article h2 {
+            font-size: 1.7rem;
+        }
+
+        article pre {
+            font-size: 0.9rem;
+            padding: 20px 0;
+            overflow-x: auto;
+        }
+
+        article a {
+            display: block;
+            cursor: pointer;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+
+        header {
+            width: 100%;
+            height: 80px;
+        }
+
+        .header-content {
+            height: 40px;
+            line-height: 40px;
+            position: relative;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            max-width: 70ch;
+        }
+
+        .icon {
+            display: inline;
+            image-rendering: crisp-edges;
+        }
+
+        .header-content a {
+            font-size: 1.6rem;
+            text-transform: uppercase;
+            text-decoration: none;
+            float: right;
+        }
+
+        body.js-disabled .header-content a {
+            text-align: center;
+            float: inherit;
+            width: 100%;
+            display: block;
+        }
+
+        @media screen and (max-width: 90ch) {
+            .header-content {
+                max-width: calc(70ch - 250px);
+            }
+        }
+
+        small {
+          opacity: 0.3;
+          position: relative;
+          top: 100px;
+        }
+
+        pre[data-caption="cvm"] {
+          padding: 20px;
+          border-radius: 4px;
+        }
+
+        .hljs {
+            color: #ebdbb2;
+            background: #282828;
+        }
+
+        .hljs-keyword {
+            color: #fb4934;
+        }
+
+        .hljs-built_in,
+        .hljs-title.function {
+            color: #fabd2f;
+        }
+
+        .hljs-type {
+            color: #83a598;
+        }
+
+        .hljs-constant,
+        .hljs-literal {
+            color: #d3869b;
+        }
+
+        .hljs-comment {
+            color: #928374;
+            font-style: italic;
+        }
+
+        .hljs-string {
+            color: #b8bb26;
+        }
+
+        .hljs-char.escape {
+            color: #fe8019;
+        }
+
+        .hljs-number {
+            color: #d3869b;
+        }
+
+        .hljs-invalid {
+            color: #fb4934;
+        }
+    </style>
+  </head>
+
+  <body class="js-disabled">
+    <header>
+        <div class="header-content">
+            <a href="$(ROOT)">CVM</a>
+        </div>
+    </header>
+
+    <article>
+        <h1>CVM in 5 minutes</h1><pre data-caption="cvm">
+--        --
+-- basics --
+--        --
+
+-- single-lines comments start with a double hyphen
+
+< multi-line comments are delimited with angled-brackets, and can
+  be nested. multi-line comments are usually used for annotations,
+  as in ptr<int>, or {:add <a b -- a+b>}. >
+
+-- create variables with var.
+var a: int
+
+-- create constants with const. consts do not require a memory
+-- lookup, but cannot change at runtime.
+const x = 5
+
+--       --
+-- types --
+--       --
+
+-- 'type' can be used to create new types, or to alias existing
+-- types.
+
+type number: 2
+-- or: type number: int
+
+-- it can also be used to create types that are arrays of existing
+-- types. for instance, number could also be defined like this:
+
+types othernumber[2]: byte
+
+-- 'enum' is used to create new integer-sized types (2 bytes)
+-- based on named constants.
+enum fruit: (apple, banana, orange, pear)
+
+-- this is essentially the same as writing:
+const fruit.apple  = 0
+const fruit.banana = 1
+const fruit.orange = 2
+const fruit.pear   = 3
+
+-- enums can also be extended
+
+</pre>
+
+        <center>
+          <small>Last modified at 13:04 on 24 December 2026</small>
+        </center>
+    </article>
+
+    <script>
+        const darkColours = [
+            "#fb4934",
+            "#b8bb26",
+            "#fabd2f",
+            "#83a598",
+            "#d3869b",
+            "#8ec07c",
+            "#d65d0e",
+        ];
+        const darkBg = "#252422";
+
+        const size = 40;
+        const cells = 5;
+
+        function hashString(str) {
+            let hash = 2166136261;
+            for (let i = 0; i < str.length; i++) {
+                hash ^= str.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+            return hash >>> 0;
+        }
+
+        function mulberry32(a) {
+            return function () {
+                a |= 0;
+                a = a + 0x6D2B79F5 | 0;
+                let t = Math.imul(a ^ a >>> 15, 1 | a);
+                t ^= t + Math.imul(t ^ t >>> 7, 61 | t);
+                return ((t ^ t >>> 14) >>> 0) / 4294967296;
+            };
+        }
+
+        function createIdenticon(bg, colours, seed) {
+            const seedHash = hashString(seed);
+            const rand = mulberry32(seedHash);
+
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d");
+
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, size, size);
+
+            const cellSize = size / cells;
+            const half = Math.ceil(cells / 2);
+
+            const columnColors = Array.from({ length: half }, () =>
+                colours[Math.floor(rand() * colours.length)]
+            );
+
+            for (let y = 0; y < cells; y++) {
+                for (let x = 0; x < half; x++) {
+                    if (rand() > 0.5) {
+                        const mirrorX = cells - x - 1;
+
+                        ctx.fillStyle = columnColors[x];
+
+                        ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+                        ctx.fillRect(mirrorX * cellSize, y * cellSize, cellSize, cellSize);
+                    }
+                }
+            }
+
+            return canvas;
+        }
+
+        function setFavicon(canvas) {
+            const faviconURL = canvas.toDataURL('image/png');
+
+            let link = document.querySelector("link[rel~='icon']");
+            if (!link) {
+                link = document.createElement('link');
+                link.rel = 'icon';
+                document.head.appendChild(link);
+            }
+
+            link.href = faviconURL;
+        }
+
+        function drawIdenticon(bg, colours) {
+            const existingIdenticon = document.querySelector(".icon");
+            if (existingIdenticon) {
+                existingIdenticon.remove();
+            }
+
+            const hostnameFull = `${location.hostname}:${location.port}`;
+            const identicon = createIdenticon(bg, colours, hostnameFull);
+            identicon.classList.add("icon");
+            const iconContainer = document.querySelector(".header-content");
+            document.body.classList.remove("js-disabled");
+            iconContainer.insertAdjacentElement("afterbegin", identicon);
+
+            setFavicon(identicon);
+        }
+
+        drawIdenticon(darkBg, darkColours);
+
+        const header = document.querySelector("header");
+        header.addEventListener("click", () => location.href = "$(ROOT)");
+        header.style.cursor = "pointer";
+
+
+        const groups = {
+            cvm_loop: `while do-while forever range times stop`,
+            cvm_if: `if unless if-else try catch raise reraise ignore`,
+            cvm_keyword: `width size len var const enum extend struct type static import require include as get put load store at do doc break abort assert exception exceptions.nameof drop-exception raised exception-was exception-name push-frame drop-frame push-local ref-local bind call icall`,
+            cvm_builtin: `neg abs sgn set-sgn add sub inc dec mul div-mod div mod udiv-mod udiv umod pow sqrt nroot memset bit.shl bit.shr bit.not bit.wise bit.and bit.nand bit.or bit.nor bit.xor gt lt ge le eq ne ucmp min max clamp not and nand or nor xor dup drop swap over rot nip tuck alloc io.putc io.puti io.putu io.puts io.putl io.putb io.putf io.gets io.getc io.geti io.getf str.len str.end str.cpy str.cmp is.digit is.lower is.upper is.alpha is.alnum is.space heap.alloc heap.free time.ticks time.begin time.check rand.seed rand.next rand.state float.neg float.mul float.div float.add float.sub float.put float.repr float.from-int`,
+            cvm_type: `byte char bool i8 u8 word int uint i16 u16 ptr func str exceptions locals size-t float`,
+            cvm_enum: `exceptions.success exceptions.div-zero exceptions.root-neg exceptions.pow-neg exceptions.not-implemented exceptions.no-mem exceptions.invalid-float locals.sentinel locals.alloc locals.stop`,
+            cvm_std_module: `float heap time rand bit str io is`,
+            cvm_constant: `float.pi float.e`,
+            cvm_bool: `true false`,
+            cvm_null: `null`,
+          };
+
+          function tokenMode(scope, words) {
+            const alternatives = words
+              .trim()
+              .split(/\s+/)
+              .sort((a, b) => b.length - a.length)
+              .map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+              .join("|");
+
+            return {
+              scope,
+              match: new RegExp(`(?<![\\w.-])(?:${alternatives})(?![\\w.-])`),
+            };
+          }
+
+          hljs.registerLanguage("cvm", (hljs) => ({
+            contains: [
+              hljs.COMMENT("--", "$"),
+              { scope: "comment", begin: /</, end: />/ },
+              {
+                scope: "string",
+                begin: /"/,
+                end: /"/,
+                contains: [{ scope: "char.escape", match: /\\./ }],
+              },
+              {
+                scope: "string",
+                begin: /'/,
+                end: /'/,
+                contains: [{ scope: "char.escape", match: /\\./ }],
+              },
+              { scope: "number", match: /\b-?\d+(?:\.\d+)?\b/ },
+              { scope: "title.function", match: /(?<=\{:)[a-zA-Z0-9_.-]+/ },
+              { scope: "invalid", match: /__[a-zA-Z0-9_-]*/ },
+              tokenMode("keyword", groups.cvm_loop),
+              tokenMode("keyword", groups.cvm_if),
+              tokenMode("keyword", groups.cvm_keyword),
+              tokenMode("built_in", groups.cvm_builtin),
+              tokenMode("type", groups.cvm_type),
+              tokenMode("type", groups.cvm_std_module),
+              tokenMode("constant", groups.cvm_enum),
+              tokenMode("constant", groups.cvm_constant),
+              tokenMode("literal", groups.cvm_bool),
+              tokenMode("constant", groups.cvm_null),
+            ],
+          }));
+
+          document
+            .querySelectorAll('pre[data-caption="cvm"]')
+            .forEach((pre) => {
+              pre.classList.add("language-cvm");
+              hljs.highlightElement(pre);
+            });
+    </script>
+  </body>
+
+</html>

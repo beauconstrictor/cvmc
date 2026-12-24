@@ -1,0 +1,120 @@
+# CVM in 5 minutes
+
+```cvm
+
+--        --
+-- basics --
+--        --
+
+-- single-lines comments start with a double hyphen
+
+< multi-line comments are delimited with angled-brackets, and can
+  be nested. multi-line comments are usually used for annotations,
+  as in ptr<int>, or {:add <a b -- a+b>}. >
+
+-- commas can be used anywhere in a program to make separation more
+-- visually obvious, and are treated as whitespace.
+
+-- create variables with var.
+var a: int
+
+-- create constants with const. consts do not require a memory
+-- lookup, but cannot change at runtime.
+const x = 5
+
+--       --
+-- types --
+--       --
+
+-- 'type' can be used to create new types, or to alias existing
+-- types.
+
+type number: 2 -- here, 2 indicates the size, in bytes, of the new
+               -- type. you rarely specify sizes exactly, and instead
+               -- create types in terms of other types.
+-- or: type number: int
+
+-- it can also be used to create types that are arrays of existing
+-- types. for instance, number could also be defined like this:
+
+type othernumber[2]: byte
+
+-- arrays simply multiply the size of the type by the length of the
+-- array, allowing you to store multiple items in a row in memory.
+
+-- 'enum' is used to create new integer-sized types (2 bytes)
+-- based on named constants.
+enum fruit: (apple, banana, orange)
+
+-- this is essentially the same as writing:
+const fruit.apple  = 0
+const fruit.banana = 1
+const fruit.orange = 2
+
+-- enums can also be extended, allowing multiple modules to
+-- contribute members to the same enum, and they will automatically
+-- be deduplicated.
+extend fruit: (pear)
+-- an enum must have exactly one original definition with 'enum', and
+-- then any number of extensions, using 'extend'.
+
+-- this will then add another constant:
+const fruit.pear   = 3
+
+-- 'struct' is used to create compound types, which are essentially
+-- types containing multiple other types, like this
+
+struct person: (
+  name: str
+  age: int
+  favourite-fruit: fruit
+)
+
+-- this struct has a size of 6, the sum of each of its members (str
+-- int have a size of 2, and fruit is an enum, so it also has a size
+-- of 2).
+
+--         --
+-- modules --
+--         --
+
+-- cvm files are referred to as 'modules'. to import the contents of
+-- another module into your own:
+
+import module-name
+
+-- module names do not include the implicit '.cvm' extension.
+-- some modules are built-in to cvm, and contain essential
+-- functionality:
+
+import io -- (this module lets your program output data, and read
+          --  input)
+
+--           --
+-- functions --
+--           --
+
+-- functions are declared with {:function-name ...}
+-- the main function is called automatically when your program
+-- starts, and is known as the 'entry point'.
+
+{:main
+  -- this program pushes the string literal "Hello, world!\n" onto
+  -- the stack. then, it calls the function, 'io.puts', which
+  -- outputs a string to the screen and consumes it from the stack.
+  "Hello, world!\n" io.puts
+  -- this could also be written like this:
+  (io.puts "Hello, world!\n")
+  -- the compiler automatically transforms expressions like this,
+  -- by moving the first word (the function name) to the end.
+ 
+  --           --
+  -- the stack --
+  --           --
+  
+  -- the stack is fundamental to cvm code.
+
+}
+
+
+```
