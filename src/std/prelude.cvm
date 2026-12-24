@@ -69,7 +69,7 @@ var __reraise: bool
 {:__puts <s -- > (while {(dup __getc)} {__putc}) drop drop}
 
 {:abort* <msg -- />
-  (__puts "\nabort: ")
+  (__puts "ABORT: ")
   __puts
   (__putc '\n')
   
