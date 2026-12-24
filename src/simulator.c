@@ -178,7 +178,7 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
   #define THROW(msg) \
         do { \
           const char *err_msg = arena_sprintf(arena, \
-              "  %sat%s '%s%.*s%s'\n\n%s%scvmc: %s%s in '%s%.*s%s'", \
+              "   %sat%s '%s%.*s%s'\n\n%s%scvmc: %s%s in '%s%.*s%s'", \
               cols.dim, cols.reset, cols.yellow, (int)name_len, name, \
               cols.reset, cols.red, cols.bold, cols.reset, msg, \
               cols.yellow, (int)name_len, name, cols.reset)+1; \

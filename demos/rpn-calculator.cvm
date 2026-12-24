@@ -105,10 +105,17 @@ var op-stack: stack
 }
 
 {:evaluate <buf -- > <!*>
-  (try {
+  (catch {
     (do-while {
       (dup (execute-token))
     }) drop
+
+    pop
+    (if (not raised) {
+      init-stack
+      (push dup)
+      (io.putc '=') io.puti io.putl
+    })
   } {
     (if-else (exception-was exceptions.x-stack) {
       (io.puts "syntax error\n")
@@ -116,11 +123,6 @@ var op-stack: stack
     } {
       reraise
     })
-  } {
-    pop
-    init-stack
-    (push dup)
-    (io.putc '=') io.puti io.putl
   })
 }
 
