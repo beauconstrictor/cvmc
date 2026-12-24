@@ -32,7 +32,7 @@
 #define OPCODE_LOAD  0x0d
 #define OPCODE_STORE 0x0e
 
-#define OPCODE_PUTC  0x1f
+#define OPCODE_PUTC  0x0f
 #define OPCODE_GETS  0x10
 
 // optional, recommended instructions:

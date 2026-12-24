@@ -66,7 +66,7 @@ const char *token_colour(const char *text, size_t length,
     "gt", "lt", "ge", "le", "eq", "ne", "ucmp",
     "min", "max", "clamp",
 
-    "not", "and", "nand", "or", "nor", "xor",
+    "norm", "not", "and", "nand", "or", "nor", "xor",
     "dup", "drop", "swap", "over", "rot", "nip", "tuck",
 
     "alloc",
