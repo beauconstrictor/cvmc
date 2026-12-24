@@ -1,6 +1,6 @@
 # Explicit, expressive, orthogonal
 
-CVM is a low-level, untyped, concatenative programming language. It supports higher-order functions, exceptions, custom control-flow constructs, and focuses on minimal runtime overhead.
+CVM is a low-level, untyped, concatenative programming language designed for resource-constrained systems. Its minimal execution model, ease of implementation, and extensible language constructs make it particularly suited to homebrew computers and other ad-hoc targets.
 
 => https://example.com Install CVMC, the CVM compiler
 => https://example.com Read the docs
@@ -94,4 +94,4 @@ As is all to common in software, it depends. CVM is not a general-purpose progra
 
 => https://example.com The best place to start with CVM is the documentation, which provides helpful guides for building your first programs, as well as thorough explanations of every built-in function and variable.
 
-=> https://github.com/beauconstrictor/cvmc/tree/main/demos If you'd rather learn by example, CVMC's (the CVM compiler) GitHub page contains various demo programs
+=> https://github.com/beauconstrictor/cvmc/tree/main/demos If you'd rather learn by example, CVMC's (the CVM compiler's) GitHub page contains various demo programs.
