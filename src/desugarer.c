@@ -12,8 +12,8 @@
  * 10.     deliteralisation: convert wide literals to blocks containing immediate bytes
  * 11.  dereflectification: evaluate compile-time reflection expressions
  * 12.     deglobalisation: statically allocate spaces for global variables
- * 13.      delocalisation: introduce stack frames for local variables
- * 14.   deanonymification:  extract nested anonymous blocks into the global scope
+ * 13.   deanonymification:  extract nested anonymous blocks into the global scope
+ * 14.      delocalisation: introduce stack frames for local variables
  */
 
 #include <stdio.h>
