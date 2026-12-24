@@ -9,6 +9,7 @@
 from urllib.parse import urlparse, quote, urljoin, ParseResult
 from datetime import datetime, timezone
 from pathlib import Path
+from html import escape
 import subprocess
 import argparse
 import os.path
@@ -93,7 +94,7 @@ def tohtml(gem: str) -> tuple[str, str]:
             continue
 
         if preformatted:
-            html_parts.append(l + "\n")
+            html_parts.append(escape(l) + "\n")
             continue
 
         if l.startswith("* "):

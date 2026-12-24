@@ -1,5 +1,7 @@
 # CVM in 5 minutes
 
+CVM is a low-level systems programming language defined by low-cost higher-level features, without sacrificing transparency.
+
 ```cvm
 
 --        --
@@ -44,35 +46,35 @@ type othernumber[2]: byte
 
 -- 'enum' is used to create new integer-sized types (2 bytes)
 -- based on named constants.
-enum fruit: (apple, banana, orange)
+enum fruits: (apple, banana, orange)
 
 -- this is essentially the same as writing:
-const fruit.apple  = 0
-const fruit.banana = 1
-const fruit.orange = 2
+-- const fruits.apple  = 0
+-- const fruits.banana = 1
+-- const fruits.orange = 2
 
 -- enums can also be extended, allowing multiple modules to
 -- contribute members to the same enum, and they will automatically
 -- be deduplicated.
-extend fruit: (pear)
+extend fruits: (pear)
 -- an enum must have exactly one original definition with 'enum', and
 -- then any number of extensions, using 'extend'.
 
 -- this will then add another constant:
-const fruit.pear   = 3
+-- const fruits.pear   = 3
 
 -- 'struct' is used to create compound types, which are essentially
--- types containing multiple other types, like this
+-- types containing multiple other types, like this:
 
 struct person: (
   name: str
   age: int
-  favourite-fruit: fruit
+  favourite-fruits[2]: fruits
 )
 
--- this struct has a size of 6, the sum of each of its members (str
--- int have a size of 2, and fruit is an enum, so it also has a size
--- of 2).
+-- this struct has a size of 8, the sum of each of its members (str
+-- int have a size of 2, and fruits is an enum, so it also has a size
+-- of 2, and there are two of those enums in the array).
 
 --         --
 -- modules --
@@ -103,7 +105,9 @@ import io -- (this module lets your program output data, and read
   -- the stack. then, it calls the function, 'io.puts', which
   -- outputs a string to the screen and consumes it from the stack.
   "Hello, world!\n" io.puts
-  -- this could also be written like this:
+  -- because the 'puts' functions came from the module 'io', we have
+  -- to prefix its name with 'io.'. this could also be written like
+  -- this:
   (io.puts "Hello, world!\n")
   -- the compiler automatically transforms expressions like this,
   -- by moving the first word (the function name) to the end.
@@ -112,9 +116,244 @@ import io -- (this module lets your program output data, and read
   -- the stack --
   --           --
   
-  -- the stack is fundamental to cvm code.
+  -- the stack is fundamental to cvm code. whenever you write a
+  -- value, like 5, "hello", or 2.5, it is 'pushed' to the stack.
 
+  -- think of the stack like a stack of plates. you can add things
+  -- to the top, and perform actions on whatever's at the top.
+
+  -- there are several built-in functions that help you manipulate
+  -- the stack:
+
+  dup  -- this takes whatever's at the top of the stack and
+       -- duplicates it.
+  drop -- this removes the top item from the stack.
+
+  --             --
+  -- annotations --
+  --             --
+
+  -- before we go further, it is helpful to learn what annotations
+  -- are. they are essentially just comments, but carry structured
+  -- information, just like JSDoc comments.
+
+  -- annotations like this: <a b -- a b a> indicate the inputs
+  -- and outputs of a function, and it is good practice to include
+  -- them on every function besides main. from now on, stack
+  -- functions will be described using annotations, as it is shorter
+  -- and less ambiguous than plain language. on the left of the
+  -- double dash, are the values that should be on the stack (the
+  -- left is the bottom, the right is the top). any extra values
+  -- on the bottom of the stack will be untouched by the function.
+  -- the values on the right then indicate what will be left over on
+  -- the stack.
+
+  -- back to the built-in stack functions then:
+
+  -- dup <a -- a a>
+  -- drop <a -- >
+  -- over <a b -- a b a>
+  -- tuck <a b -- b a b>
+  -- nip <a b -- b>
+
+  -- next, there are words for performing arithmetic:
+
+  -- inc   <a   -- a+1>
+  -- dec   <a   -- a-1>
+  -- add   <a b -- a+b>
+  -- sub   <a b -- a-b>
+  -- mul   <a b -- a*b>
+  -- div   <a b -- a/b>
+  -- pow   <a b -- a^b>
+  -- sqrt  <a   -- sqrt(a)>
+  -- nroot <a n -- n'th-root(a)>
+
+  -- there are also comparison functions, which check if a statement
+  -- is true. they return 1 if it is true, and 0 if not.
+  -- there are defined constants for these values:
+  -- const true  = 1
+  -- const false = 0
+
+  -- eq    <a b -- a=b>
+  -- ne    <a b -- a!=b>
+  -- gt    <a b -- a gt b>
+  -- lt    <a b -- a lt b>
+  -- ge    <a b -- a ge b>
+  -- le    <a b -- a le b>
+
+  -- finally, there are logical functions. these check if a
+  -- combination of boolean values are true.
+  -- a boolean value is considered false if it is equal to 0.
+  -- otherwise, it is considered true.
+
+  -- norm  <a -- a!=0>
+  -- not   <a -- a==0>
+  -- and   <a b -- a!=0 AND b!=0>
+  -- nand  <a b -- not (a and b)>
+  -- or    <a b -- a, b or both>
+  -- nor   <a b -- neither a or b>
+  -- xor   <a b -- either a or b, but not both>
+
+  --               --
+  -- memory access --
+  --               --
+
+  -- memory access in CVM is always explicit, through functions.
+  -- this means that you can't get the value in a variable simply by
+  -- typing its name. in CVM, you can think of variables as functions
+  -- that push an address. to read from that address, use the load
+  -- function, and to write a byte into that address, use the store
+  -- function:
+
+  var letter: char
+  (store 'A' letter)
+  (io.putc (load letter)) io.putl
+
+  -- to access a field in a struct, use the member names as
+  -- functions. these functions take a pointer and add a fixed offset
+  -- to it.
+
+  var linus: person
+
+  (put "Linux Torvalds" linus person.name)
+  (put 56 linus person.age)
+  (put fruits.apple linus person.favourite-fruits)
+  (put fruits.pear (add linus person.favourite-fruits fruit))
+
+  -- values on the stack are not single bytes, however, so you will
+  -- usually use the 'get' and 'put' functions instead. these operate
+  -- on 16-bit values (they are stored big-endian in memory).
+
+  var num: int
+  (put 450 num)
+  (io.puti (get num)) io.putl
+
+  --              --
+  -- control flow --
+  --              --
+
+  -- CVM uses higher-order control flow, which means if statements
+  -- and loops are actually functions, which accept other functions
+  -- as arguments. to create a function without giving it a name,
+  -- simply wrap its contents in curly braces. the function will then
+  -- be pushed onto the stack, so that you can immediately pass it
+  -- into a higher-order function.
+
+  true false or
+  { "it's true\n" io.puts } { "it's false\n" io.puts } if-else
+
+  -- it's more natural to write that this way, however:
+
+  (if-else (or true false) {
+    (io.puts "it's true\n")
+  } {
+    (io.puts "it's false\n")
+  })
+
+  -- if you want to omit the false branch, use the 'if' function
+  -- instead.
+
+  var i: int
+  
+  (while {(lt (get i) 5)} {
+    (io.puti (get i))
+    (put (inc (get i)) i)
+  })
+
+  -- the while function calls its first function argument and
+  -- consumes the value it left on the stack. if the value was zero,
+  -- the loop stops. otherwise, it calls the second function (the
+  -- body) and repeats.
+
+  -- you could simplify the above loop like this:
+
+  (put 0 i)
+  
+  (while {(lt (get i) 5)} {
+    (io.puti (get i))
+    -- the do function takes another function as an argument, and
+    -- calls it, passing the value at a variable. it then stores its
+    -- return value back into that variable.
+    (do {inc} i)
+    -- if you wanted to use do on a single-byte variable, use doc
+    -- instead.
+  })
+
+  -- these functions make the loop even shorter:
+
+  (range i 0 5 { (io.puti (get i)) })
+  (times i 5   { (io.puti (get i)) })
+
+  -- note that they do not declare a variable. they simply take the
+  -- address of a variable and use it as a counter. range starts at
+  -- its first number and counts up to the second number, stopping
+  -- just before reaching it (producing 0, 1, 2, 3, 4).
+
+  -- times is just like range, but it always assumes that you are
+  -- starting from 0.
+
+  --                --
+  -- input / output --
+  --                --
+
+  -- we have already seen some i/o functions, from the io library.
+  -- there are more:
+
+  -- io.puts <str  -- > (note that a str is just a ptr<char>)
+  -- io.puti <int  -- >
+  -- io.putc <char -- >
+  -- io.putl < -- > (outputs a single \n)
+  -- io.putf <*float -- >
+
+  -- io.gets <buf size -- > (like c's fgets, writes into a buffer)
+
+  -- parsing functions (these read a single item of a given type from
+  -- a string. they return the parsed item and where parsing stopped).
+
+  -- io.getc <buf -- buf+1 char>
+  -- io.geti <buf -- end int>
+  -- io.getf <buf *float -- end>
+
+  (io.geti "123abc")
+  io.puti io.putl
+  io.puts io.putl
+  -- prints: 123
+  --         abc
+
+  --                  --
+  -- type reflections --
+  --                  --
+
+  -- to push the size of a type, simply use the type as a value:
+
+  (io.puts "an int is ") (io.puti int) (io.puts " bytes long.\n")
+
+  -- to check the size of a variable, use the size function on it.
+  -- since this function is evaluated at compile-time, it must be
+  -- directly attached to the variable (so the variable will never
+  -- reach the stack):
+
+  var nums[5]: int
+
+  (io.puts "the nums array is ") (io.puti (size nums)) (io.puts " bytes long.\n")
+  (io.puts "it contains ") (io.puti (len nums)) (io.puts " numbers.\n")
+  (io.puts "each number is ") (io.puti (width nums)) (io.puts " bytes long.\n")
+
+  -- you can also use those 3 functions on struct members:
+
+  (io.puti (size  person.favourite-fruits)) io.putl
+  (io.puti (len   person.favourite-fruits)) io.putl
+  (io.puti (width person.favourite-fruits)) io.putl
 }
-
-
 ```
+
+CVM has several powerful features which make it unique at its level of abstraction:
+
+* Higher-order functions
+* Partial application
+* Custom control-flow
+* Extensible enums
+* Direct call-stack access
+
+=> index.gmi For more details on these features, read the full documentation
+=> https://github.com/beauconstrictor/cvmc/blob/main/src/std/prelude.cvm For an example of how expressive CVM can be, see the prelude, which implements much of what makes CVM special, in CVM itself.
