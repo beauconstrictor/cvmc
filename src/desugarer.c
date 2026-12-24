@@ -1710,7 +1710,7 @@ bool import(Arena *arena, Tokens *toks, Symbols *imported,
   Tokens new_toks = {0};
   size_t path_len = snprintf(path, PATH_MAX, "%.*s.cvm",
       (int)len, name);
-  if (path_len < 0 || path_len >= PATH_MAX) return false;
+  if (path_len >= PATH_MAX) return false;
 
   bool reimported = false;
   if (!append_symbol((Symbol) {
