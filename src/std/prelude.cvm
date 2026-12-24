@@ -65,6 +65,17 @@ var __reraise: bool
   (store true (ref-local locals.stop))
 }
 
+{:__getc <buf -- after c> (load dup) swap inc swap}
+{:__puts <s -- > (while {(dup __getc)} {__putc}) drop drop}
+
+{:abort* <msg -- />
+  (__puts "\nabort: ")
+  __puts
+  (__putc '\n')
+  
+  (forever {})
+}
+
 {:try* <block if-err if-no-err -- >
   var if-no-err: func (put if-no-err)
   var if-err: func (put if-err)

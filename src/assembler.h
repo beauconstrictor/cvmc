@@ -24,24 +24,27 @@
 
 #define OPCODE_DUP   0x07
 #define OPCODE_DROP  0x08
-#define OPCODE_ROT   0x0a
+#define OPCODE_ROT   0x09
 
-#define OPCODE_GET   0x0b
-#define OPCODE_PUT   0x0c
-#define OPCODE_LOAD  0x0d
-#define OPCODE_STORE 0x0e
+#define OPCODE_GET   0x0a
+#define OPCODE_PUT   0x0b
+#define OPCODE_LOAD  0x0c
+#define OPCODE_STORE 0x0d
 
-#define OPCODE_PUTC  0x0f
-#define OPCODE_GETS  0x10
+#define OPCODE_PUTC  0x0e
+#define OPCODE_GETS  0x0f
 
 // optional, recommended instructions:
 
-#define OPCODE_TICKS 0x11
+#define OPCODE_TICKS 0x10
 
-// specialised instructions, not useful in the majority of vms:
+// debugger instructions:
 
-#define OPCODE_ABORT 0x80
-#define OPCODE_BREAK 0x81
+#define OPCODE_ABORT 0x11
+#define OPCODE_BREAK 0x12
+
+// instructions besides the mandatory ones are defined in the machine
+// file, not here.
 
 #define INSTRUCTIONS                     \
   X("call",    OPCODE_CALL)              \
@@ -63,11 +66,6 @@
                                          \
   X("__putc",  OPCODE_PUTC)              \
   X("__gets",  OPCODE_GETS)              \
-                                         \
-  X("__ticks", OPCODE_TICKS)             \
-                                         \
-  X("abort",   OPCODE_ABORT)             \
-  X("break",   OPCODE_BREAK)             \
 
 bool verify_syntax(Tokens *toks, Error *error, Symbols *custom_opcodes);
 // make sure to verify syntax before calling!

@@ -3,3 +3,7 @@ heap   = 2000
 
 code = 0800 3fff
 data = 4000 6fff
+
+__ticks = 10
+abort = 11
+break = 12
