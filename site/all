@@ -10,6 +10,7 @@ CHEF = "./chef"
 
 VARS = [
     "-d", "NAME", "CVM",
+    "-d", "ROOT", "/cvmc/",
     "-d", "TITLE", "CVM Programming Language",
 ]
 
