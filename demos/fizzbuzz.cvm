@@ -1,0 +1,25 @@
+import io
+
+{:main
+  var i: int
+
+  (range i 1 101 {
+    var fizzbuzzed: bool (store false fizzbuzzed)
+
+    (if (get i) (mod 3) (eq 0) {
+      (io.puts "Fizz")
+      (store true fizzbuzzed)
+    })
+
+    (if (get i) (mod 5) (eq 0) {
+      (io.puts "Buzz")
+      (store true fizzbuzzed)
+    })
+
+    (if (not (load fizzbuzzed)) {
+      (io.puti (get i))
+    })
+
+    io.putl
+  })
+}
