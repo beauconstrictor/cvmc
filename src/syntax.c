@@ -124,7 +124,7 @@ const char *token_colour(const char *text, size_t length,
   };
 
   static const char *const nulls[] = {
-    "null"
+    "nil"
   };
 
   if (MATCHES(loops)

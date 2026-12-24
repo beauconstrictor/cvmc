@@ -109,8 +109,8 @@ highlight link cvm_constant Constant
 syntax keyword cvm_bool true false
 highlight link cvm_bool Boolean
 
-syntax keyword cvm_null null
-highlight link cvm_null Constant
+syntax keyword cvm_nil nil
+highlight link cvm_nil Constant
 
 highlight link cvm_type Type
 

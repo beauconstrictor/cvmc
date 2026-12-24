@@ -54,9 +54,9 @@ you have 5 attempts to guess a random number between 1 and 10.
   var correct: bool
 
   -- times accepts a variable to use as a loop counter. here, we
-  -- pass null since each iteration behaves identically, so we don't
+  -- pass nil since each iteration behaves identically, so we don't
   -- care which iteration we're on.
-  (times null 5 {
+  (times nil 5 {
     var buf[256]: char
     (io.puts "your guess [between 1-10]: ")
     (io.gets buf (size buf))

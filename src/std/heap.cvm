@@ -9,7 +9,7 @@ extend exceptions: (no-mem)
 
   (if (ge (get heap-ptr) (size heap)) {
     (raise exceptions.no-mem)
-    drop null
+    drop nil
   })
 }
 

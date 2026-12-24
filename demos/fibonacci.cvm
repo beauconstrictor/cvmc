@@ -8,7 +8,7 @@ import io
   0
   1
 
-  (times null 24 {
+  (times nil 24 {
     (io.puti over) io.putl
     fib-next
   })

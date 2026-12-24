@@ -18,7 +18,7 @@ type size-t: word
 
 struct float: (mantissa: int, exponent: int)
 
-const null = 0
+const nil = 0
 
 enum exceptions: (success, div-zero, root-neg, pow-neg,
                   not-implemented)
@@ -422,7 +422,7 @@ var __nameof-val: int
 {:__nameof-outer <val checks -- nameof>
   var block: func (put block)
   (put __nameof-val)
-  null
+  nil
 
   (icall block)
 
