@@ -63,13 +63,13 @@ var op-stack: stack
 {:binary-operator <char op -- > <!*>
   var op: func (put op)
   var c: char (store c)
-  (if (eq dup (load c)) {(push pop pop swap (call (get op)))})
+  (if dup (eq (load c)) {(push pop pop swap (call (get op)))})
 }
 
 {:unary-operator <char op -- > <!*>
   var op: func (put op)
   var c: char (store c)
-  (if (eq dup (load c)) {(push pop (call (get op)))})
+  (if dup (eq (load c)) {(push pop (call (get op)))})
 }
 
 {:execute-token <token -- end> <!*>

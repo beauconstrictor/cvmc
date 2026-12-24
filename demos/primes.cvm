@@ -1,7 +1,7 @@
 import time
 import io
 
-const limit = 2000
+const limit = 1000
 
 {:main
   static var sieve[limit]: bool
@@ -15,7 +15,7 @@ const limit = 2000
   (range i 2 (sqrt limit) {
     (if (not (load (at sieve (width sieve) (get i)))) {
       var j: int (put (pow (get i) 2) j)
-      (while {(lt (get j) limit)} {
+      (while {(get j) (lt limit)} {
         (store true (at sieve (width sieve) (get j)))
         (do {(add (get i))} j)
       })
@@ -38,7 +38,7 @@ const limit = 2000
       (do {inc} n)
     })
 
-    (if (eq (mod (get n) 15) 0) {
+    (if (get n) (mod 15) (eq 0) {
       io.putl
       (put 1 n)
     })
