@@ -261,9 +261,9 @@ you have 5 attempts to guess a random number between 1 and 10.
   var correct: bool
 
   -- times accepts a variable to use as a loop counter. here, we
-  -- pass null since each iteration behaves identically, so we don&#x27;t
+  -- pass nil since each iteration behaves identically, so we don&#x27;t
   -- care which iteration we&#x27;re on.
-  (times null 5 {
+  (times nil 5 {
     var buf[256]: char
     (io.puts &quot;your guess [between 1-10]: &quot;)
     (io.gets buf (size buf))
@@ -297,7 +297,7 @@ you have 5 attempts to guess a random number between 1 and 10.
 </pre><h2>Do I need CVM?</h2><p>As is all too common in software, it depends. CVM is not a general-purpose programming language, and its use case is fairly constrained. CVM is excellent as a language to target homebrew 8- and 16-bit machines, as the VM is intentionally easy to implement, and the compiler doesn't make any assumptions about what capabilities the target supports, besides serial I/O. In contrast, CVM is poorly suited to modern hardware as it has fixed 16-bit words and makes wider arithmetic a chore.</p><h2>Getting started</h2><div><a href="docs/">The best place to start with CVM is the documentation, which provides helpful guides for building your first programs, as well as thorough explanations of every built-in function and variable.</a></div><div><a href="https://github.com/beauconstrictor/cvmc/tree/main/demos">If you'd rather learn by example, CVMC's (the CVM compiler's) GitHub page contains various demo programs.</a></div>
 
         <center>
-          <small>Last modified at 23:13 on 24 December 2026</small>
+          <small>Last modified at 23:23 on 24 December 2026</small>
         </center>
     </article>
 
@@ -416,7 +416,7 @@ you have 5 attempts to guess a random number between 1 and 10.
             cvm_std_module: `float heap time rand bit str io is`,
             cvm_constant: `float.pi float.e`,
             cvm_bool: `true false`,
-            cvm_null: `null`,
+            cvm_null: `nil`,
           };
 
           function tokenMode(scope, words) {
