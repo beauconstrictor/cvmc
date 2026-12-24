@@ -3,7 +3,6 @@
 CVM is a low-level systems programming language defined by low-cost higher-level features, without sacrificing transparency.
 
 ```cvm
-
 --        --
 -- basics --
 --        --
@@ -83,7 +82,7 @@ struct person: (
 -- cvm files are referred to as 'modules'. to import the contents of
 -- another module into your own:
 
-import module-name
+-- import module-name
 
 -- module names do not include the implicit '.cvm' extension.
 -- some modules are built-in to cvm, and contain essential
@@ -125,9 +124,9 @@ import io -- (this module lets your program output data, and read
   -- there are several built-in functions that help you manipulate
   -- the stack:
 
-  dup  -- this takes whatever's at the top of the stack and
-       -- duplicates it.
-  drop -- this removes the top item from the stack.
+  -- dup  -- this takes whatever's at the top of the stack and
+          -- duplicates it.
+  -- drop -- this removes the top item from the stack.
 
   --             --
   -- annotations --
@@ -218,7 +217,7 @@ import io -- (this module lets your program output data, and read
   (put "Linux Torvalds" linus person.name)
   (put 56 linus person.age)
   (put fruits.apple linus person.favourite-fruits)
-  (put fruits.pear (add linus person.favourite-fruits fruit))
+  (put fruits.pear (add linus person.favourite-fruits fruits))
 
   -- values on the stack are not single bytes, however, so you will
   -- usually use the 'get' and 'put' functions instead. these operate
