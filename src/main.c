@@ -129,6 +129,10 @@ Symbols load_machine_definition(Arena *arena, const char *path, const char *bina
     s = arena_alloc(arena, src_machine_sim_txt_len+1);
     memcpy(s, src_machine_sim_txt, src_machine_sim_txt_len);
     s[src_machine_sim_txt_len] = '\0';
+  } else if (strcmp(path, "s6") == 0) {
+    s = arena_alloc(arena, src_machine_s6_txt_len+1);
+    memcpy(s, src_machine_s6_txt, src_machine_s6_txt_len);
+    s[src_machine_s6_txt_len] = '\0';
   } else {
     s = read_file(arena, path);
     if (s == NULL)

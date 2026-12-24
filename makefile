@@ -10,6 +10,8 @@ SRCS = $(wildcard src/*.c)
 OBJS = $(patsubst src/%.c,build/%.o,$(SRCS))
 STD_SRCS = $(wildcard src/std/*.cvm)
 STDS = $(patsubst src/std/%.cvm,build/%.h,$(STD_SRCS))
+DEFS_SRCS = $(wildcard src/machine/*.txt)
+DEFS = $(patsubst src/machine/%.txt,build/%.h,$(DEFS_SRCS))
 
 .PHONY: all
 all: $(TARGET)
@@ -20,13 +22,13 @@ build:
 build/%.h: src/std/%.cvm | build
 	xxd -i $< $@
 
-build/sim.h: src/machine/sim.txt
+build/%.h: src/machine/%.txt
 	xxd -i $< $@
 
-build/%.o: src/%.c $(STDS) build/sim.h | build
+build/%.o: src/%.c $(STDS) $(DEFS) | build
 	$(CC) $(CFLAGS) $(DEPFLAGS) -Isrc -c $< -o $@
 
-$(TARGET): $(STDS) $(OBJS)
+$(TARGET): $(STDS) $(DEFS) $(OBJS)
 	$(CC) $(CFLAGS) $(OBJS) -o $@
 
 .PHONY: clean
@@ -37,7 +39,7 @@ clean:
 run: $(TARGET)
 	ASAN_SYMBOLIZER_PATH=/usr/bin/llvm-symbolizer \
 	ASAN_OPTIONS=symbolize=1:fast_unwind_on_malloc=0 \
-	$(TARGET) -r demos/rpn-calculator.cvm
+	$(TARGET) -r demos/rpn-calculator.cvm -m sim
 
 PHONY: test
 test: $(TARGET) | build

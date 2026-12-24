@@ -25,7 +25,7 @@ represents numbers as signed 16-bit values, with two's complement.
 
 {:prompt "> "}
 
-extend exceptions: (x-stack)
+extend exceptions: (syntax)
 
 struct stack: (
   data[16]: int
@@ -39,10 +39,10 @@ var op-stack: stack
        op-stack stack.top)
 }
 
-{:push <val -- > <!x-stack>
+{:push <val -- > <!syntax>
   (if-else (eq (get op-stack stack.top)
                (add op-stack stack.data (size stack.data))) {
-    (raise exceptions.x-stack)
+    (raise exceptions.syntax)
     drop
   } {
     (put (get op-stack stack.top))
@@ -50,9 +50,9 @@ var op-stack: stack
   })
 }
 
-{:pop < -- val> <!x-stack>
+{:pop < -- val> <!syntax>
   (if-else (eq (get op-stack stack.top) op-stack stack.data) {
-    (raise exceptions.x-stack)
+    (raise exceptions.syntax)
     -1
   } {
     (put (sub (get op-stack stack.top) (width stack.data)) op-stack stack.top)
@@ -109,15 +109,19 @@ var op-stack: stack
     (do-while {
       (dup (execute-token))
     }) drop
-
     pop
+
+    (if (get op-stack stack.top) (ne op-stack stack.data) {
+      (raise exceptions.syntax)
+    })
+
     (if (not raised) {
       init-stack
       (push dup)
       (io.putc '=') io.puti io.putl
     })
   } {
-    (if-else (exception-was exceptions.x-stack) {
+    (if-else (exception-was exceptions.syntax) {
       (io.puts "syntax error\n")
       init-stack
     } {
