@@ -95,6 +95,6 @@ As is all too common in software, it depends. CVM is not a general-purpose progr
 
 ## Getting started
 
-=> /docs/ The best place to start with CVM is the documentation, which provides helpful guides for building your first programs, as well as thorough explanations of every built-in function and variable.
+=> docs/ The best place to start with CVM is the documentation, which provides helpful guides for building your first programs, as well as thorough explanations of every built-in function and variable.
 
 => https://github.com/beauconstrictor/cvmc/tree/main/demos If you'd rather learn by example, CVMC's (the CVM compiler's) GitHub page contains various demo programs.
