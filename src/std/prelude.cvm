@@ -76,7 +76,7 @@ var __reraise: bool
   (forever {})
 }
 
-{:try* <block if-err if-no-err -- >
+{:try <block if-err if-no-err -- >
   var if-no-err: func (put if-no-err)
   var if-err: func (put if-err)
   var block: func (put block)
@@ -101,21 +101,21 @@ var __reraise: bool
   (store (load prev-reraise) __reraise)
 }
 
-{:catch* <block if-err -- > (try {})}
-{:ignore* <block -- > (catch {})}
+{:catch <block if-err -- > (try {})}
+{:ignore <block -- > (catch {})}
 
-{:reraise* < -- >
+{:reraise < -- >
   (set __reraise)
   (if (and (eq (get __try-depth) 0) raised) {
     (abort exception-name)
   })
 }
 
-{:raise* <err -- > (put __exception) reraise}
-{:raised* < -- exception!=0> (ne (get __exception) exceptions.success)}
-{:exception-was* <exception -- was> (eq (get __exception))}
-{:drop-exception* < -- exception=0> (put exceptions.success __exception)}
-{:exception-name* < -- nameof-exception> (exceptions.nameof (get __exception))}
+{:raise <err -- > (put __exception) reraise}
+{:raised < -- exception!=0> (ne (get __exception) exceptions.success)}
+{:exception-was <exception -- was> (eq (get __exception))}
+{:drop-exception < -- exception=0> (put exceptions.success __exception)}
+{:exception-name < -- nameof-exception> (exceptions.nameof (get __exception))}
 
 {:assert* <condition msg -- /> <debugger use only> (if-else swap {drop} {abort})}
 
