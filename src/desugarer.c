@@ -750,7 +750,7 @@ static bool delocalise_inner(Arena *arena, Tokens *toks, Symbols *syms,
   // then, we append all uses of any variables we identified earlier
   // within the definition with a (__ref-local).
 
-  for (size_t x = start; x < end; x++) {
+  for (size_t x = 0; x < toks->count; x++) {
     Token tok = toks->items[x];
 
     bool has_next = toks->count > x+1;
@@ -1949,12 +1949,12 @@ bool desugar(Arena *arena, Tokens *toks, Symbols *syms,
   if (!deglobalise(arena, toks, syms, error, machine)) return false;
   if (stage == i++)                            return true;
 
-  VERBOSE("desugarer", "desugaring local variables...");
-  if (!delocalise(arena, toks, syms, error))   return false;
-  if (stage == i++)                            return true;
-
   VERBOSE("desugarer", "desugaring anonymous blocks...");
   if (!deanonymify(arena, toks, error))        return false;
+  if (stage == i++)                            return true;
+
+  VERBOSE("desugarer", "desugaring local variables...");
+  if (!delocalise(arena, toks, syms, error))   return false;
   if (stage == i++)                            return true;
 
   return true;

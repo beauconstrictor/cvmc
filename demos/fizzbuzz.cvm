@@ -4,7 +4,7 @@ import io
   var i: int
 
   (range i 1 101 {
-    var fizzbuzzed: bool (store false fizzbuzzed)
+    var fizzbuzzed: bool
 
     (if (get i) (mod 3) (eq 0) {
       (io.puts "Fizz")
