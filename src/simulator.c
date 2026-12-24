@@ -361,22 +361,6 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
         };
       } break;
 
-      case OPCODE_SWAP: {
-        uint16_t b;
-        POP(b);
-        uint16_t a;
-        POP(a);
-        PUSH(b);
-        PUSH(a);
-
-        inst = (Instruction){
-          .mnemonic = "swap",
-          .a = a,
-          .b = b,
-          .op_count = 2,
-        };
-      } break;
-
       case OPCODE_ROT: {
         uint16_t c;
         POP(c);

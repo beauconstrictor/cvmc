@@ -136,6 +136,7 @@ var __reraise: bool
   drop
 }
 
+{:swap* <a b -- b a> dup rot rot drop}
 {:over* <a b -- a b a> swap dup rot swap}
 {:nip* <a b -- b> (drop swap)}
 {:tuck* <a b -- b a b> (over swap)}

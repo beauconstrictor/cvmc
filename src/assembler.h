@@ -24,7 +24,6 @@
 
 #define OPCODE_DUP   0x07
 #define OPCODE_DROP  0x08
-#define OPCODE_SWAP  0x09
 #define OPCODE_ROT   0x0a
 
 #define OPCODE_GET   0x0b
@@ -55,7 +54,6 @@
                                          \
   X("dup",     OPCODE_DUP)               \
   X("drop",    OPCODE_DROP)              \
-  X("swap",    OPCODE_SWAP)              \
   X("rot",     OPCODE_ROT)               \
                                          \
   X("get",     OPCODE_GET)               \
