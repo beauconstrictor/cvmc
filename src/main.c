@@ -45,7 +45,7 @@
              "\t-t     When displaying IR, format as raw tokens\n" \
              "\t-s:    File to write a table of symbols values, sizes and lengths and assembled function addresses to\n" \
              "\t-o:    File to write binary/IR to\n" \
-             "\t-d     Debugger's maximum call stack depth\n" \
+             "\t-d     Set simulator's maximum call stack depth\n" \
              "\t-m:    Machine definition file to use. Defaults to 'sim' if unspecified.\n" \
              "Modes:\n" \
              "\t-l     Stop compilation after lexing\n" \
@@ -54,6 +54,7 @@
              "\n" \
              "Built-in definitions:\n" \
              "\t'sim'  Targets the builtin VM implementation\n" \
+             "\t's6'   Targets the Ozpex S6's VM implementation\n" \
              "\n" \
              "Use '-' in place of paths to use the standard output.\n" \
 
