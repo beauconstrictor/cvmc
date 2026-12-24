@@ -237,8 +237,7 @@
     </header>
 
     <article>
-        <h1>CVM in 5 minutes</h1><p>CVM is a low-level systems programming language defined by low-cost higher-level features, without sacrificing transparency.</p><pre data-caption="cvm">
---        --
+        <h1>CVM in 5 minutes</h1><p>CVM is a low-level systems programming language defined by low-cost higher-level features, without sacrificing transparency.</p><pre data-caption="cvm">--        --
 -- basics --
 --        --
 
@@ -317,7 +316,7 @@ struct person: (
 -- cvm files are referred to as &#x27;modules&#x27;. to import the contents of
 -- another module into your own:
 
-import module-name
+-- import module-name
 
 -- module names do not include the implicit &#x27;.cvm&#x27; extension.
 -- some modules are built-in to cvm, and contain essential
@@ -359,9 +358,9 @@ import io -- (this module lets your program output data, and read
   -- there are several built-in functions that help you manipulate
   -- the stack:
 
-  dup  -- this takes whatever&#x27;s at the top of the stack and
-       -- duplicates it.
-  drop -- this removes the top item from the stack.
+  -- dup  -- this takes whatever&#x27;s at the top of the stack and
+          -- duplicates it.
+  -- drop -- this removes the top item from the stack.
 
   --             --
   -- annotations --
@@ -452,7 +451,7 @@ import io -- (this module lets your program output data, and read
   (put &quot;Linux Torvalds&quot; linus person.name)
   (put 56 linus person.age)
   (put fruits.apple linus person.favourite-fruits)
-  (put fruits.pear (add linus person.favourite-fruits fruit))
+  (put fruits.pear (add linus person.favourite-fruits fruits))
 
   -- values on the stack are not single bytes, however, so you will
   -- usually use the &#x27;get&#x27; and &#x27;put&#x27; functions instead. these operate
@@ -582,7 +581,7 @@ import io -- (this module lets your program output data, and read
 </pre><p>CVM has several powerful features which make it unique at its level of abstraction:</p><ul><li>Higher-order functions</li><li>Partial application</li><li>Custom control-flow</li><li>Extensible enums</li><li>Direct call-stack access</li></ul><div><a href="index.html">For more details on these features, read the full documentation</a></div><div><a href="https://github.com/beauconstrictor/cvmc/blob/main/src/std/prelude.cvm">For an example of how expressive CVM can be, see the prelude, which implements much of what makes CVM special, in CVM itself.</a></div>
 
         <center>
-          <small>Last modified at 16:00 on 24 December 2026</small>
+          <small>Last modified at 16:02 on 24 December 2026</small>
         </center>
     </article>
 
