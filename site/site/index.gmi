@@ -26,6 +26,8 @@ CVM is a low-level, untyped, concatenative programming language designed for res
 
 ## A simple example
 
+Here's a small example that demonstrates much of what makes CVM unique: high-order control flow and conventional syntax interspersed with concatenative features.
+
 ```cvm
 import time
 import rand
@@ -88,7 +90,7 @@ you have 5 attempts to guess a random number between 1 and 10.
 
 ## Do I need CVM?
 
-As is all to common in software, it depends. CVM is not a general-purpose programming language, and it's use case is fairly constrained. CVM is exellent as a language to target homebrew machines 8- and 16-bit machines, as the VM is intentionally easy to implement, and the compiler doesn't make any assumptions about what capabilities the target supports, besides serial I/O.
+As is all to common in software, it depends. CVM is not a general-purpose programming language, and its use case is fairly constrained. CVM is exellent as a language to target homebrew machines 8- and 16-bit machines, as the VM is intentionally easy to implement, and the compiler doesn't make any assumptions about what capabilities the target supports, besides serial I/O.
 
 ## Getting started
 

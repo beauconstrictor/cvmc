@@ -55,8 +55,7 @@ def main():
 
         # .gmi to 
         gopher_rel = out_rel
-        if gopher_rel.endswith(".gmi"):
-            gopher_rel = gopher_rel[:-4]
+        gopher_rel.removesuffix(".gmi")
 
         html_out = OUT_DIR / "html" / html_rel
         gem_out = OUT_DIR / "gemini" / out_rel
@@ -65,9 +64,6 @@ def main():
         print(f"{path} -> {html_rel}")
 
         run_chef("html", html_out, path, ROOT / rel)
-        run_chef("gemini", gem_out, path, ROOT / rel)
-        run_chef("gopher", gopher_out, path, ROOT / rel)
-
 
 if __name__ == "__main__":
     main()
