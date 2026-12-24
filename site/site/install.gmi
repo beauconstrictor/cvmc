@@ -1,5 +1,7 @@
 # Install CVMC
 
+The latest version of CVMC is v0.2.0.
+
 ## Release binaries
 
 => https://github.com/beauconstrictor/cvmc/releases/latest/download/cvmc-linux-x86_64 Linux x86-64
@@ -27,3 +29,30 @@ $ make
 If you use Vim, there is also a syntax highlighter included in the repo, called 'cvm.vim'.
 
 Compilation has not been verified outside of POSIX systems so, if you are building on Windows, it may be wise to build under MSYS2 (this is tested to work correctly).
+
+## Changelog
+
+### v0.2.0
+
+* Introduced floating point support in the new float module, and added the relevant I/O functions to io. Also added float literals, which function similarly to string literals in that they allocate read-only memory in the binary.
+* Added the type keyword, for easy single-member structs.
+* Added static local variables with the static keyword.
+* Added 0b-prefixed binary integer literals.
+* Added runtime partial-application with the bind function.
+* Added the icall helper for calling ptr.
+* Thoroughly documented the annotations system in annotations.txt for consistency.
+* Introduced structured exception handling around the old errno system.
+* Completely overhauled local variables, ditching the old static offset system in favour of runtime lookup.
+* Much cleaner error messages in the compiler.
+* Introduced the rand, time and limits modules.
+* Added the times and range functions.
+* More reliable string utilities.
+* Syntax highlighting in error message.
+* The simulator now reports leftover stack values at program exit.
+* Fixed memory leaks on the happy path (errors still leak memory for now).
+* Innumerable bugfixes across the entire compiler and standard library.
+* There is now a release binary for Windows.
+
+### v0.1.0
+
+Initial release of CVMC.
