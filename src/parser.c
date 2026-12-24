@@ -192,7 +192,7 @@ long read_number(const Token *tok, Error *error) {
 }
 
 
-unsigned char *read_file_bin(Arena *arena, const char *path, size_t *size) {
+unsigned char *read_file_bin(Arena *arena, const char *path, long *size) {
   FILE *file = fopen(path, "rb");
 
   if (file == NULL)
@@ -218,7 +218,7 @@ unsigned char *read_file_bin(Arena *arena, const char *path, size_t *size) {
 
   fclose(file);
 
-  if (bytes_read != *size) {
+  if (bytes_read != (size_t)*size) {
     free(contents);
     return NULL;
   }
@@ -229,7 +229,7 @@ unsigned char *read_file_bin(Arena *arena, const char *path, size_t *size) {
 }
 
 char *read_file(Arena *arena, const char *path) {
-  size_t size;
+  long size;
   return (char *)read_file_bin(arena, path, &size);
 }
 

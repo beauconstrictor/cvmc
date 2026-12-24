@@ -1581,7 +1581,7 @@ bool deinclude(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
     char *path = arena_sprintf(arena, "%s/%.*s", dir, (int)filename.length, filename.start);
     free(from_copy);
 
-    size_t size;
+    long size;
     const unsigned char *bytes = read_file_bin(arena, path, &size);
 
     if (bytes == NULL)
@@ -1609,7 +1609,7 @@ bool deinclude(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
         .location = alias.location,
     });
 
-    for (size_t x = 0; x < size; x++) {
+    for (long x = 0; x < size; x++) {
       char *byte = arena_sprintf(arena, "%d", bytes[x]);
       insert_token(toks, i++, (Token) {
         .start = byte,
