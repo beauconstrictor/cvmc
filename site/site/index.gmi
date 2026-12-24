@@ -1,0 +1,97 @@
+# Explicit, expressive, orthogonal
+
+CVM is a low-level, untyped, concatenative programming language. It supports higher-order functions, exceptions, custom control-flow constructs, and focuses on minimal runtime overhead.
+
+=> https://example.com Install CVMC, the CVM compiler
+=> https://example.com Read the docs
+
+### Explicit
+
+* The syntax makes normally implicit (yet costly on limited hardware) operations, like variable lookup, memory management and stack operations, explicit.
+* There is no runtime whatsoever, so there is nothing in the background, chewing through CPU cycles, besides your own code.
+* Function bodies consist entirely of calls to functions, giving your code a one-to-one correspondence with the binary it compiles to.
+* Functions can declare their dependencies rather than importing them directly, forcing consumers to acknowledge and consider the cost of taking them on.
+
+### Expressive
+
+* CVM is a stack-based language, like Forth, Factor or Joy, enabling certain algorithms to be expressed through very little code.
+* The Lisp-like prefix syntax makes complex, nested expressions much easier to parse in your head than the conventional RPN syntax usually found in stack-based languages. You can even mix and match to make your code read like English.
+* The language is powerful enough that the variable system, exception system, and entire standard library, for that matter, is implemented in-language, without compiler magic.
+* Enums are extensible, allowing multiple modules to contribute to shared namespaces like 'exceptions'.
+
+### Orthogonal
+
+* There are only a few syntactic constructs which compose naturally, namely: structs, enums, variables & functions.
+* There is no distinction in the syntax between variable references, function calls and type reflections, allowing them to be used almost interchangeably.
+
+## A simple example
+
+```cvm
+import time
+import rand
+import io
+
+-- this declares a function, called main. the main function is
+-- automatically executed when your program starts.
+{:main
+  (io.puts "cvmc/demos - PRNG
+you have 5 attempts to guess a random number between 1 and 10.
+
+")
+
+  -- this a prefix function call. we are passing the result of
+  -- 'time.ticks' into 'rand.seed'.
+  (rand.seed time.ticks)
+
+  -- variables do not have initialisers, so it is common practice
+  -- to immediately assign them on the same line.
+  var n: int (put (inc (mod rand.next 10)) n)
+  -- if you don't store anything in a variable, it is automatically
+  -- intialised to 0.
+  var correct: bool
+
+  -- times accepts a variable to use as a loop counter. here, we
+  -- pass null since we just need the loop to run a fixed number
+  -- of times.
+  (times null 5 {
+    var buf[256]: char
+    (io.puts "your guess [between 1-10]: ")
+    (io.gets buf (size buf))
+
+    (nip (io.geti buf))
+
+    (if-else (eq dup (get n)) {
+      -- previously, we used 'get' and 'put' so read and write
+      -- variables. those functions are specifically designed
+      -- for 16-bit values. since booleans are only a single
+      -- byte, you must use 'store' and 'load' instead.
+      (store true correct)
+      -- 'stop' tells times to exit the loop once this iteration 
+      -- finishes. it does NOT break from the loop immediately.
+      drop stop
+    } {
+      (if-else (lt (get n)) {
+        (io.puts "wrong, too low!\n")
+      } {
+        (io.puts "wrong, too high!\n")
+      })
+    })
+  })
+
+  (if-else (load correct) {
+    (io.puts "correct, well done!\n")
+  } {
+    (io.puts "you ran out of attempts.\n")
+  })
+}
+```
+
+## Do I need CVM?
+
+As is all to common in software, it depends. CVM is not a general-purpose programming language, and it's use case is fairly constrained. CVM is exellent as a language to target homebrew machines 8- and 16-bit machines, as the VM is intentionally easy to implement, and the compiler doesn't make any assumptions about what capabilities the target supports, besides serial I/O.
+
+## Getting started
+
+=> https://example.com The best place to start with CVM is the documentation, which provides helpful guides for building your first programs, as well as thorough explanations of every built-in function and variable.
+
+=> https://github.com/beauconstrictor/cvmc/tree/main/demos If you'd rather learn by example, CVMC's (the CVM compiler) GitHub page contains various demo programs
