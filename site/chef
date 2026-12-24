@@ -186,7 +186,7 @@ def format_html(source: str, args: argparse.Namespace) -> str:
         output = f.read()
 
     content, title = tohtml(source)
-    # output = output.replace("$(TITLE)", title) # use a custom title variable instead
+    output = output.replace("$(TITLE)", title)
     output = output.replace("$(CONTENT)", content)
     return output
 
