@@ -271,11 +271,7 @@ you have 5 attempts to guess a random number between 1 and 10.
     (nip (io.geti buf))
 
     (if-else (eq dup (get n)) {
-      -- previously, we used &#x27;get&#x27; and &#x27;put&#x27; so read and write
-      -- variables. those functions are specifically designed
-      -- for 16-bit values. since booleans are only a single
-      -- byte, you must use &#x27;store&#x27; and &#x27;load&#x27; instead.
-      (store true correct)
+      (set correct)
       -- &#x27;stop&#x27; tells times to exit the loop once this iteration 
       -- finishes. it does NOT break from the loop immediately.
       drop stop
@@ -288,6 +284,10 @@ you have 5 attempts to guess a random number between 1 and 10.
     })
   })
 
+  -- previously, we used &#x27;get&#x27; and &#x27;put&#x27; so read and write
+  -- variables. those functions are specifically designed
+  -- for 16-bit values. since booleans are only a single
+  -- byte, you must use &#x27;store&#x27; and &#x27;load&#x27; instead.
   (if-else (load correct) {
     (io.puts &quot;correct, well done!\n&quot;)
   } {
@@ -297,7 +297,7 @@ you have 5 attempts to guess a random number between 1 and 10.
 </pre><h2>Do I need CVM?</h2><p>As is all too common in software, it depends. CVM is not a general-purpose programming language, and its use case is fairly constrained. CVM is excellent as a language to target homebrew 8- and 16-bit machines, as the VM is intentionally easy to implement, and the compiler doesn't make any assumptions about what capabilities the target supports, besides serial I/O. In contrast, CVM is poorly suited to modern hardware as it has fixed 16-bit words and makes wider arithmetic a chore.</p><h2>Getting started</h2><div><a href="docs/">The best place to start with CVM is the documentation, which provides helpful guides for building your first programs, as well as thorough explanations of every built-in function and variable.</a></div><div><a href="https://github.com/beauconstrictor/cvmc/tree/main/demos">If you'd rather learn by example, CVMC's (the CVM compiler's) GitHub page contains various demo programs.</a></div>
 
         <center>
-          <small>Last modified at 19:27 on 24 December 2026</small>
+          <small>Last modified at 23:13 on 24 December 2026</small>
         </center>
     </article>
 
@@ -409,7 +409,7 @@ you have 5 attempts to guess a random number between 1 and 10.
         const groups = {
             cvm_loop: `while do-while forever range times stop`,
             cvm_if: `if unless if-else try catch raise reraise ignore`,
-            cvm_keyword: `width size len var const enum extend struct type static import require include as get put load store at do doc break abort assert exception exceptions.nameof drop-exception raised exception-was exception-name push-frame drop-frame push-local ref-local bind call icall`,
+            cvm_keyword: `width size len var const enum extend struct type static import require include as get put load store at set unset do doc break abort assert exception exceptions.nameof drop-exception raised exception-was exception-name push-frame drop-frame push-local ref-local bind call icall`,
             cvm_builtin: `neg abs sgn set-sgn add sub inc dec mul div-mod div mod udiv-mod udiv umod pow sqrt nroot memset bit.shl bit.shr bit.not bit.wise bit.and bit.nand bit.or bit.nor bit.xor gt lt ge le eq ne ucmp min max clamp norm not and nand or nor xor dup drop swap over rot nip tuck alloc io.putc io.puti io.putu io.puts io.putl io.putb io.putf io.gets io.getc io.geti io.getf str.len str.end str.cpy str.cmp is.digit is.lower is.upper is.alpha is.alnum is.space heap.alloc heap.free time.ticks time.begin time.check rand.seed rand.next rand.state float.neg float.mul float.div float.add float.sub float.put float.repr float.from-int`,
             cvm_type: `byte char bool i8 u8 word int uint i16 u16 ptr func str exceptions locals size-t float`,
             cvm_enum: `exceptions.success exceptions.div-zero exceptions.root-neg exceptions.pow-neg exceptions.not-implemented exceptions.no-mem exceptions.invalid-float locals.sentinel locals.alloc locals.stop`,
