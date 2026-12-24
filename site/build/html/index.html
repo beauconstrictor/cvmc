@@ -261,8 +261,8 @@ you have 5 attempts to guess a random number between 1 and 10.
   var correct: bool
 
   -- times accepts a variable to use as a loop counter. here, we
-  -- pass null since we just need the loop to run a fixed number
-  -- of times.
+  -- pass null since each iteration behaves identically, so we don&#x27;t
+  -- care which iteration we&#x27;re on.
   (times null 5 {
     var buf[256]: char
     (io.puts &quot;your guess [between 1-10]: &quot;)
@@ -294,10 +294,10 @@ you have 5 attempts to guess a random number between 1 and 10.
     (io.puts &quot;you ran out of attempts.\n&quot;)
   })
 }
-</pre><h2>Do I need CVM?</h2><p>As is all too common in software, it depends. CVM is not a general-purpose programming language, and its use case is fairly constrained. CVM is excellent as a language to target homebrew machines 8- and 16-bit machines, as the VM is intentionally easy to implement, and the compiler doesn't make any assumptions about what capabilities the target supports, besides serial I/O.</p><h2>Getting started</h2><div><a href="/docs/">The best place to start with CVM is the documentation, which provides helpful guides for building your first programs, as well as thorough explanations of every built-in function and variable.</a></div><div><a href="https://github.com/beauconstrictor/cvmc/tree/main/demos">If you'd rather learn by example, CVMC's (the CVM compiler's) GitHub page contains various demo programs.</a></div>
+</pre><h2>Do I need CVM?</h2><p>As is all too common in software, it depends. CVM is not a general-purpose programming language, and its use case is fairly constrained. CVM is excellent as a language to target homebrew machines 8- and 16-bit machines, as the VM is intentionally easy to implement, and the compiler doesn't make any assumptions about what capabilities the target supports, besides serial I/O.</p><h2>Getting started</h2><div><a href="docs/">The best place to start with CVM is the documentation, which provides helpful guides for building your first programs, as well as thorough explanations of every built-in function and variable.</a></div><div><a href="https://github.com/beauconstrictor/cvmc/tree/main/demos">If you'd rather learn by example, CVMC's (the CVM compiler's) GitHub page contains various demo programs.</a></div>
 
         <center>
-          <small>Last modified at 16:57 on 24 December 2026</small>
+          <small>Last modified at 17:12 on 24 December 2026</small>
         </center>
     </article>
 
