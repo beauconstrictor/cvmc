@@ -1,0 +1,134 @@
+# Builtins
+
+## Types
+
+### Base types
+
+Use these to represent abstract data.
+
+```cvm
+type byte: 1
+type word[2]: byte
+```
+
+### General-purpose integer types
+
+```cvm
+type int: word
+type uint: word
+```
+
+### Explicitly-sized integer types
+
+Use these when the exact range of the integer is especially relevant.
+
+```cvm
+type u8: byte
+type i16: word
+type u16: word
+
+type ptr: word
+type str: word
+type func: word
+type size-t: word
+```
+
+### Structs
+
+#### 'float'
+
+Floats in CVM are base-10. This means that the value of a float is given by the formula (where 'm' is the mantissa, and 'e' is the exponent):
+
+```
+m × 10ᵉ
+```
+
+* 'float.mantissa' - always either 0 or has an absolute value within the range 1000..9999, giving floats 4 s.f. of precision.
+* 'float.exponent' - any signed value is allowed.
+
+For more details on the floating-point format itself, see the 'float' module.
+
+```cvm
+struct float: (mantissa: int, exponent: int)
+```
+
+### Other types
+
+* 'char' - only for actual characters, not arbitrary bytes, like in C
+* 'bool' - should only ever have the value 0 or 1 (given by the constants 'true' and 'false').
+
+```cvm
+type char: byte
+type bool: byte
+```
+
+## Enumerations
+
+### 'exceptions'
+
+Exceptions are rarely used outside of the built-in structured exception-handling system. A function that may raise an exception should be annotated with an '<!exception-name>' annotation for each possible exception. This includes functions that call other functions that may raise. If there are too many to list, then '<!*>' may be used instead.
+
+* 'exceptions.success' - This is 'sentinel' exception, so it is never raised and is only used internally to indicate that nothing has been raised.
+
+```cvm
+enum exceptions: (success, div-zero, root-neg, pow-neg,
+                  not-implemented)
+```
+
+### 'locals'
+
+Locals is an enum that has special treatment from the compiler. They are used by the local variable system to assign unique UIDs to every local variable in a program. If you use the local variable family of functions directly, then you should always register any UIDs that you use in this enum, so that the compiler can ensure that any UIDs it generates internally for local variables created with the 'var' keyword will have fully unique UIDs.
+
+* 'locals.sentinel' - used internally by the local variable functions themselves to track where individual frames begin.
+* 'locals.alloc' - the UID given to each allocation from the 'alloc' function.
+* 'locals.stop' - a boolean variable created by the 'times' and 'range' functions, so that the 'stop' function is able to tell the innermost instance to exit.
+
+```cvm
+enum locals: (sentinel, alloc, stop)
+```
+
+## Constants
+
+Used to clearly represent a pointer that does not represent any valid data. Do not use 0 directly for this purpose, as it can be confusing.
+
+```cvm
+const nil = 0    <ptr>
+```
+
+See the 'bool' type.
+
+```cvm
+const true = 1   <bool>
+const false = 0  <bool>
+```
+
+## Functions
+
+Functions definitions ending with a '*' are pseudo-instructions. The character is a signal to the compiler (and reader) and is not used at call-sites. Pseudo-instructions represent functions that may be implemented as primitive VM instructions in some implementations, so should not be taken to have a valid address. No other modules include pseudo-instructions, so they are exclusively documented here.
+
+Note that if you chose to export a symbol table with CVMC, it will include the '*' in pseudo-instruction names.
+
+### Higher-order functions
+
+Where functions are marked as having no return values, this is only true if the block that is executed also has no return values. The stack effect of the executed block is additive, so it may consume any extra stack values beneath the function's arguments, and return extra stack values underneath the function's return values.
+
+```cvm
+{:if-else* <condition|bool| if-true|func| if-false|func| -- > ...}
+{:if* <condition|bool| if-true|func| -- > ...}
+{:unless* <condition|bool| if-false|func| -- > ...}
+```
+
+```cvm
+{:while* <condition|func< -- bool>| body|func|> ...}
+{:do-while* <body|func< -- bool>| -- > ...>
+{:forever* <body|func| -- /> ...>
+```
+
+These functions are essentially CVM's equivalent of the compound assignment operators in imperative languages. To increment a variable 'x', you could write '(put (inc (get x)) x)', but '(do {inc} x)' is clearer, for example.
+
+```cvm
+{:do <op|func <before|word| -- after|word|>| *word> ...}
+{:doc <op|func <before|byte| -- after|byte|>| *byte> ...}
+```
+
+

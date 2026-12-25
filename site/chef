@@ -108,7 +108,9 @@ def tohtml(gem: str) -> tuple[str, str]:
             html_parts.append("</ul>")
             in_list = False
 
-        if l.startswith("### "):
+        if l.startswith("#### "):
+            html_parts.append(f"<h4>{escape(l[4:])}</h4>")
+        elif l.startswith("### "):
             html_parts.append(f"<h3>{escape(l[4:])}</h3>")
         elif l.startswith("## "):
             html_parts.append(f"<h2>{escape(l[3:])}</h2>")
