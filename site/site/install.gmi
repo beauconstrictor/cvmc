@@ -8,7 +8,7 @@ The latest version of CVMC is v0.2.1.
 => https://github.com/beauconstrictor/cvmc/releases/latest/download/cvmc-win-x86_64.exe Download CVMC for Windows x86-64
 
 => https://github.com/beauconstrictor/cvmc/releases Older releases
-
+ 
 ## Building from source
 
 If your platform does not have a release binary, then you will need to build from source. Luckily, CVMC has a very small codebase and minimal dependencies, so it compiles quickly and easily.
@@ -38,13 +38,13 @@ Before v1.0.0, these releases do not use semantic versioning, so expect potentia
 
 ### v0.2.1 - 2026-12-25
 
-* Added set and unset
-* Renamed null to nil
-* Removed the swap instruction (it is now implemented in-language)
-* Added a software fallback for the abort instruction
-* Anonymous functions now own the lifetimes of their own local variables
-* Certain functions are now longer pseudo-instructions
-* Fixed a small bug in error checking
+* Added set and unset.
+* Renamed null to nil.
+* Removed the swap instruction (it is now implemented in-language).
+* Added a software fallback for the abort instruction.
+* Anonymous functions now own the lifetimes of their own local variables.
+* Certain functions are now longer pseudo-instructions.
+* Fixed a small bug in error checking.
 
 ### v0.2.0 - 2026-12-24
 
