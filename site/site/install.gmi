@@ -34,7 +34,7 @@ Compilation has not been verified outside of POSIX systems so, if you are buildi
 
 ## Changelog
 
-### v0.2.0
+### v0.2.0 - 2026-12-24
 
 * Introduced floating point support in the new float module, and added the relevant I/O functions to io. Also added float literals, which function similarly to string literals in that they allocate read-only memory in the binary.
 * Added the type keyword, for easy single-member structs.
@@ -55,6 +55,6 @@ Compilation has not been verified outside of POSIX systems so, if you are buildi
 * Innumerable bugfixes across the entire compiler and standard library.
 * There is now a release binary for Windows.
 
-### v0.1.0
+### v0.1.0 - 2026-12-06
 
 Initial release of CVMC.
