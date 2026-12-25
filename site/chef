@@ -85,7 +85,7 @@ def tohtml(gem: str) -> tuple[str, str]:
             if in_list:
                 html_parts.append("</ul>")
                 in_list = False
-            caption = f'data-caption="{l[3:]}"'
+            caption = f'data-caption="{escape(l[3:])}"'
             html_parts.append(f"<pre {caption}>")
             continue
         if l == "```" and preformatted:
@@ -101,7 +101,7 @@ def tohtml(gem: str) -> tuple[str, str]:
             if not in_list:
                 html_parts.append("<ul>")
                 in_list = True
-            html_parts.append(f"<li>{l[2:]}</li>")
+            html_parts.append(f"<li>{escape(l[2:])}</li>")
             continue
 
         if in_list:
@@ -109,12 +109,12 @@ def tohtml(gem: str) -> tuple[str, str]:
             in_list = False
 
         if l.startswith("### "):
-            html_parts.append(f"<h3>{l[4:]}</h3>")
+            html_parts.append(f"<h3>{escape(l[4:])}</h3>")
         elif l.startswith("## "):
-            html_parts.append(f"<h2>{l[3:]}</h2>")
+            html_parts.append(f"<h2>{escape(l[3:])}</h2>")
         elif l.startswith("# "):
-            if title == None: title = l[2:]
-            html_parts.append(f"<h1>{l[2:]}</h1>")
+            if title == None: title = escape(l[2:])
+            html_parts.append(f"<h1>{escape(l[2:])}</h1>")
 
         elif l.startswith("=> "):
             parts = l[3:].split(" ")
@@ -132,12 +132,12 @@ def tohtml(gem: str) -> tuple[str, str]:
                 url_str = urljoin(urljoin(GOPHER_PROXY,
                                           quote(str(url.hostname))),
                                   quote(url.path, safe="/"))
-            html_parts.append(f"<div><a href=\"{url_str}\">{text}</a></div>")
+            html_parts.append(f"<div><a href=\"{escape(url_str)}\">{escape(text)}</a></div>")
 
         elif l.strip() == "":
             continue
         else:
-            html_parts.append(f"<p>{l}</p>")
+            html_parts.append(f"<p>{escape(l)}</p>")
 
     if in_list:
         html_parts.append("</ul>")
@@ -186,7 +186,7 @@ def format_html(source: str, args: argparse.Namespace) -> str:
         output = f.read()
 
     content, title = tohtml(source)
-    output = output.replace("$(TITLE)", title)
+    output = output.replace("$(TITLE)", escape(title))
     output = output.replace("$(CONTENT)", content)
     return output
 
@@ -243,7 +243,7 @@ def main() -> None:
     args.define.append(("MSTAMP", mtime.strftime("%Y-%m-%d")))
 
     for k,v in args.define:
-        output = output.replace(f"$({k})", v)
+        output = output.replace(f"$({k})", escape(v))
 
     with open(args.outfile, "w", encoding="utf-8") as out:
         _ = out.write(output)

@@ -12,7 +12,16 @@ VARS = [
     "-d", "NAME", "CVM",
     "-d", "ROOT", "/",
     "-d", "GLOBAL_TITLE", "CVM",
+
+    "-d", "DEMO_RAND", Path("../demos/rand.cvm").read_text(),
 ]
+
+vars = [*VARS]
+
+for path in Path("../demos").iterdir():
+    if path.is_file():
+        if path.stem == "tests": continue
+        vars += ["-d", f"DEMO_{path.stem.upper().replace("-", "_")}", path.read_text()]
 
 HOSTNAME = "tilde.team"
 
@@ -20,8 +29,8 @@ ROOT = Path("/~beauconstrictor")
 
 def run_chef(fmt: str, out: Path, src: Path, online_path: Path):
     out.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(
-        [CHEF, *VARS, "-H", HOSTNAME, "-O", str(online_path), "-f", fmt, "-o", str(out), str(src)],
+    _ = subprocess.run(
+        [CHEF, *vars, "-H", HOSTNAME, "-O", str(online_path), "-f", fmt, "-o", str(out), str(src)],
         check=True
     )
 

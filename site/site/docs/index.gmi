@@ -3,5 +3,5 @@
 ## Geting started with CVM
 
 => 5min.gmi Learn CVM in 5 minutes - A source-code only tour through CVM.
-
+=> demos.gmi Demo Programs - A suite of simple demos exercising various language features.
 
