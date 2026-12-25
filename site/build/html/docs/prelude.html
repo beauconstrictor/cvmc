@@ -251,10 +251,10 @@ type func: word
 type size-t: word
 </pre><h3>Structs</h3><h4> &#x27;float&#x27;</h4><p>Floats in CVM are base-10. This means that the value of a float is given by the formula (where &#x27;m&#x27; is the mantissa, and &#x27;e&#x27; is the exponent):</p><pre data-caption="">m × 10ᵉ
 </pre><ul><li>&#x27;float.mantissa&#x27; - always either 0 or has an absolute value within the range 1000..9999, giving floats 4 s.f. of precision.</li><li>&#x27;float.exponent&#x27; - any signed value is allowed.</li></ul><p>For more details on the floating-point format itself, see the &#x27;float&#x27; module.</p><pre data-caption="cvm">struct float: (mantissa: int, exponent: int)
+</pre><h3>Enumerations</h3><h4> &#x27;exceptions&#x27;</h4><p>Exceptions are rarely used outside of the built-in structured exception-handling system. A function that may raise an exception should be annotated with an &#x27;&lt;!exception-name&gt;&#x27; annotation for each possible exception. This includes functions that call other functions that may raise. If there are too many to list, then &#x27;&lt;!*&gt;&#x27; may be used instead.</p><ul><li>&#x27;exceptions.success&#x27; - This is a  sentinel exception, so it is never raised and is only used internally to indicate that nothing has been raised.</li></ul><pre data-caption="cvm">enum exceptions: (success, div-zero, root-neg, pow-neg,
+                  not-implemented)
 </pre><h3>Other types</h3><ul><li>&#x27;char&#x27; - only for actual characters, not arbitrary bytes, like in C</li><li>&#x27;bool&#x27; - may have any value between 0..255. 0 is &#x27;falsy&#x27;, and any other value is &#x27;truthy.&#x27;</li></ul><pre data-caption="cvm">type char: byte
 type bool: byte
-</pre><h2>Enumerations</h2><h3>&#x27;exceptions&#x27;</h3><p>Exceptions are rarely used outside of the built-in structured exception-handling system. A function that may raise an exception should be annotated with an &#x27;&lt;!exception-name&gt;&#x27; annotation for each possible exception. This includes functions that call other functions that may raise. If there are too many to list, then &#x27;&lt;!*&gt;&#x27; may be used instead.</p><ul><li>&#x27;exceptions.success&#x27; - This is a  sentinel exception, so it is never raised and is only used internally to indicate that nothing has been raised.</li></ul><pre data-caption="cvm">enum exceptions: (success, div-zero, root-neg, pow-neg,
-                  not-implemented)
 </pre><h3>&#x27;locals&#x27;</h3><p>This is an enum that has special treatment from the compiler. They are used by the local variable system to assign unique UIDs to every local variable in a program. If you use the local variable family of functions directly, then you should always register any UIDs that you use in this enum, so that the compiler can ensure that any UIDs it generates internally for local variables created with the &#x27;var&#x27; keyword will have fully unique UIDs.</p><ul><li>&#x27;locals.sentinel&#x27; - used internally by the local variable functions themselves to track where individual frames begin.</li><li>&#x27;locals.alloc&#x27; - the UID given to each allocation from the &#x27;alloc&#x27; function.</li><li>&#x27;locals.stop&#x27; - a boolean variable created by the &#x27;times&#x27; and &#x27;range&#x27; functions, so that the &#x27;stop&#x27; function is able to tell the innermost instance to exit.</li></ul><pre data-caption="cvm">enum locals: (sentinel, alloc, stop)
 </pre><h2>Constants</h2><p>Used to clearly represent a pointer that does not represent any valid data. Do not use 0 directly for this purpose, as it can be confusing.</p><pre data-caption="cvm">const nil = 0    &lt;ptr&gt;
 </pre><p>See the &#x27;bool&#x27; type.</p><pre data-caption="cvm">const true = 1   &lt;bool&gt;
@@ -317,7 +317,7 @@ const false = 0  &lt;bool&gt;
 </pre>
 
         <center>
-          <small>Last modified at 23:51 on 25 December 2026</small>
+          <small>Last modified at 23:55 on 25 December 2026</small>
         </center>
     </article>
 

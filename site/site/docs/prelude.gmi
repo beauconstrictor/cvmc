@@ -52,19 +52,9 @@ For more details on the floating-point format itself, see the 'float' module.
 struct float: (mantissa: int, exponent: int)
 ```
 
-### Other types
+### Enumerations
 
-* 'char' - only for actual characters, not arbitrary bytes, like in C
-* 'bool' - may have any value between 0..255. 0 is 'falsy', and any other value is 'truthy.'
-
-```cvm
-type char: byte
-type bool: byte
-```
-
-## Enumerations
-
-### 'exceptions'
+#### 'exceptions'
 
 Exceptions are rarely used outside of the built-in structured exception-handling system. A function that may raise an exception should be annotated with an '<!exception-name>' annotation for each possible exception. This includes functions that call other functions that may raise. If there are too many to list, then '<!*>' may be used instead.
 
@@ -73,6 +63,16 @@ Exceptions are rarely used outside of the built-in structured exception-handling
 ```cvm
 enum exceptions: (success, div-zero, root-neg, pow-neg,
                   not-implemented)
+```
+
+### Other types
+
+* 'char' - only for actual characters, not arbitrary bytes, like in C
+* 'bool' - may have any value between 0..255. 0 is 'falsy', and any other value is 'truthy.'
+
+```cvm
+type char: byte
+type bool: byte
 ```
 
 ### 'locals'
