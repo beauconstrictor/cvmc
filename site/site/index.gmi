@@ -41,4 +41,4 @@ As is all too common in software, it depends. CVM is not a general-purpose progr
 
 => docs/ The best place to start with CVM is the documentation, which provides helpful guides for building your first programs, as well as thorough explanations of every built-in function and variable.
 
-=> docs/demos/cvm If you'd rather learn by example, CVMC's (the CVM compiler's) GitHub page contains various demo programs.
+=> docs/demos.gmi If you'd rather learn by example, CVMC's (the CVM compiler's) GitHub page contains various demo programs.
