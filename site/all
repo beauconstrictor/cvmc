@@ -10,7 +10,7 @@ CHEF = "./chef"
 
 VARS = [
     "-d", "NAME", "CVM",
-    "-d", "ROOT", "/cvmc/",
+    "-d", "ROOT", "/",
     "-d", "GLOBAL_TITLE", "CVM",
 ]
 
