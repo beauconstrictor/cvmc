@@ -58,8 +58,8 @@
              "\n" \
              "Use '-' in place of paths to use the standard output.\n" \
 
-#define VERSION "%s (Compact Virtual Machine Compiler) version 0.1.0\n" \
-                "Licensed under the FOSS MIT license.\n" \
+#define VERSION "%s (Compact Virtual Machine Compiler) version 0.2.1\n" \
+                "Licensed under the open-source MIT license.\n" \
                 "\n" \
                 "Written by Beau Constrictor; see\n" \
                 "<https://cvmc.beauconstrictor.com>\n"

@@ -37,4 +37,4 @@ Bug reports are welcome, but please refrain from making feature requests or pull
 
 ## License
 
-This project is licensed under the FOSS MIT license.
+This project is licensed under the open-source MIT license.
