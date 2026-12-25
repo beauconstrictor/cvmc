@@ -1,7 +1,5 @@
-const true = 1
-const false = 0
-
 type byte: 1
+type i8: byte
 type u8: byte
 type char: byte
 type bool: byte 
@@ -18,12 +16,15 @@ type size-t: word
 
 struct float: (mantissa: int, exponent: int)
 
-const nil = 0
-
 enum exceptions: (success, div-zero, root-neg, pow-neg,
                   not-implemented)
 
 enum locals: (sentinel, alloc, stop)
+
+const nil = 0
+
+const true = 1
+const false = 0
 
 var __exception: exceptions
 
@@ -33,8 +34,20 @@ var __reraise: bool
 {:if* <condition true -- > (if-else {})}
 {:unless* <condition false -- > (if-else {} swap)}
 {:do-while* <body -- > (while {})}
-{:do* <op r[2] -- > (get dup) (call rot) (put swap)}
-{:doc* <op r[1] -- > (load dup) (call rot) (store swap)}
+{:do* <op *word -- > (get dup) (call rot) (put swap)}
+
+{:do* <op *word -- >
+  static var v: ptr<word>  (get v)
+  static var op: func      (get op)
+  (put (icall (get (op (get (get v))))) (get v))
+}
+
+{:doc* <op *byte -- >
+  static var v: ptr<byte>  (get v)
+  static var op: func      (get op)
+  (store (icall (get (op (load (get v))))) (get v))
+}
+
 {:forever* <body -- /> (while (swap {true}))}
 {:icall <*func(...) -- (...)> get call}
 
