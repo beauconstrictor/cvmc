@@ -65,7 +65,7 @@ enum exceptions: (success, div-zero, root-neg, pow-neg,
                   not-implemented)
 ```
 
-### 'locals'
+#### 'locals'
 
 This is an enum that has special treatment from the compiler. They are used by the local variable system to assign unique UIDs to every local variable in a program. If you use the local variable family of functions directly, then you should always register any UIDs that you use in this enum, so that the compiler can ensure that any UIDs it generates internally for local variables created with the 'var' keyword will have fully unique UIDs.
 
