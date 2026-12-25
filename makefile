@@ -2,7 +2,9 @@ SANITIZERS = # -fsanitize=address,undefined,leak
 SANITIZER_FLAGS = # -fno-omit-frame-pointer
 
 CC = clang
+WINCC = /ucrt64/bin/x86_64-w64-mingw32-gcc.exe
 CFLAGS = -Wall -Wextra -Werror -g $(SANITIZERS) $(SANITIZER_FLAGS)
+LDFLAGS = 
 DEPFLAGS = -MMD -MP
 TARGET = build/cvmc
 
@@ -29,7 +31,7 @@ build/%.o: src/%.c $(STDS) $(DEFS) | build
 	$(CC) $(CFLAGS) $(DEPFLAGS) -Isrc -c $< -o $@
 
 $(TARGET): $(STDS) $(DEFS) $(OBJS)
-	$(CC) $(CFLAGS) $(OBJS) -o $@
+	$(CC) $(CFLAGS) $(OBJS) -o $@ $(LDFLAGS)
 
 .PHONY: clean
 clean:
@@ -40,6 +42,11 @@ run: $(TARGET)
 	ASAN_SYMBOLIZER_PATH=/usr/bin/llvm-symbolizer \
 	ASAN_OPTIONS=symbolize=1:fast_unwind_on_malloc=0 \
 	$(TARGET) -r demos/fizzbuzz.cvm -m sim
+
+.PHONY: msys2
+msys2: clean
+	$(MAKE) CC=$(WINCC) LDFLAGS="$(LDFLAGS) -static" all
+
 
 PHONY: test
 test: $(TARGET) | build
