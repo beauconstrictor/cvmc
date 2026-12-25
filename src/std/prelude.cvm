@@ -74,7 +74,7 @@ var __reraise: bool
   (range (get counter) 0 (get count) (get block))
 }
 
-{:stop
+{:stop < -- >
   (set (ref-local locals.stop))
 }
 
