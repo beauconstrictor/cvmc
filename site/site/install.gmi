@@ -1,6 +1,6 @@
 # Install CVMC
 
-The latest version of CVMC is v0.2.0.
+The latest version of CVMC is v0.2.1.
 
 ## Release binaries
 
@@ -33,6 +33,18 @@ If you use Vim, there is also a syntax highlighter included in the repo, called 
 Compilation has not been verified outside of POSIX systems so, if you are building on Windows, it may be wise to build under MSYS2 (this is tested to work correctly).
 
 ## Changelog
+
+Before v1.0.0, these releases do not use semantic versioning, so expect potentially breaking changes between every release (including patch releases).
+
+### v0.2.1 - 2026-12-25
+
+* Added set and unset
+* Renamed null to nil
+* Removed the swap instruction (it is now implemented in-language)
+* Added a software fallback for the abort instruction
+* Anonymous functions now own the lifetimes of their own local variables
+* Certain functions are now longer pseudo-instructions
+* Fixed a small bug in error checking
 
 ### v0.2.0 - 2026-12-24
 
