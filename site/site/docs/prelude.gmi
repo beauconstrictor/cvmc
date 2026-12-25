@@ -68,7 +68,7 @@ type bool: byte
 
 Exceptions are rarely used outside of the built-in structured exception-handling system. A function that may raise an exception should be annotated with an '<!exception-name>' annotation for each possible exception. This includes functions that call other functions that may raise. If there are too many to list, then '<!*>' may be used instead.
 
-* 'exceptions.success' - This is a  'sentinel' exception, so it is never raised and is only used internally to indicate that nothing has been raised.
+* 'exceptions.success' - This is a  sentinel exception, so it is never raised and is only used internally to indicate that nothing has been raised.
 
 ```cvm
 enum exceptions: (success, div-zero, root-neg, pow-neg,
@@ -146,9 +146,9 @@ This function, 'abort', is the most common pseudo-instruction to be overridden b
 
 ### Exceptions
 
-Exceptions in CVM are more powerful than in C, because they use structured exception-handling, through higher-order functions. However, they are arguably less powerful than in languages like Python. This is because, as with the 'times' and 'range' loops, the body will NEVER return prematurely. If an exception is raised in the middle of a try block (referred to as a 'protected' block from here on), this will be recorded and execution will continue normally. Any subsequent exceptions raised in the protected block will simply overwrite the first. Once execution reaches the end of the protected block, the function will check whether an exception was raised. If so, it will execute the catch block. If not, it will execute the else block. If that block itself raises an exception, it wiill propogate to an outer protected block and, if there is no outer protected block, 'abort' will be called, which does immediately terminate execution. Exceptions within the protected block do not propogate to outer protected blocks.
+Exceptions in CVM are more powerful than in C, because they use structured exception-handling, through higher-order functions. However, they are arguably less powerful than in languages like Python. This is because, as with the 'times' and 'range' loops, the body will NEVER return prematurely. If an exception is raised in the middle of a try block (referred to as a 'protected' block from here on), this will be recorded and execution will continue normally. Any subsequent exceptions raised in the protected block will simply overwrite the first. Once execution reaches the end of the protected block, the function will check whether an exception was raised. If so, it will execute the catch block. If not, it will execute the else block. If that block itself raises an exception, it will propagate to an outer protected block and, if there is no outer protected block, 'abort' will be called, which does immediately terminate execution. Exceptions within the protected block do not propagate to outer protected blocks.
 
-The 'raise' function raises a new exception, but 'reraise' explicitly propogates the existing exception. Use 'reraise' inside a catch block if you only want to selectively catch certain exceptions (a good habit to get into) while propogating others. It can be used in a protected block, but has no effect.
+The 'raise' function raises a new exception, but 'reraise' explicitly propagates the existing exception. Use 'reraise' inside a catch block if you only want to selectively catch certain exceptions (a good habit to get into) while propogating others. It can be used in a protected block, but has no effect.
 
 ```cvm
 {:try <protected|func<!*>| catch|func| else|func| -- > ...}
@@ -172,7 +172,7 @@ These functions are for handling errors. 'raised' is used to check if there is a
 'assert' conditionally executes abort, if the condition is falsy.
 
 ```cvm
-{:abort* <message|str| -- /> ...}
+{:abort* <message|str| -- /?> ...}
 {:assert* <condition|bool| message|str| -- /> ...}
 ```
 
@@ -180,4 +180,64 @@ The break function does NOT break from a loop. It creates a breakpoint and is no
 
 ```cvm
 {:break* < -- /?> ...}
+```
+
+### Logical
+
+The inputs to these functions need not be precisely true or false, but the outputs always are.
+
+```cvm
+{:norm* <a -- a!=0> ...}
+{:not* <a -- a==0> ...}
+{:and* <a b -- a && b> ...}
+{:or* <a b -- a || b> ...}
+{:xor* <a b -- (a || b) && !(a && b)> ...}
+{:nand* <a b -- !(a && b)> ...}
+{:nor* <a b -- !(a || b)> ...}
+```
+
+### Comparators
+
+These functions always return true or false.
+
+```cvm
+{:eq* <a b -- a == b> ...}
+{:ne* <a b -- a != b> ...}
+```
+
+These functions explicitly operate on signed integers.
+
+```cvm
+{:lt* <a b -- a lt b> ...}
+{:le* <a b -- a le b> ...}
+{:gt* <a b -- a gt b> ...}
+{:ge* <a b -- a ge b> ...}
+```
+
+'ucmp' subtracts 32768 from both its inputs. This effectively shifts
+the range of values, and makes the above comparators work on unsigned
+values.
+
+```cvm
+{:ucmp* <a b -- a' b'> ...}
+```
+
+### Memory
+
+```cvm
+{:put <w|word| v|*word| -- > ...}
+{:get <v|*word| -- w|word|> ...}
+
+{:store <w|byte| v|*byte| -- > ...}
+{:load <v|*byte| -- w|byte|> ...}
+
+{:set <v|*bool| -- > ...}
+{:unset <v|*bool| -- > ...}
+```
+
+'at' is used for array indexing.
+
+```cvm
+{:at* <arr|ptr| width|size-t| i|int| -- item|ptr|> ...}
+{:memset* <buf|ptr| s|size-t| c|byte| -- > ...}
 ```

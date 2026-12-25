@@ -253,7 +253,7 @@ type size-t: word
 </pre><ul><li>&#x27;float.mantissa&#x27; - always either 0 or has an absolute value within the range 1000..9999, giving floats 4 s.f. of precision.</li><li>&#x27;float.exponent&#x27; - any signed value is allowed.</li></ul><p>For more details on the floating-point format itself, see the &#x27;float&#x27; module.</p><pre data-caption="cvm">struct float: (mantissa: int, exponent: int)
 </pre><h3>Other types</h3><ul><li>&#x27;char&#x27; - only for actual characters, not arbitrary bytes, like in C</li><li>&#x27;bool&#x27; - may have any value between 0..255. 0 is &#x27;falsy&#x27;, and any other value is &#x27;truthy.&#x27;</li></ul><pre data-caption="cvm">type char: byte
 type bool: byte
-</pre><h2>Enumerations</h2><h3>&#x27;exceptions&#x27;</h3><p>Exceptions are rarely used outside of the built-in structured exception-handling system. A function that may raise an exception should be annotated with an &#x27;&lt;!exception-name&gt;&#x27; annotation for each possible exception. This includes functions that call other functions that may raise. If there are too many to list, then &#x27;&lt;!*&gt;&#x27; may be used instead.</p><ul><li>&#x27;exceptions.success&#x27; - This is a  &#x27;sentinel&#x27; exception, so it is never raised and is only used internally to indicate that nothing has been raised.</li></ul><pre data-caption="cvm">enum exceptions: (success, div-zero, root-neg, pow-neg,
+</pre><h2>Enumerations</h2><h3>&#x27;exceptions&#x27;</h3><p>Exceptions are rarely used outside of the built-in structured exception-handling system. A function that may raise an exception should be annotated with an &#x27;&lt;!exception-name&gt;&#x27; annotation for each possible exception. This includes functions that call other functions that may raise. If there are too many to list, then &#x27;&lt;!*&gt;&#x27; may be used instead.</p><ul><li>&#x27;exceptions.success&#x27; - This is a  sentinel exception, so it is never raised and is only used internally to indicate that nothing has been raised.</li></ul><pre data-caption="cvm">enum exceptions: (success, div-zero, root-neg, pow-neg,
                   not-implemented)
 </pre><h3>&#x27;locals&#x27;</h3><p>This is an enum that has special treatment from the compiler. They are used by the local variable system to assign unique UIDs to every local variable in a program. If you use the local variable family of functions directly, then you should always register any UIDs that you use in this enum, so that the compiler can ensure that any UIDs it generates internally for local variables created with the &#x27;var&#x27; keyword will have fully unique UIDs.</p><ul><li>&#x27;locals.sentinel&#x27; - used internally by the local variable functions themselves to track where individual frames begin.</li><li>&#x27;locals.alloc&#x27; - the UID given to each allocation from the &#x27;alloc&#x27; function.</li><li>&#x27;locals.stop&#x27; - a boolean variable created by the &#x27;times&#x27; and &#x27;range&#x27; functions, so that the &#x27;stop&#x27; function is able to tell the innermost instance to exit.</li></ul><pre data-caption="cvm">enum locals: (sentinel, alloc, stop)
 </pre><h2>Constants</h2><p>Used to clearly represent a pointer that does not represent any valid data. Do not use 0 directly for this purpose, as it can be confusing.</p><pre data-caption="cvm">const nil = 0    &lt;ptr&gt;
@@ -271,7 +271,7 @@ const false = 0  &lt;bool&gt;
 {:times &lt;index|*int/nil| end|int| block|func|&gt; -- &gt; ...}
 
 {:stop &lt; -- &gt; ...}
-</pre><p>This function, &#x27;abort&#x27;, is the most common pseudo-instruction to be overridden by VMs, and the only one overridden by CVMC&#x27;s included simulator. This is because its software implementation&#x27;s behaviour is rather undesirable: it prints the string &#x27;ABORT: &#x27;, then the passed message and then simply enters an infinite loop. Most overrides (including CVMC&#x27;s) print the message, stack trace and then exit the program instead. Exiting the program from anywhere except the end of the &#x27;main&#x27; function is impossible without this instruction.</p><h3>Exceptions</h3><p>Exceptions in CVM are more powerful than in C, because they use structured exception-handling, through higher-order functions. However, they are arguably less powerful than in languages like Python. This is because, as with the &#x27;times&#x27; and &#x27;range&#x27; loops, the body will NEVER return prematurely. If an exception is raised in the middle of a try block (referred to as a &#x27;protected&#x27; block from here on), this will be recorded and execution will continue normally. Any subsequent exceptions raised in the protected block will simply overwrite the first. Once execution reaches the end of the protected block, the function will check whether an exception was raised. If so, it will execute the catch block. If not, it will execute the else block. If that block itself raises an exception, it wiill propogate to an outer protected block and, if there is no outer protected block, &#x27;abort&#x27; will be called, which does immediately terminate execution. Exceptions within the protected block do not propogate to outer protected blocks.</p><p>The &#x27;raise&#x27; function raises a new exception, but &#x27;reraise&#x27; explicitly propogates the existing exception. Use &#x27;reraise&#x27; inside a catch block if you only want to selectively catch certain exceptions (a good habit to get into) while propogating others. It can be used in a protected block, but has no effect.</p><pre data-caption="cvm">{:try &lt;protected|func&lt;!*&gt;| catch|func| else|func| -- &gt; ...}
+</pre><p>This function, &#x27;abort&#x27;, is the most common pseudo-instruction to be overridden by VMs, and the only one overridden by CVMC&#x27;s included simulator. This is because its software implementation&#x27;s behaviour is rather undesirable: it prints the string &#x27;ABORT: &#x27;, then the passed message and then simply enters an infinite loop. Most overrides (including CVMC&#x27;s) print the message, stack trace and then exit the program instead. Exiting the program from anywhere except the end of the &#x27;main&#x27; function is impossible without this instruction.</p><h3>Exceptions</h3><p>Exceptions in CVM are more powerful than in C, because they use structured exception-handling, through higher-order functions. However, they are arguably less powerful than in languages like Python. This is because, as with the &#x27;times&#x27; and &#x27;range&#x27; loops, the body will NEVER return prematurely. If an exception is raised in the middle of a try block (referred to as a &#x27;protected&#x27; block from here on), this will be recorded and execution will continue normally. Any subsequent exceptions raised in the protected block will simply overwrite the first. Once execution reaches the end of the protected block, the function will check whether an exception was raised. If so, it will execute the catch block. If not, it will execute the else block. If that block itself raises an exception, it will propagate to an outer protected block and, if there is no outer protected block, &#x27;abort&#x27; will be called, which does immediately terminate execution. Exceptions within the protected block do not propagate to outer protected blocks.</p><p>The &#x27;raise&#x27; function raises a new exception, but &#x27;reraise&#x27; explicitly propagates the existing exception. Use &#x27;reraise&#x27; inside a catch block if you only want to selectively catch certain exceptions (a good habit to get into) while propogating others. It can be used in a protected block, but has no effect.</p><pre data-caption="cvm">{:try &lt;protected|func&lt;!*&gt;| catch|func| else|func| -- &gt; ...}
 {:catch &lt;protected|func&lt;!*&gt;| if-raised|func| -- &gt; ...}
 {:ignore &lt;protected|func&lt;!*&gt;| -- &gt; ...}
 
@@ -280,13 +280,37 @@ const false = 0  &lt;bool&gt;
 </pre><p>These functions are for handling errors. &#x27;raised&#x27; is used to check if there is any exception currently active, allowing you to stop execution within a protected block after a potentially-raising function. &#x27;drop-exception&#x27; allows you to catch and remove an error within the protected block before it reaches the catch block.</p><pre data-caption="cvm">{:raised &lt; -- bool&gt; ...}
 {:exception-was &lt;e|exception| -- active-exception==e|bool|&gt; ...}
 {:drop-exception &lt;-- &gt; ...}
-</pre><h3>Debugging</h3><p>&#x27;assert&#x27; conditionally executes abort, if the condition is falsy.</p><pre data-caption="cvm">{:abort* &lt;message|str| -- /&gt; ...}
+</pre><h3>Debugging</h3><p>&#x27;assert&#x27; conditionally executes abort, if the condition is falsy.</p><pre data-caption="cvm">{:abort* &lt;message|str| -- /?&gt; ...}
 {:assert* &lt;condition|bool| message|str| -- /&gt; ...}
 </pre><p>The break function does NOT break from a loop. It creates a breakpoint and is not implemented in most VMs, besides debuggers. It also does not have a software pseudo-instruction implementation, meaning your code will not compile if it contains breakpoints and does not target a debugger that supports it.</p><pre data-caption="cvm">{:break* &lt; -- /?&gt; ...}
+</pre><h3>Logical</h3><p>The inputs to these functions need not be precisely true or false, but the outputs always are.</p><pre data-caption="cvm">{:norm* &lt;a -- a!=0&gt; ...}
+{:not* &lt;a -- a==0&gt; ...}
+{:and* &lt;a b -- a &amp;&amp; b&gt; ...}
+{:or* &lt;a b -- a || b&gt; ...}
+{:xor* &lt;a b -- (a || b) &amp;&amp; !(a &amp;&amp; b)&gt; ...}
+{:nand* &lt;a b -- !(a &amp;&amp; b)&gt; ...}
+{:nor* &lt;a b -- !(a || b)&gt; ...}
+</pre><h3>Comparators</h3><p>These functions always return true or false.</p><pre data-caption="cvm">{:eq* &lt;a b -- a == b&gt; ...}
+{:ne* &lt;a b -- a != b&gt; ...}
+</pre><p>These functions explicitly operate on signed integers.</p><pre data-caption="cvm">{:lt* &lt;a b -- a lt b&gt; ...}
+{:le* &lt;a b -- a le b&gt; ...}
+{:gt* &lt;a b -- a gt b&gt; ...}
+{:ge* &lt;a b -- a ge b&gt; ...}
+</pre><p>&#x27;ucmp&#x27; subtracts 32768 from both its inputs. This effectively shifts</p><p>the range of values, and makes the above comparators work on unsigned</p><p>values.</p><pre data-caption="cvm">{:ucmp* &lt;a b -- a&#x27; b&#x27;&gt; ...}
+</pre><h3>Memory</h3><pre data-caption="cvm">{:put &lt;w|word| v|*word| -- &gt; ...}
+{:get &lt;v|*word| -- w|word|&gt; ...}
+
+{:store &lt;w|byte| v|*byte| -- &gt; ...}
+{:load &lt;v|*byte| -- w|byte|&gt; ...}
+
+{:set &lt;v|*bool| -- &gt; ...}
+{:unset &lt;v|*bool| -- &gt; ...}
+</pre><p>&#x27;at&#x27; is used for array indexing.</p><pre data-caption="cvm">{:at* &lt;arr|ptr| width|size-t| i|int| -- item|ptr|&gt; ...}
+{:memset* &lt;buf|ptr| s|size-t| c|byte| -- &gt; ...}
 </pre>
 
         <center>
-          <small>Last modified at 23:25 on 25 December 2026</small>
+          <small>Last modified at 23:42 on 25 December 2026</small>
         </center>
     </article>
 
