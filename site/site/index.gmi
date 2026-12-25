@@ -16,7 +16,6 @@ CVM is a low-level, untyped, concatenative programming language designed for res
 
 * CVM is a stack-based language, like Forth, Factor or Joy, enabling certain algorithms to be expressed through very little code.
 * The Lisp-like prefix syntax makes complex, nested expressions much easier to parse in your head than the conventional RPN syntax usually found in stack-based languages. You can even mix and match and use whichever is clearer.
-.
 * The language is powerful enough that the variable system, exception system, and entire standard library, for that matter, is implemented in-language, without compiler magic.
 * Enums are extensible, allowing multiple modules to contribute to shared namespaces like 'exceptions'.
 

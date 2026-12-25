@@ -271,7 +271,7 @@ const false = 0  &lt;bool&gt;
 {:times &lt;index|*int/nil| end|int| block|func|&gt; -- &gt; ...}
 
 {:stop &lt; -- &gt; ...}
-</pre><p>This function, &#x27;abort&#x27;, is the most common pseudo-instruction to be overridden by VMs, and the only one overridden by CVMC&#x27;s included simulator. This is because its software implementation&#x27;s behaviour is rather undesirable: it prints the string &#x27;ABORT: &#x27;, then the passed message and then simply enters an infinite loop. Most overrides (including CVMC&#x27;s) print the message, stack trace and then exit the program instead. Exiting the program from anywhere except the end of the &#x27;main&#x27; function is impossible without this instruction.</p><h3>Exceptions</h3><p>Exceptions in CVM are more powerful than in C, because they use structured exception-handling, through higher-order functions. However, they are arguably less powerful than in languages like Python. This is because, as with the &#x27;times&#x27; and &#x27;range&#x27; loops, the body will NEVER return prematurely. If an exception is raised in the middle of a try block (referred to as a &#x27;protected&#x27; block from here on), this will be recorded and execution will continue normally. Any subsequent exceptions raised in the protected block will simply overwrite the first. Once execution reaches the end of the protected block, the function will check whether an exception was raised. If so, it will execute the catch block. If not, it will execute the else block. If that block itself raises an exception, it will propagate to an outer protected block and, if there is no outer protected block, &#x27;abort&#x27; will be called, which does immediately terminate execution. Exceptions within the protected block do not propagate to outer protected blocks.</p><p>The &#x27;raise&#x27; function raises a new exception, but &#x27;reraise&#x27; explicitly propagates the existing exception. Use &#x27;reraise&#x27; inside a catch block if you only want to selectively catch certain exceptions (a good habit to get into) while propogating others. It can be used in a protected block, but has no effect.</p><pre data-caption="cvm">{:try &lt;protected|func&lt;!*&gt;| catch|func| else|func| -- &gt; ...}
+</pre><p>This function, &#x27;abort&#x27;, is the most common pseudo-instruction to be overridden by VMs, and the only one overridden by CVMC&#x27;s included simulator. This is because its software implementation&#x27;s behaviour is rather undesirable: it prints the string &#x27;ABORT: &#x27;, then the passed message and then simply enters an infinite loop. Most overrides (including CVMC&#x27;s) print the message, stack trace and then exit the program instead. Exiting the program from anywhere except the end of the &#x27;main&#x27; function is impossible without this instruction.</p><h3>Exceptions</h3><p>Exceptions in CVM are more powerful than in C, because they use structured exception-handling, through higher-order functions. However, they are arguably less powerful than in languages like Python. This is because, as with the &#x27;times&#x27; and &#x27;range&#x27; loops, the body will NEVER return prematurely. If an exception is raised in the middle of a try block (referred to as a &#x27;protected&#x27; block from here on), this will be recorded and execution will continue normally. Any subsequent exceptions raised in the protected block will simply overwrite the first. Once execution reaches the end of the protected block, the function will check whether an exception was raised. If so, it will execute the catch block. If not, it will execute the else block. If that block itself raises an exception, it will propagate to an outer protected block and, if there is no outer protected block, &#x27;abort&#x27; will be called, which does immediately terminate execution. Exceptions within the protected block do not propagate to outer protected blocks.</p><p>The &#x27;raise&#x27; function raises a new exception, but &#x27;reraise&#x27; explicitly propagates the existing exception. Use &#x27;reraise&#x27; inside a catch block if you only want to selectively catch certain exceptions (a good habit to get into) while propagating others. It can be used in a protected block, but has no effect.</p><pre data-caption="cvm">{:try &lt;protected|func&lt;!*&gt;| catch|func| else|func| -- &gt; ...}
 {:catch &lt;protected|func&lt;!*&gt;| if-raised|func| -- &gt; ...}
 {:ignore &lt;protected|func&lt;!*&gt;| -- &gt; ...}
 
@@ -279,7 +279,7 @@ const false = 0  &lt;bool&gt;
 {:reraise &lt;e|exception| -- &gt; ...}
 </pre><p>These functions are for handling errors. &#x27;raised&#x27; is used to check if there is any exception currently active, allowing you to stop execution within a protected block after a potentially-raising function. &#x27;drop-exception&#x27; allows you to catch and remove an error within the protected block before it reaches the catch block.</p><pre data-caption="cvm">{:raised &lt; -- bool&gt; ...}
 {:exception-was &lt;e|exception| -- active-exception==e|bool|&gt; ...}
-{:drop-exception &lt;-- &gt; ...}
+{:drop-exception &lt; -- &gt; ...}
 </pre><h3>Debugging</h3><p>&#x27;assert&#x27; conditionally executes abort, if the condition is falsy.</p><pre data-caption="cvm">{:abort* &lt;message|str| -- /?&gt; ...}
 {:assert* &lt;condition|bool| message|str| -- /&gt; ...}
 </pre><p>The break function does NOT break from a loop. It creates a breakpoint and is not implemented in most VMs, besides debuggers. It also does not have a software pseudo-instruction implementation, meaning your code will not compile if it contains breakpoints and does not target a debugger that supports it.</p><pre data-caption="cvm">{:break* &lt; -- /?&gt; ...}
@@ -307,17 +307,17 @@ const false = 0  &lt;bool&gt;
 {:unset &lt;v|*bool| -- &gt; ...}
 </pre><p>&#x27;at&#x27; is used for array indexing. Since it doesn&#x27;t require that</p><p>elements are either 8-bit or 16-bit, it simply returns a pointer,</p><p>which must be dereferenced separately.</p><pre data-caption="cvm">{:at* &lt;arr|ptr| width|size-t| i|int| -- item|ptr|&gt; ...}
 {:memset* &lt;buf|ptr| s|size-t| c|byte| -- &gt; ...}
-</pre><h3>Stack helpers</h3><pre data-caption="cvm">{:dup* &lt;a -- a a&gt; ....}
-{:drop* &lt;a -- &gt; ....}
-{:rot* &lt;a b c -- b c a&gt; ....}
-{:swap* &lt;a b -- b a&gt; ....}
+</pre><h3>Stack helpers</h3><pre data-caption="cvm">{:dup* &lt;a -- a a&gt; ...}
+{:drop* &lt;a -- &gt; ...}
+{:rot* &lt;a b c -- b c a&gt; ...}
+{:swap* &lt;a b -- b a&gt; ...}
 {:over* &lt;a b -- a b a&gt; ...}
 {:nip* &lt;a b -- b&gt; ...}
 {:tuck* &lt;a b -- b a b&gt; ...}
 </pre>
 
         <center>
-          <small>Last modified at 23:47 on 25 December 2026</small>
+          <small>Last modified at 23:51 on 25 December 2026</small>
         </center>
     </article>
 

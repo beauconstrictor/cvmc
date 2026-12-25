@@ -148,7 +148,7 @@ This function, 'abort', is the most common pseudo-instruction to be overridden b
 
 Exceptions in CVM are more powerful than in C, because they use structured exception-handling, through higher-order functions. However, they are arguably less powerful than in languages like Python. This is because, as with the 'times' and 'range' loops, the body will NEVER return prematurely. If an exception is raised in the middle of a try block (referred to as a 'protected' block from here on), this will be recorded and execution will continue normally. Any subsequent exceptions raised in the protected block will simply overwrite the first. Once execution reaches the end of the protected block, the function will check whether an exception was raised. If so, it will execute the catch block. If not, it will execute the else block. If that block itself raises an exception, it will propagate to an outer protected block and, if there is no outer protected block, 'abort' will be called, which does immediately terminate execution. Exceptions within the protected block do not propagate to outer protected blocks.
 
-The 'raise' function raises a new exception, but 'reraise' explicitly propagates the existing exception. Use 'reraise' inside a catch block if you only want to selectively catch certain exceptions (a good habit to get into) while propogating others. It can be used in a protected block, but has no effect.
+The 'raise' function raises a new exception, but 'reraise' explicitly propagates the existing exception. Use 'reraise' inside a catch block if you only want to selectively catch certain exceptions (a good habit to get into) while propagating others. It can be used in a protected block, but has no effect.
 
 ```cvm
 {:try <protected|func<!*>| catch|func| else|func| -- > ...}
@@ -164,7 +164,7 @@ These functions are for handling errors. 'raised' is used to check if there is a
 ```cvm
 {:raised < -- bool> ...}
 {:exception-was <e|exception| -- active-exception==e|bool|> ...}
-{:drop-exception <-- > ...}
+{:drop-exception < -- > ...}
 ```
 
 ### Debugging
@@ -247,10 +247,10 @@ which must be dereferenced separately.
 ### Stack helpers
 
 ```cvm
-{:dup* <a -- a a> ....}
-{:drop* <a -- > ....}
-{:rot* <a b c -- b c a> ....}
-{:swap* <a b -- b a> ....}
+{:dup* <a -- a a> ...}
+{:drop* <a -- > ...}
+{:rot* <a b c -- b c a> ...}
+{:swap* <a b -- b a> ...}
 {:over* <a b -- a b a> ...}
 {:nip* <a b -- b> ...}
 {:tuck* <a b -- b a b> ...}
