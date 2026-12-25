@@ -305,12 +305,19 @@ const false = 0  &lt;bool&gt;
 
 {:set &lt;v|*bool| -- &gt; ...}
 {:unset &lt;v|*bool| -- &gt; ...}
-</pre><p>&#x27;at&#x27; is used for array indexing.</p><pre data-caption="cvm">{:at* &lt;arr|ptr| width|size-t| i|int| -- item|ptr|&gt; ...}
+</pre><p>&#x27;at&#x27; is used for array indexing. Since it doesn&#x27;t require that</p><p>elements are either 8-bit or 16-bit, it simply returns a pointer,</p><p>which must be dereferenced separately.</p><pre data-caption="cvm">{:at* &lt;arr|ptr| width|size-t| i|int| -- item|ptr|&gt; ...}
 {:memset* &lt;buf|ptr| s|size-t| c|byte| -- &gt; ...}
+</pre><h3>Stack helpers</h3><pre data-caption="cvm">{:dup* &lt;a -- a a&gt; ....}
+{:drop* &lt;a -- &gt; ....}
+{:rot* &lt;a b c -- b c a&gt; ....}
+{:swap* &lt;a b -- b a&gt; ....}
+{:over* &lt;a b -- a b a&gt; ...}
+{:nip* &lt;a b -- b&gt; ...}
+{:tuck* &lt;a b -- b a b&gt; ...}
 </pre>
 
         <center>
-          <small>Last modified at 23:42 on 25 December 2026</small>
+          <small>Last modified at 23:47 on 25 December 2026</small>
         </center>
     </article>
 

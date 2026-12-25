@@ -235,9 +235,23 @@ values.
 {:unset <v|*bool| -- > ...}
 ```
 
-'at' is used for array indexing.
+'at' is used for array indexing. Since it doesn't require that
+elements are either 8-bit or 16-bit, it simply returns a pointer,
+which must be dereferenced separately.
 
 ```cvm
 {:at* <arr|ptr| width|size-t| i|int| -- item|ptr|> ...}
 {:memset* <buf|ptr| s|size-t| c|byte| -- > ...}
+```
+
+### Stack helpers
+
+```cvm
+{:dup* <a -- a a> ....}
+{:drop* <a -- > ....}
+{:rot* <a b c -- b c a> ....}
+{:swap* <a b -- b a> ....}
+{:over* <a b -- a b a> ...}
+{:nip* <a b -- b> ...}
+{:tuck* <a b -- b a b> ...}
 ```
