@@ -62,7 +62,7 @@
                 "Licensed under the FOSS MIT license.\n" \
                 "\n" \
                 "Written by Beau Constrictor; see\n" \
-                "<https://github.com/beauconstrictor/cvmc>\n"
+                "<https://cvmc.beauconstrictor.com>\n"
 
 typedef enum {
   MODE_LEXER,
