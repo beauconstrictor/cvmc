@@ -3,11 +3,14 @@ import io
 {:main
   var i: int
 
+  -- the end of a range is exclusive, so this iterates from 1..100
   (range i 1 101 {
+    -- variables are automatically initialised to zero (false)
     var fizzbuzzed: bool
 
     (if (get i) (mod 3) (eq 0) {
       (io.puts "Fizz")
+      -- (set x) is equivalent to (store true x)
       (set fizzbuzzed)
     })
 
@@ -16,10 +19,12 @@ import io
       (set fizzbuzzed)
     })
 
+    -- load reads a single byte variable, like a bool
     (if (not (load fizzbuzzed)) {
       (io.puti (get i))
     })
 
+    -- io.putl prints a newline
     io.putl
   })
 }

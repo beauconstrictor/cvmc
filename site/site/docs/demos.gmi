@@ -54,6 +54,8 @@ $(DEMO_RAND)
 
 This program is a bit more complex. It prints out all the prime numbers below 1000, and times how long that calculation takes.
 
+=> https://en.wikipedia.org/wiki/Sieve_of_Eratosthenes This program uses the Sieve of Eratosthenes, an ancient yet still extremely fast algorithm for finding primes below a given limit.
+
 ```cvm
 $(DEMO_PRIMES)
 ```

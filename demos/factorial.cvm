@@ -5,14 +5,18 @@ import io
     drop
     1
   } {
-    (mul (dec dup) fact)
+    (mul (fact (dec dup)))
   })
 }
 
 {:main
+  -- variables are automatically initialised to zero.
   var i: int
 
+  -- times takes a reference to a variable and uses it to count
+  -- the loop.
   (times i 8 {
-    (io.puti (get i) fact) io.putl
+    (io.puti (fact (get i)))
+    io.putl
   })
 }

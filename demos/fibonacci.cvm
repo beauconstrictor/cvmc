@@ -1,17 +1,25 @@
 import io
 
 {:fib-next <a b -- b a+b>
-  dup rot add
+  dup -- duplicate the top stack value
+  rot -- bring the 3rd stack value to the top
+  add -- consume the top two stack values and push their sum
 }
 
 {:main
   0
   1
 
+  -- times accepts a variable to use as a loop counter. since
+  -- we don't need the iteration index, we can just pass it nil.
   (times nil 24 {
+    -- over duplicates the 2nd stack value, oo this lets
+    -- us count from the first fibonacci number (0)
     (io.puti over) io.putl
     fib-next
   })
 
+  -- you have to clean up leftover stack values before
+  -- your program exits
   drop drop
 }

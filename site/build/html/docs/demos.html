@@ -246,18 +246,26 @@
 </pre><h2>Fibonacci</h2><p>A mathematical sequence, where each term is the sum of the previous two terms.</p><pre data-caption="cvm">import io
 
 {:fib-next &lt;a b -- b a+b&gt;
-  dup rot add
+  dup -- duplicate the top stack value
+  rot -- bring the 3rd stack value to the top
+  add -- consume the top two stack values and push their sum
 }
 
 {:main
   0
   1
 
+  -- times accepts a variable to use as a loop counter. since
+  -- we don&#x27;t need the iteration index, we can just pass it nil.
   (times nil 24 {
+    -- over duplicates the 2nd stack value, oo this lets
+    -- us count from the first fibonacci number (0)
     (io.puti over) io.putl
     fib-next
   })
 
+  -- you have to clean up leftover stack values before
+  -- your program exits
   drop drop
 }
 
@@ -266,11 +274,14 @@
 {:main
   var i: int
 
+  -- the end of a range is exclusive, so this iterates from 1..100
   (range i 1 101 {
+    -- variables are automatically initialised to zero (false)
     var fizzbuzzed: bool
 
     (if (get i) (mod 3) (eq 0) {
       (io.puts &quot;Fizz&quot;)
+      -- (set x) is equivalent to (store true x)
       (set fizzbuzzed)
     })
 
@@ -279,10 +290,12 @@
       (set fizzbuzzed)
     })
 
+    -- load reads a single byte variable, like a bool
     (if (not (load fizzbuzzed)) {
       (io.puti (get i))
     })
 
+    -- io.putl prints a newline
     io.putl
   })
 }
@@ -295,18 +308,26 @@
 </pre><pre data-caption="cvm">import io
 
 {:fib-next &lt;a b -- b a+b&gt;
-  dup rot add
+  dup -- duplicate the top stack value
+  rot -- bring the 3rd stack value to the top
+  add -- consume the top two stack values and push their sum
 }
 
 {:main
   0
   1
 
+  -- times accepts a variable to use as a loop counter. since
+  -- we don&#x27;t need the iteration index, we can just pass it nil.
   (times nil 24 {
+    -- over duplicates the 2nd stack value, oo this lets
+    -- us count from the first fibonacci number (0)
     (io.puti over) io.putl
     fib-next
   })
 
+  -- you have to clean up leftover stack values before
+  -- your program exits
   drop drop
 }
 
@@ -368,12 +389,16 @@ you have 5 attempts to guess a random number between 1 and 10.
   })
 }
 
-</pre><h2>Primes</h2><p>This program is a bit more complex. It prints out all the prime numbers below 1000, and times how long that calculation takes.</p><pre data-caption="cvm">import time
+</pre><h2>Primes</h2><p>This program is a bit more complex. It prints out all the prime numbers below 1000, and times how long that calculation takes.</p><div><a href="https://en.wikipedia.org/wiki/Sieve_of_Eratosthenes">This program uses the Sieve of Eratosthenes, an ancient yet still extremely fast algorithm for finding primes below a given limit.</a></div><pre data-caption="cvm">import time
 import io
 
 const limit = 1000
 
 {:main
+  -- the sieve contains a boolean for every number up to 1000,
+  -- representing whether we&#x27;ve discovered any of its factors yet.
+  -- if, by the end of our loop we have found no factors, then the
+  -- number must be prime.
   static var sieve[limit]: bool
 
   (io.puts &quot;cvmc/demos - Sieve of Eratosthenes&quot;)
@@ -384,11 +409,17 @@ const limit = 1000
 
   (range i 2 (sqrt limit) {
     (if (not (load (at sieve (width sieve) (get i)))) {
-      var j: int (put (pow (get i) 2) j)
+
+      var j: int
+      (put (pow (get i) 2) j)
+
       (while {(get j) (lt limit)} {
         (set (at sieve (width sieve) (get j)))
+        -- do applies a function to the value in a variable, and
+        -- stores the result back in that variable
         (do {(add (get i))} j)
       })
+
     })
 
     (io.putc &#x27;.&#x27;)
@@ -402,12 +433,15 @@ const limit = 1000
 
   var n: int
 
+  -- we don&#x27;t need to reset i to 0, because automatically sets it
+  -- to our starting value
   (range i 2 limit {
     (if (not (load (at sieve (width sieve) (get i)))) {
       (io.puti (get i)) (io.putc &#x27; &#x27;)
       (do {inc} n)
     })
 
+    -- print a newline every 15 primes
     (if (get n) (mod 15) (eq 0) {
       io.putl
       (put 1 n)
@@ -428,13 +462,15 @@ import io
 
   (io.puts &quot;cvmc/demos - Runtime Function Binding
 
-This program creates a function, at runtime that multiplies a number by a constant, k.\n&quot;)
+This program creates a function, at runtime that multiplies a
+number by a constant, k.\n&quot;)
 
   (io.puts &quot;k  = &quot;)
   (io.gets buf (size buf))
   io.putl
 
   var multiplier: func&lt;n -- k*n&gt;
+  -- bind 1 argument to (mul): the number read from buf
   (put (bind (nip (io.geti buf)) 1 {mul}) multiplier)
 
   (forever {
@@ -451,7 +487,7 @@ This program creates a function, at runtime that multiplies a number by a consta
 </pre>
 
         <center>
-          <small>Last modified at 11:22 on 25 December 2026</small>
+          <small>Last modified at 11:35 on 25 December 2026</small>
         </center>
     </article>
 

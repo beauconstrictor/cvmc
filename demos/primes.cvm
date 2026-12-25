@@ -4,6 +4,10 @@ import io
 const limit = 1000
 
 {:main
+  -- the sieve contains a boolean for every number up to 1000,
+  -- representing whether we've discovered any of its factors yet.
+  -- if, by the end of our loop we have found no factors, then the
+  -- number must be prime.
   static var sieve[limit]: bool
 
   (io.puts "cvmc/demos - Sieve of Eratosthenes")
@@ -14,11 +18,17 @@ const limit = 1000
 
   (range i 2 (sqrt limit) {
     (if (not (load (at sieve (width sieve) (get i)))) {
-      var j: int (put (pow (get i) 2) j)
+
+      var j: int
+      (put (pow (get i) 2) j)
+
       (while {(get j) (lt limit)} {
         (set (at sieve (width sieve) (get j)))
+        -- do applies a function to the value in a variable, and
+        -- stores the result back in that variable
         (do {(add (get i))} j)
       })
+
     })
 
     (io.putc '.')
@@ -32,12 +42,15 @@ const limit = 1000
 
   var n: int
 
+  -- we don't need to reset i to 0, because automatically sets it
+  -- to our starting value
   (range i 2 limit {
     (if (not (load (at sieve (width sieve) (get i)))) {
       (io.puti (get i)) (io.putc ' ')
       (do {inc} n)
     })
 
+    -- print a newline every 15 primes
     (if (get n) (mod 15) (eq 0) {
       io.putl
       (put 1 n)

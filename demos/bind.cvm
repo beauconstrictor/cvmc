@@ -6,13 +6,15 @@ import io
 
   (io.puts "cvmc/demos - Runtime Function Binding
 
-This program creates a function, at runtime that multiplies a number by a constant, k.\n")
+This program creates a function, at runtime that multiplies a
+number by a constant, k.\n")
 
   (io.puts "k  = ")
   (io.gets buf (size buf))
   io.putl
 
   var multiplier: func<n -- k*n>
+  -- bind 1 argument to (mul): the number read from buf
   (put (bind (nip (io.geti buf)) 1 {mul}) multiplier)
 
   (forever {
