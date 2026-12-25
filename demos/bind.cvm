@@ -6,7 +6,7 @@ import io
 
   (io.puts "cvmc/demos - Runtime Function Binding
 
-This program creates a function, at runtime that multiplies a
+This program creates a function, at runtime, that multiplies a
 number by a constant, k.\n")
 
   (io.puts "k  = ")

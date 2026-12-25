@@ -15,7 +15,8 @@ CVM is a low-level, untyped, concatenative programming language designed for res
 ### Expressive
 
 * CVM is a stack-based language, like Forth, Factor or Joy, enabling certain algorithms to be expressed through very little code.
-* The Lisp-like prefix syntax makes complex, nested expressions much easier to parse in your head than the conventional RPN syntax usually found in stack-based languages. You can even mix and match to make your code read like English.
+* The Lisp-like prefix syntax makes complex, nested expressions much easier to parse in your head than the conventional RPN syntax usually found in stack-based languages. You can even mix and match and use whichever is clearer.
+.
 * The language is powerful enough that the variable system, exception system, and entire standard library, for that matter, is implemented in-language, without compiler magic.
 * Enums are extensible, allowing multiple modules to contribute to shared namespaces like 'exceptions'.
 
@@ -39,6 +40,6 @@ As is all too common in software, it depends. CVM is not a general-purpose progr
 
 ## Getting started
 
-=> docs/ The best place to start with CVM is the documentation, which provides helpful guides for building your first programs, as well as thorough explanations of every built-in function and variable.
+=> docs/ The best place to start with CVM is the documentation, which provides helpful guides for building your first programs, as well as thorough explanations of every built-in function and variable (or, at least, it will) .
 
-=> docs/demos.gmi If you'd rather learn by example, CVMC's (the CVM compiler's) GitHub page contains various demo programs.
+=> docs/demos.gmi If you'd rather learn by example, CVMC's GitHub repository contains various demo programs.

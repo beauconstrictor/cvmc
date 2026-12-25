@@ -11,9 +11,9 @@ import io
   1
 
   -- times accepts a variable to use as a loop counter. since
-  -- we don't need the iteration index, we can just pass it nil.
+  -- we don't need the iteration index, we can just pass nil.
   (times nil 24 {
-    -- over duplicates the 2nd stack value, oo this lets
+    -- over duplicates the 2nd stack value, so this lets
     -- us count from the first fibonacci number (0)
     (io.puti over) io.putl
     fib-next

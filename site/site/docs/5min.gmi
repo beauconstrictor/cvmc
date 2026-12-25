@@ -7,7 +7,7 @@ CVM is a low-level systems programming language defined by low-cost higher-level
 -- basics --
 --        --
 
--- single-lines comments start with a double hyphen
+-- single-lines comments start with a double hyphen.
 
 < multi-line comments are delimited with angled-brackets, and can
   be nested. multi-line comments are usually used for annotations,
@@ -51,13 +51,14 @@ enum fruits: (apple, banana, orange)
 -- const fruits.apple  = 0
 -- const fruits.banana = 1
 -- const fruits.orange = 2
+-- type fruits: int
 
 -- enums can also be extended, allowing multiple modules to
 -- contribute members to the same enum, and they will automatically
--- be deduplicated.
+-- be assigned non-colliding numbers.
 extend fruits: (pear)
 -- an enum must have exactly one original definition with 'enum', and
--- then any number of extensions, using 'extend'.
+-- then zero or more extensions, using 'extend'.
 
 -- this will then add another constant:
 -- const fruits.pear   = 3
@@ -75,6 +76,12 @@ struct person: (
 -- int have a size of 2, and fruits is an enum, so it also has a size
 -- of 2, and there are two of those enums in the array).
 
+
+-- in reality, the 'type' keyword actually creates a struct with
+-- a single member, itself called type. this means you can access
+-- the size, length and width of a type the same way as you would a
+-- struct, using (size type-name.type), etc.
+
 --         --
 -- modules --
 --         --
@@ -84,9 +91,16 @@ struct person: (
 
 -- import module-name
 
--- module names do not include the implicit '.cvm' extension.
--- some modules are built-in to cvm, and contain essential
--- functionality:
+-- to access the types, variables and functions from another modlue,
+-- prefix them with the module's name. for example, if module-name
+-- had a function called 'double', you could access it with the name:
+
+-- module-name.double
+
+-- module names do not need to include the '.cvm' file extension.
+-- there are some modules that are built-in to cvm, which contain
+-- essential functionality that is commonly used across all kinds of
+-- programs, like this one:
 
 import io -- (this module lets your program output data, and read
           --  input)
@@ -103,13 +117,18 @@ import io -- (this module lets your program output data, and read
   -- this program pushes the string literal "Hello, world!\n" onto
   -- the stack. then, it calls the function, 'io.puts', which
   -- outputs a string to the screen and consumes it from the stack.
+
   "Hello, world!\n" io.puts
+
   -- because the 'puts' functions came from the module 'io', we have
-  -- to prefix its name with 'io.'. this could also be written like
+  -- to prefix its name with 'io.'. it could also be written like
   -- this:
+
   (io.puts "Hello, world!\n")
+
   -- the compiler automatically transforms expressions like this,
-  -- by moving the first word (the function name) to the end.
+  -- by moving the first word (the function name) to the end, in a
+  -- process known as 'deparenthesisation'.
  
   --           --
   -- the stack --
@@ -214,14 +233,15 @@ import io -- (this module lets your program output data, and read
 
   var linus: person
 
+  -- values on the stack are not single bytes, however (they are
+  -- 16-bit 'words', so they take up 2 bytes), so you will usually
+  -- use the 'get' and 'put' functions instead. these operate on
+  -- 16-bit values which are stored big-endian in memory.
+
   (put "Linux Torvalds" linus person.name)
   (put 56 linus person.age)
   (put fruits.apple linus person.favourite-fruits)
   (put fruits.pear (add linus person.favourite-fruits fruits))
-
-  -- values on the stack are not single bytes, however, so you will
-  -- usually use the 'get' and 'put' functions instead. these operate
-  -- on 16-bit values (they are stored big-endian in memory).
 
   var num: int
   (put 450 num)
@@ -236,7 +256,9 @@ import io -- (this module lets your program output data, and read
   -- as arguments. to create a function without giving it a name,
   -- simply wrap its contents in curly braces. the function will then
   -- be pushed onto the stack, so that you can immediately pass it
-  -- into a higher-order function.
+  -- into a higher-order function. while you could use annotations on
+  -- anonymous functions too, they are usually omitted to keep the
+  -- code cleaner.
 
   true false or
   { "it's true\n" io.puts } { "it's false\n" io.puts } if-else
@@ -254,7 +276,7 @@ import io -- (this module lets your program output data, and read
 
   var i: int
   
-  (while {(lt (get i) 5)} {
+  (while {(get i) (lt 5)} {
     (io.puti (get i))
     (put (inc (get i)) i)
   })
@@ -268,7 +290,7 @@ import io -- (this module lets your program output data, and read
 
   (put 0 i)
   
-  (while {(lt (get i) 5)} {
+  (while {(get i) (lt 5)} {
     (io.puti (get i))
     -- the do function takes another function as an argument, and
     -- calls it, passing the value at a variable. it then stores its
@@ -307,15 +329,22 @@ import io -- (this module lets your program output data, and read
   -- io.gets <buf size -- > (like c's fgets, writes into a buffer)
 
   -- parsing functions (these read a single item of a given type from
-  -- a string. they return the parsed item and where parsing stopped).
+  -- a string. they return the parsed item, as well as where the
+  -- parsing stopped.
 
   -- io.getc <buf -- buf+1 char>
   -- io.geti <buf -- end int>
   -- io.getf <buf *float -- end>
 
+  -- io.getf does not return a value. this is because floats are
+  -- 32-bit, so they are too big to fit on the stack. instead, it
+  -- takes the address of a float, and stores its result at that
+  -- address.
+
   (io.geti "123abc")
   io.puti io.putl
   io.puts io.putl
+
   -- prints: 123
   --         abc
 
@@ -343,6 +372,10 @@ import io -- (this module lets your program output data, and read
   (io.puti (size  person.favourite-fruits)) io.putl
   (io.puti (len   person.favourite-fruits)) io.putl
   (io.puti (width person.favourite-fruits)) io.putl
+
+  -- to use them on types, suffix the type name with '.type.'. this
+  -- is because types are actually just structs, with a single
+  -- member, called 'type'.
 }
 ```
 

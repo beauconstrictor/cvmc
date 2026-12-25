@@ -241,7 +241,7 @@
 -- basics --
 --        --
 
--- single-lines comments start with a double hyphen
+-- single-lines comments start with a double hyphen.
 
 &lt; multi-line comments are delimited with angled-brackets, and can
   be nested. multi-line comments are usually used for annotations,
@@ -285,13 +285,14 @@ enum fruits: (apple, banana, orange)
 -- const fruits.apple  = 0
 -- const fruits.banana = 1
 -- const fruits.orange = 2
+-- type fruits: int
 
 -- enums can also be extended, allowing multiple modules to
 -- contribute members to the same enum, and they will automatically
--- be deduplicated.
+-- be assigned non-colliding numbers.
 extend fruits: (pear)
 -- an enum must have exactly one original definition with &#x27;enum&#x27;, and
--- then any number of extensions, using &#x27;extend&#x27;.
+-- then zero or more extensions, using &#x27;extend&#x27;.
 
 -- this will then add another constant:
 -- const fruits.pear   = 3
@@ -309,6 +310,12 @@ struct person: (
 -- int have a size of 2, and fruits is an enum, so it also has a size
 -- of 2, and there are two of those enums in the array).
 
+
+-- in reality, the &#x27;type&#x27; keyword actually creates a struct with
+-- a single member, itself called type. this means you can access
+-- the size, length and width of a type the same way as you would a
+-- struct, using (size type-name.type), etc.
+
 --         --
 -- modules --
 --         --
@@ -318,9 +325,16 @@ struct person: (
 
 -- import module-name
 
--- module names do not include the implicit &#x27;.cvm&#x27; extension.
--- some modules are built-in to cvm, and contain essential
--- functionality:
+-- to access the types, variables and functions from another modlue,
+-- prefix them with the module&#x27;s name. for example, if module-name
+-- had a function called &#x27;double&#x27;, you could access it with the name:
+
+-- module-name.double
+
+-- module names do not need to include the &#x27;.cvm&#x27; file extension.
+-- there are some modules that are built-in to cvm, which contain
+-- essential functionality that is commonly used across all kinds of
+-- programs, like this one:
 
 import io -- (this module lets your program output data, and read
           --  input)
@@ -337,13 +351,18 @@ import io -- (this module lets your program output data, and read
   -- this program pushes the string literal &quot;Hello, world!\n&quot; onto
   -- the stack. then, it calls the function, &#x27;io.puts&#x27;, which
   -- outputs a string to the screen and consumes it from the stack.
+
   &quot;Hello, world!\n&quot; io.puts
+
   -- because the &#x27;puts&#x27; functions came from the module &#x27;io&#x27;, we have
-  -- to prefix its name with &#x27;io.&#x27;. this could also be written like
+  -- to prefix its name with &#x27;io.&#x27;. it could also be written like
   -- this:
+
   (io.puts &quot;Hello, world!\n&quot;)
+
   -- the compiler automatically transforms expressions like this,
-  -- by moving the first word (the function name) to the end.
+  -- by moving the first word (the function name) to the end, in a
+  -- process known as &#x27;deparenthesisation&#x27;.
  
   --           --
   -- the stack --
@@ -448,14 +467,15 @@ import io -- (this module lets your program output data, and read
 
   var linus: person
 
+  -- values on the stack are not single bytes, however (they are
+  -- 16-bit &#x27;words&#x27;, so they take up 2 bytes), so you will usually
+  -- use the &#x27;get&#x27; and &#x27;put&#x27; functions instead. these operate on
+  -- 16-bit values which are stored big-endian in memory.
+
   (put &quot;Linux Torvalds&quot; linus person.name)
   (put 56 linus person.age)
   (put fruits.apple linus person.favourite-fruits)
   (put fruits.pear (add linus person.favourite-fruits fruits))
-
-  -- values on the stack are not single bytes, however, so you will
-  -- usually use the &#x27;get&#x27; and &#x27;put&#x27; functions instead. these operate
-  -- on 16-bit values (they are stored big-endian in memory).
 
   var num: int
   (put 450 num)
@@ -470,7 +490,9 @@ import io -- (this module lets your program output data, and read
   -- as arguments. to create a function without giving it a name,
   -- simply wrap its contents in curly braces. the function will then
   -- be pushed onto the stack, so that you can immediately pass it
-  -- into a higher-order function.
+  -- into a higher-order function. while you could use annotations on
+  -- anonymous functions too, they are usually omitted to keep the
+  -- code cleaner.
 
   true false or
   { &quot;it&#x27;s true\n&quot; io.puts } { &quot;it&#x27;s false\n&quot; io.puts } if-else
@@ -488,7 +510,7 @@ import io -- (this module lets your program output data, and read
 
   var i: int
   
-  (while {(lt (get i) 5)} {
+  (while {(get i) (lt 5)} {
     (io.puti (get i))
     (put (inc (get i)) i)
   })
@@ -502,7 +524,7 @@ import io -- (this module lets your program output data, and read
 
   (put 0 i)
   
-  (while {(lt (get i) 5)} {
+  (while {(get i) (lt 5)} {
     (io.puti (get i))
     -- the do function takes another function as an argument, and
     -- calls it, passing the value at a variable. it then stores its
@@ -541,15 +563,22 @@ import io -- (this module lets your program output data, and read
   -- io.gets &lt;buf size -- &gt; (like c&#x27;s fgets, writes into a buffer)
 
   -- parsing functions (these read a single item of a given type from
-  -- a string. they return the parsed item and where parsing stopped).
+  -- a string. they return the parsed item, as well as where the
+  -- parsing stopped.
 
   -- io.getc &lt;buf -- buf+1 char&gt;
   -- io.geti &lt;buf -- end int&gt;
   -- io.getf &lt;buf *float -- end&gt;
 
+  -- io.getf does not return a value. this is because floats are
+  -- 32-bit, so they are too big to fit on the stack. instead, it
+  -- takes the address of a float, and stores its result at that
+  -- address.
+
   (io.geti &quot;123abc&quot;)
   io.puti io.putl
   io.puts io.putl
+
   -- prints: 123
   --         abc
 
@@ -577,11 +606,15 @@ import io -- (this module lets your program output data, and read
   (io.puti (size  person.favourite-fruits)) io.putl
   (io.puti (len   person.favourite-fruits)) io.putl
   (io.puti (width person.favourite-fruits)) io.putl
+
+  -- to use them on types, suffix the type name with &#x27;.type.&#x27;. this
+  -- is because types are actually just structs, with a single
+  -- member, called &#x27;type&#x27;.
 }
 </pre><p>CVM has several powerful features which make it unique at its level of abstraction:</p><ul><li>Higher-order functions</li><li>Partial application</li><li>Custom control-flow</li><li>Extensible enums</li><li>Direct call-stack access</li></ul><div><a href="index.html">For more details on these features, read the full documentation</a></div><div><a href="https://github.com/beauconstrictor/cvmc/blob/main/src/std/prelude.cvm">For an example of how expressive CVM can be, see the prelude, which implements much of what makes CVM special, in CVM itself.</a></div>
 
         <center>
-          <small>Last modified at 17:09 on 24 December 2026</small>
+          <small>Last modified at 18:05 on 25 December 2026</small>
         </center>
     </article>
 

@@ -45,7 +45,7 @@ you have 5 attempts to guess a random number between 1 and 10.
     })
   })
 
-  -- previously, we used 'get' and 'put' so read and write
+  -- previously, we used 'get' and 'put' to read and write
   -- variables. those functions are specifically designed
   -- for 16-bit values. since booleans are only a single
   -- byte, you must use 'store' and 'load' instead.

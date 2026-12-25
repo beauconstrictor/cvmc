@@ -1,10 +1,10 @@
 # Demo Programs
 
-These progams roughly increase in complexity, from top to bottom, so you can read until you feel lost
+These progams roughly increase in complexity, from top to bottom, so you can read until you feel you understand enough to get started.
 
 ## Hello, world!
 
-A classic program.
+A mandatory demo program.
 
 ```cvm
 $(DEMO_HELLO_WORLD)
@@ -20,7 +20,7 @@ $(DEMO_FIBONACCI)
 
 ## FizzBuzz
 
-All the numbers from 1 to 100, where multiples of 3 are printed as 'Fizz', multiples of 5 are printed as 'Buzz' and multiples of both become 'FizzBuzz'. This is a problem commonly used in programming interviews.
+All the numbers from 1 to 100, where multiples of 3 are printed as 'Fizz', multiples of 5 are printed as 'Buzz' and multiples of both become 'FizzBuzz'. This problem is commonly found in programming interviews.
 
 ```cvm
 $(DEMO_FIZZBUZZ)
@@ -39,7 +39,7 @@ Another mathematical sequence, this time where each term is the product of all t
 ```
 
 ```cvm
-$(DEMO_FIBONACCI)
+$(DEMO_FACTORIAL)
 ```
 
 ## Guessing Game
@@ -50,11 +50,11 @@ This program picks a random number between 1 and 10, and gives you 5 attempts to
 $(DEMO_RAND)
 ```
 
-## Primes
+## Prime Numbers
 
-This program is a bit more complex. It prints out all the prime numbers below 1000, and times how long that calculation takes.
+This program prints out all the prime numbers below 1000, and times how long that calculation took. This program uses the Sieve of Eratosthenes, an ancient yet still extremely fast algorithm for finding primes below a given limit.
 
-=> https://en.wikipedia.org/wiki/Sieve_of_Eratosthenes This program uses the Sieve of Eratosthenes, an ancient yet still extremely fast algorithm for finding primes below a given limit.
+=> https://en.wikipedia.org/wiki/Sieve_of_Eratosthenes Find out more about the Sieve of Eratosthenes on Wikipedia.
 
 ```cvm
 $(DEMO_PRIMES)
@@ -66,35 +66,28 @@ This is a calculator that uses 'reverse polish notation', where both operands co
 
 ```
 1 + 2 * 3   -> 1 2 3 * +
-4throot(3)    -> 3 4 `
+5 / (5 + 2) -> 5 5 2 + /
 ```
 
-This type of expression is usually evaluated using a stack, where numbers are pushed to the top of the stack when they are encountered and, when an operator is encountered, it 'pops' the top two items off the stack and pushes the result of the respective operation of those
+RPN is popular because it doesn't require parentheses, and is easier to parse than normal, 'infix', notation. However, it is usually harder to understsand than infix. CVM itself allows both RPN and a middle-ground syntax, called prefix notation.
+
+The program evaluates postfix (RPN) syntax using a stack: the calculator reads your input from left to right and pushes numbers once it finds them. When it finds an operator, it consumes the top two numbers and pushes the result of the operation, applied to those two values.
 
 => https://github.com/beauconstrictor/cvmc/blob/main/demos/rpn-calculator.cvm This program is too large to fit in a code block, so it is linked here.
 
 ## Bind
 
-This program demonstrates the 'bind' function. This function has this
-signature:
+This program demonstrates the 'bind' function. This function has this signature:
 
 ```
 <[a b c ... n items] n f>
 ```
 
-So, you pass it any number of values, then n, where n is the number
-of values passed, and then a function. Bind then returns a newly
-created function which remembers those values and automatically
-pushes them before calling the original function. This allows you to
-create a function that, say, multiplies a number by a fixed constant,
-for example.
+So, you pass it any number of values, then n, where n is the number of values passed, and then a function. Bind then returns a newly created function which remembers those values and automatically pushes them before calling the original function. This allows you to create a function that, say, multiplies a number by a fixed constant, for example.
 
-=> https://en.wikipedia.org/wiki/Partial_application This is called 'partial application', and it is a well-studied topic in functional programming. CVM isn't really a functional language, but it borrows quite a few concepts from other functional languages.
+=> https://en.wikipedia.org/wiki/Partial_application This is called 'partial application', and it is a well-studied topic in functional programming. CVM isn't really a functional language, but it borrows quite a few concepts from functional programming.
 
-This new function is allocated on the heap, so you should free it
-with the 'heap.free' function. Bind also declares a dependency on
-the heap module, meaning you must 'import heap' if you want to use
-bind.
+This new function is allocated on the heap, so you should free it with the 'heap.free' function. Bind also declares a dependency on the heap module, meaning you must 'import heap' if you want to use it.
 
 ```cvm
 $(DEMO_BIND)
