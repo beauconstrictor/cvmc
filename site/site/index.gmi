@@ -40,6 +40,12 @@ As is all too common in software, it depends. CVM is not a general-purpose progr
 
 ## Getting started
 
-=> docs/ The best place to start with CVM is the documentation, which provides helpful guides for building your first programs, as well as thorough explanations of every built-in function and variable (or, at least, it will) .
+=> docs/ The best place to start with CVM is the documentation, which provides helpful guides for building your first programs, as well as thorough explanations of every built-in function and variable (or, at least, it will).
 
-=> docs/demos.gmi If you'd rather learn by example, CVMC's GitHub repository contains various demo programs.
+=> docs/demos.gmi If you'd rather learn by example, this website also has various demos, which altogether exercise most of CVM's features.
+
+## License
+
+CVMC and the CVM project are licensed under the open-source MIT license. As a result, you may use any compatible license (essentially any license) for your own programs develoepd with CVM. You are explicitly permitted to develop commercial applications using CVM.
+
+=> https://beauconstrictor.com Copyright (C) 2026 Beau Constrictor.
