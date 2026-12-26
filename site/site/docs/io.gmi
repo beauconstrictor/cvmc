@@ -33,7 +33,11 @@ The following functions do not read from serial input. Instead, they accept a st
 
 ```cvm
 {:geti <s|str| -- after|str| i|int|> ...}
-{:getf <s|str| f|*float| -- after|str|> ...}
+
+{:getf <s|str| f|*float| -- after|str|>
+  require float
+  ...
+}
 ```
 
 `getc` is slightly different to the above parsing functions. It may advance past the null-terminator, if the passed string is already zero-length, and in no case will it return the original pointer - it always advances by exactly one character.

@@ -250,12 +250,16 @@
 }
 </pre><h3>Input</h3><p><code>gets</code> reads a single line of input from the serial input. On a modern machine, that is usually <code>stdin</code>. It accepts a buffer of <i>n</i> chars and a size that should be equal to <i>n</i>. It will read at most <i>n-1</i> chars and will null-terminate the resulting string, which will <i>not</i> contain any newline characters. More specific details are platform-specific. For example, the CVMC simulator uses <code>fgets</code> under the hood, which has its own semantics (it stops reading on EOF, a concept that does not even exist on some platforms). The size passed to <code>gets</code> should not be zero. How this function handles input longer than the buffer is platform-specific.</p><pre data-caption="cvm">{:gets &lt;buf|*char..| size|size-t| -- &gt; ...}
 </pre><p>The following functions do not read from serial input. Instead, they accept a string and parse some single item from it. This means that they will read some item from the string and return a pointer, which will point to the same buffer in memory but advanced by some amount of characters. That amount may be zero if the string did not begin with the relevant item, meaning they will return the passed string exactly, and the returned item will be meaningless. If the string contains anything <i>after</i> the parsed item, the returned pointer will begin on the first character after the item. These functions will never advance past a string&#x27;s null-terminator.</p><pre data-caption="cvm">{:geti &lt;s|str| -- after|str| i|int|&gt; ...}
-{:getf &lt;s|str| f|*float| -- after|str|&gt; ...}
+
+{:getf &lt;s|str| f|*float| -- after|str|&gt;
+  require float
+  ...
+}
 </pre><p><code>getc</code> is slightly different to the above parsing functions. It may advance past the null-terminator, if the passed string is already zero-length, and in no case will it return the original pointer - it always advances by exactly one character.</p><pre data-caption="cvm">{:getc &lt;s|str| -- after|str| c|char|&gt; ...}
 </pre>
 
         <center>
-          <small>Last modified at 21:49 on 26 December 2026</small>
+          <small>Last modified at 21:55 on 26 December 2026</small>
         </center>
     </article>
 
