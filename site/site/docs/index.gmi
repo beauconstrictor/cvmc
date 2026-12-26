@@ -8,3 +8,4 @@
 ## Standard libary reference
 
 => prelude.gmi `prelude` (builtins)
+=> io.gmi `io`
