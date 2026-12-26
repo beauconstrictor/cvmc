@@ -263,12 +263,11 @@ bool lexer(const char *s, const char *path, Tokens *toks, Error *error) {
 
       FLUSH_TOK(is_float ? TOKEN_FLOAT : TOKEN_NUMBER);
       continue;
-    } else if (*s == '\'' && s[1] && s[2] == '\'') {
-      EXHAUST_UNTIL("'");
-      s++;
-      FLUSH_TOK(TOKEN_NUMBER);
-      continue;
-    } else if (*s == '\'' && s[1] == '\\' && s[2] && s[3] == '\'') {
+    } else if ((*s == '\'' && s[1] == '\\' && s[2] == 'x'
+        && isxdigit((unsigned char)s[3])
+        && isxdigit((unsigned char)s[4]) && s[5] == '\'')
+    || (*s == '\'' && s[1] && s[2] == '\'')
+    || (*s == '\'' && s[1] == '\\' && s[2] && s[3] == '\'')) {
       EXHAUST_UNTIL("'");
       s++;
       FLUSH_TOK(TOKEN_NUMBER);

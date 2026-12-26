@@ -132,6 +132,22 @@ long read_number(const Token *tok, Error *error) {
 
   snprintf(buf, sizeof(buf), "%.*s", (int)tok->length, tok->start);
 
+  if (tok->length == 6 && tok->start[0] == '\'') {
+    char *end;
+    long value = strtol(buf+3, &end, 16);
+
+    if (end == buf+3 || end != buf + 5) {
+      *error = (Error) {
+        .location = tok->location,
+        .message = "expected a hexadecimal escape",
+        .set = true,
+      };
+      return -1;
+    }
+
+    return value;
+  }
+
   if (tok->length == 3 && tok->start[0] == '\''
       && tok->start[2] == '\'')
     return (long)tok->start[1];

@@ -1,6 +1,5 @@
 import io
 
 {:main
-  break
-  (div 3 0)
+  (io.puti '\x05')
 }

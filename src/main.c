@@ -24,12 +24,15 @@
  * TODO:  make str.cpy throw if the buffer is too small (or truncate)
  * TODO:  implement a new reflection or something that gives you the
  *        opcode of an instruction, to make codegen easier
+ * TODO:  write getting started guides
+ * TODO:  write syntax and language feature documentation
  *
  * before v1.0.0:
  *
  * TODO:  implement a proper first-fit allocator in heap
  * TODO:  allow hexadecimal escapes
  * TODO:  use the new float parsing algorithm in io.getf
+ * TODO:  fully document the entire stdlib
  */
 
 #define USAGE "Usage: %s [OPTION]... [MODE] FILE \n" \
