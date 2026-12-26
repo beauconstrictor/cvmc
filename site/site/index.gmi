@@ -1,4 +1,4 @@
-# Explicit, expressive, orthogonal
+# Explicit, expressive, orthogonal.
 
 CVM is a low-level, untyped, concatenative programming language designed for resource-constrained systems. Its minimal execution model, ease of implementation, and extensible language constructs make it particularly suited to homebrew computers and other ad-hoc targets.
 
