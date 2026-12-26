@@ -266,7 +266,7 @@ const false = 0  &lt;bool&gt;
 </pre><pre data-caption="cvm">{:while* &lt;condition|func&lt; -- bool&gt;| body|func|&gt; ...}
 {:do-while* &lt;body|func&lt; -- bool&gt;| -- &gt; ...&gt;
 {:forever* &lt;body|func| -- /&gt; ...&gt;
-</pre><p>These two functions are essentially CVM&#x27;s equivalent of the compound assignment operators in imperative languages. To increment a variable <i>x</i>, you could write <code>(put (inc (get x)) x)</code>, but <code>(do {inc} x)</code> is clearer, for example.</p><pre data-caption="cvm">{:do* &lt;op|func&lt;before|word| -- after|word|&gt;| v|*word|&gt; ...}
+</pre><p>These two functions are essentially CVM&#x27;s equivalent of the compound assignment operators in imperative languages. To increment a variable <i>x</i>, you could write <code>(put (inc (get x)) x)</code>, but <code>(do {inc} x)</code> is clearer, for example. Unlike most of these higher-order functions, <code>do</code> and <code>doc</code> are not tolerant of different stack effects. The operation that is passed in must have exactly the stack effect specified in the signatures below.</p><pre data-caption="cvm">{:do* &lt;op|func&lt;before|word| -- after|word|&gt;| v|*word|&gt; ...}
 {:doc* &lt;op|func&lt;before|byte| -- after|byte|&gt;| v|*byte|&gt; ...}
 </pre><p>These two functions use exclusive endpoints. <code>range</code> uses an inclusive start and <code>times</code> implicitly starts at 0. The nillable index pointer is written at the start of each iteration, and its value is not restored at the end of the loop.</p><p>The <code>stop</code> function tells the innermost active <code>range</code> or <code>times</code> loop to finish at the end of the current iteration. It does not break immediately, and should not be used outside of a range or times loop (it will crash your program at runtime). After a loop, the index will contain the next index that would have been executed, if the loop was longer. So, in a <code>(range i 3 5)</code> loop, <code>i</code> will contain 5. If the loop instead stopped during the iteration where <code>i</code> contained 3, it will contain 4 after the loop returns.</p><pre data-caption="cvm">{:range &lt;index|*int/nil| start|int| end|int| block|func|&gt; -- &gt; ...}
 {:times &lt;index|*int/nil| end|int| block|func|&gt; -- &gt; ...}
@@ -349,7 +349,7 @@ const false = 0  &lt;bool&gt;
 </pre>
 
         <center>
-          <small>Last modified at 21:23 on 26 December 2026</small>
+          <small>Last modified at 22:11 on 26 December 2026</small>
         </center>
     </article>
 

@@ -128,7 +128,7 @@ Where functions are marked as having no return values, this is only true if the 
 {:forever* <body|func| -- /> ...>
 ```
 
-These two functions are essentially CVM's equivalent of the compound assignment operators in imperative languages. To increment a variable _x_, you could write `(put (inc (get x)) x)`, but `(do {inc} x)` is clearer, for example.
+These two functions are essentially CVM's equivalent of the compound assignment operators in imperative languages. To increment a variable _x_, you could write `(put (inc (get x)) x)`, but `(do {inc} x)` is clearer, for example. Unlike most of these higher-order functions, `do` and `doc` are not tolerant of different stack effects. The operation that is passed in must have exactly the stack effect specified in the signatures below.
 
 ```cvm
 {:do* <op|func<before|word| -- after|word|>| v|*word|> ...}
