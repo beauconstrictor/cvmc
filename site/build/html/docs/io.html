@@ -38,9 +38,9 @@
             font-weight: 600;
         }
 
-        article a:visited {
+        article a:visited, article a.known-visited {
+            color: #ded7c9;
             font-weight: 100;
-            opacity: 0.85;
         }
 
         article a::before, article li::before {
@@ -434,6 +434,28 @@
               pre.classList.add("language-cvm");
               hljs.highlightElement(pre);
             });
+
+
+          // we track visited links manually so that we can change
+          // the font weight.
+          
+          const key = "visitedLinks";
+          const visited = new Set(JSON.parse(localStorage.getItem(key)
+            || "[]"));
+
+          document.querySelectorAll("article a[href]").forEach((link) => {
+            const url = link.href;
+
+            if (visited.has(url)) {
+              link.classList.add("known-visited");
+            }
+
+            link.addEventListener("click", () => {
+              visited.add(url);
+              localStorage.setItem(key, JSON.stringify([...visited]));
+              link.classList.add("visited");
+            });
+          });
     </script>
   </body>
 
