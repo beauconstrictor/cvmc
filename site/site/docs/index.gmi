@@ -1,5 +1,7 @@
 # CVM Documentation
 
+This documentation is still a work-in-progress, and, for some modules, the implementation is still the best reference.
+
 ## Geting started with CVM
 
 => 5min.gmi Learn CVM in 5 minutes - A source-code only tour through CVM.
