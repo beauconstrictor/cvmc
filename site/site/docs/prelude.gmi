@@ -327,7 +327,7 @@ These functions operate on a stack (the _locals stack_), separate to the return 
 * `sim` (the default machine target): 8KiB
 * `s6` (the Ozpex S6): 1KiB
 
-`push-local` creates a new local at the top of the stack with a given size and UID. If allocating the given size size would overflow the locals stack, this function will call `abort`, so it will not return or raise an exception.
+`push-local` creates a new local at the top of the stack with a given size and UID. If allocating the given size would overflow the locals stack, this function will call `abort`, so it will not return or raise an exception.
 
 ```cvm
 {:push-local* <uid size -- ?/> ...}
@@ -351,3 +351,15 @@ These functions operate on a stack (the _locals stack_), separate to the return 
 ```cvm
 {:alloc* <size -- ptr ?/> ...}
 ```
+
+#### Compiler usage
+
+The compiler uses these functions internally, and it is useful to know how to prevent mistakes.
+
+When a function includes local variables (`var` without the `static` specifier), a call to `push-frame` is automatically inserted at the start of the function, and `drop-frame` is inserted at the end. Since execution within a block is always sequential in CVM and there are no early returns, this ties the frame's lifetime to the function's. This means that you cannot create a function that allocates in the locals parent function's frame and use compiler-supported locals at the same time; either use static locals, or manage your function's locals manually.
+
+For each local in a function, a call to `push-local` with its size and UID (how these are allocated is explained below) is inserted at the start of the function, immediately after its `push-frame` call. How these calls are ordered is unspecified (and inconsequential). This means that you can reference locals before their declarations.
+
+The UIDs for local variables are globally unique across a program and are allocated sequentially in the order they are encountered in the source. These UIDs are allocated starting one past the highest UID in the `locals` enum, but are not used to extend the enum itself. This means that the length of the `locals` enum (the `$locals` field in the symbol table) will not include compiler-supported locals.
+
+The symbol table uses each global and static variable's field for its address, but it uses that field for local variables' UIDs (since their addresses cannot be known at compile time).
