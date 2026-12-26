@@ -65,10 +65,6 @@
             list-style: none;
         }
 
-        article a:visited {
-            color: #b16286;
-        }
-
         h1,h2,h3 {
           color: #fff7e6;
         }
@@ -130,6 +126,11 @@
             cursor: pointer;
             margin-top: 10px;
             margin-bottom: 10px;
+        }
+
+        article code {
+            color: #f3cc62;
+            font-size: 0.9rem;
         }
 
         header {
@@ -269,7 +270,7 @@
   drop drop
 }
 
-</pre><h2>FizzBuzz</h2><p>All the numbers from 1 to 100, where multiples of 3 are printed as &#x27;Fizz&#x27;, multiples of 5 are printed as &#x27;Buzz&#x27; and multiples of both become &#x27;FizzBuzz&#x27;. This problem is commonly found in programming interviews.</p><pre data-caption="cvm">import io
+</pre><h2>FizzBuzz</h2><p>All the numbers from 1 to 100, where multiples of 3 are printed as <code>&quot;Fizz&quot;</code>, multiples of 5 are printed as <code>&quot;Buzz&quot;</code> and multiples of both become <code>&quot;FizzBuzz&quot;</code>. This problem is commonly found in programming interviews.</p><pre data-caption="cvm">import io
 
 {:main
   var i: int
@@ -448,10 +449,10 @@ const limit = 1000
   io.putl
 }
 
-</pre><h2>RPN Calculator</h2><p>This is a calculator that uses &#x27;reverse polish notation&#x27;, where both operands come before their operators, like this:</p><pre data-caption="">1 + 2 * 3   -&gt; 1 2 3 * +
+</pre><h2>RPN Calculator</h2><p>This is a calculator that uses <i>reverse polish notation</i>, where both operands come before their operators, like this:</p><pre data-caption="">1 + 2 * 3   -&gt; 1 2 3 * +
 5 / (5 + 2) -&gt; 5 5 2 + /
-</pre><p>RPN is popular because it doesn&#x27;t require parentheses, and is easier to parse than normal, &#x27;infix&#x27;, notation. However, it is usually harder to understsand than infix. CVM itself allows both RPN and a middle-ground syntax, called prefix notation.</p><p>The program evaluates postfix (RPN) syntax using a stack: the calculator reads your input from left to right and pushes numbers once it finds them. When it finds an operator, it consumes the top two numbers and pushes the result of the operation, applied to those two values.</p><div><a href="https://github.com/beauconstrictor/cvmc/blob/main/demos/rpn-calculator.cvm">This program is too large to fit in a code block, so it is linked here.</a></div><h2>Bind</h2><p>This program demonstrates the &#x27;bind&#x27; function. This function has this signature:</p><pre data-caption="">&lt;[a b c ... n items] n f&gt;
-</pre><p>So, you pass it any number of values, then n, where n is the number of values passed, and then a function. Bind then returns a newly created function which remembers those values and automatically pushes them before calling the original function. This allows you to create a function that, say, multiplies a number by a fixed constant, for example.</p><div><a href="https://en.wikipedia.org/wiki/Partial_application">This is called &#x27;partial application&#x27;, and it is a well-studied topic in functional programming. CVM isn&#x27;t really a functional language, but it borrows quite a few concepts from functional programming.</a></div><p>This new function is allocated on the heap, so you should free it with the &#x27;heap.free&#x27; function. Bind also declares a dependency on the heap module, meaning you must &#x27;import heap&#x27; if you want to use it.</p><pre data-caption="cvm">import heap
+</pre><p>RPN is popular because it doesn&#x27;t require parentheses, and is easier to parse than normal, <i>infix</i>, notation. However, it is usually harder to understsand than infix. CVM itself allows both RPN and a middle-ground syntax, called prefix notation.</p><p>The program evaluates postfix (RPN) syntax using a stack: the calculator reads your input from left to right and pushes numbers once it finds them. When it finds an operator, it consumes the top two numbers and pushes the result of the operation, applied to those two values.</p><div><a href="https://github.com/beauconstrictor/cvmc/blob/main/demos/rpn-calculator.cvm">This program is too large to fit in a code block, so it is linked here.</a></div><h2>Bind</h2><p>This program demonstrates the <code>bind</code> function. This function has this signature:</p><pre data-caption="">&lt;[a b c ... n items] n f&gt;
+</pre><p>So, you pass it any number of values, then n, where n is the number of values passed, and then a function. Bind then returns a newly created function which remembers those values and automatically pushes them before calling the original function. This allows you to create a function that, say, multiplies a number by a fixed constant, for example.</p><div><a href="https://en.wikipedia.org/wiki/Partial_application">This is called <i>partial application</i>, and it is a well-studied topic in functional programming. CVM isn&#x27;t really a functional language, but it borrows quite a few concepts from functional programming.</a></div><p>This new function is allocated on the heap, so you should free it with the <code>heap.free</code> function. Bind also declares a dependency on the heap module, meaning you must <code>import heap</code> if you want to use it.</p><pre data-caption="cvm">import heap
 import io
 
 {:main
@@ -484,7 +485,7 @@ number by a constant, k.\n&quot;)
 </pre>
 
         <center>
-          <small>Last modified at 18:13 on 25 December 2026</small>
+          <small>Last modified at 20:09 on 26 December 2026</small>
         </center>
     </article>
 

@@ -20,7 +20,7 @@ $(DEMO_FIBONACCI)
 
 ## FizzBuzz
 
-All the numbers from 1 to 100, where multiples of 3 are printed as 'Fizz', multiples of 5 are printed as 'Buzz' and multiples of both become 'FizzBuzz'. This problem is commonly found in programming interviews.
+All the numbers from 1 to 100, where multiples of 3 are printed as `"Fizz"`, multiples of 5 are printed as `"Buzz"` and multiples of both become `"FizzBuzz"`. This problem is commonly found in programming interviews.
 
 ```cvm
 $(DEMO_FIZZBUZZ)
@@ -62,14 +62,14 @@ $(DEMO_PRIMES)
 
 ## RPN Calculator
 
-This is a calculator that uses 'reverse polish notation', where both operands come before their operators, like this:
+This is a calculator that uses _reverse polish notation_, where both operands come before their operators, like this:
 
 ```
 1 + 2 * 3   -> 1 2 3 * +
 5 / (5 + 2) -> 5 5 2 + /
 ```
 
-RPN is popular because it doesn't require parentheses, and is easier to parse than normal, 'infix', notation. However, it is usually harder to understsand than infix. CVM itself allows both RPN and a middle-ground syntax, called prefix notation.
+RPN is popular because it doesn't require parentheses, and is easier to parse than normal, _infix_, notation. However, it is usually harder to understsand than infix. CVM itself allows both RPN and a middle-ground syntax, called prefix notation.
 
 The program evaluates postfix (RPN) syntax using a stack: the calculator reads your input from left to right and pushes numbers once it finds them. When it finds an operator, it consumes the top two numbers and pushes the result of the operation, applied to those two values.
 
@@ -77,7 +77,7 @@ The program evaluates postfix (RPN) syntax using a stack: the calculator reads y
 
 ## Bind
 
-This program demonstrates the 'bind' function. This function has this signature:
+This program demonstrates the `bind` function. This function has this signature:
 
 ```
 <[a b c ... n items] n f>
@@ -85,9 +85,9 @@ This program demonstrates the 'bind' function. This function has this signature:
 
 So, you pass it any number of values, then n, where n is the number of values passed, and then a function. Bind then returns a newly created function which remembers those values and automatically pushes them before calling the original function. This allows you to create a function that, say, multiplies a number by a fixed constant, for example.
 
-=> https://en.wikipedia.org/wiki/Partial_application This is called 'partial application', and it is a well-studied topic in functional programming. CVM isn't really a functional language, but it borrows quite a few concepts from functional programming.
+=> https://en.wikipedia.org/wiki/Partial_application This is called _partial application_, and it is a well-studied topic in functional programming. CVM isn't really a functional language, but it borrows quite a few concepts from functional programming.
 
-This new function is allocated on the heap, so you should free it with the 'heap.free' function. Bind also declares a dependency on the heap module, meaning you must 'import heap' if you want to use it.
+This new function is allocated on the heap, so you should free it with the `heap.free` function. Bind also declares a dependency on the heap module, meaning you must `import heap` if you want to use it.
 
 ```cvm
 $(DEMO_BIND)

@@ -13,6 +13,7 @@ from html import escape
 import subprocess
 import argparse
 import os.path
+import re
 
 GEMINI_PROXY = "https://portal.mozz.us/gemini/"
 GOPHER_PROXY = "https://portal.mozz.us/gopher/"
@@ -73,6 +74,26 @@ def wrap(s: str, w: int) -> list[str]:
 
     return lines
 
+inline_pattern = re.compile(r"`([^`]+)`|_(.+?)_")
+
+def inline_text(l: str) -> str:
+    result: list[str] = []
+    last = 0
+
+    for match in inline_pattern.finditer(l):
+        result.append(escape(l[last:match.start()]))
+
+        code, italic = match.groups()
+        if code is not None:
+            result.append(f"<code>{escape(code)}</code>")
+        else:
+            result.append(f"<i>{escape(italic)}</i>")
+
+        last = match.end()
+
+    result.append(escape(l[last:]))
+    return "".join(result)
+
 def tohtml(gem: str) -> tuple[str, str]:
     preformatted = False
     in_list = False
@@ -101,7 +122,7 @@ def tohtml(gem: str) -> tuple[str, str]:
             if not in_list:
                 html_parts.append("<ul>")
                 in_list = True
-            html_parts.append(f"<li>{escape(l[2:])}</li>")
+            html_parts.append(f"<li>{inline_text(l[2:])}</li>")
             continue
 
         if in_list:
@@ -109,14 +130,14 @@ def tohtml(gem: str) -> tuple[str, str]:
             in_list = False
 
         if l.startswith("#### "):
-            html_parts.append(f"<h4>{escape(l[4:])}</h4>")
+            html_parts.append(f"<h4>{inline_text(l[4:])}</h4>")
         elif l.startswith("### "):
-            html_parts.append(f"<h3>{escape(l[4:])}</h3>")
+            html_parts.append(f"<h3>{inline_text(l[4:])}</h3>")
         elif l.startswith("## "):
-            html_parts.append(f"<h2>{escape(l[3:])}</h2>")
+            html_parts.append(f"<h2>{inline_text(l[3:])}</h2>")
         elif l.startswith("# "):
             if title == None: title = escape(l[2:])
-            html_parts.append(f"<h1>{escape(l[2:])}</h1>")
+            html_parts.append(f"<h1>{inline_text(l[2:])}</h1>")
 
         elif l.startswith("=> "):
             parts = l[3:].split(" ")
@@ -134,12 +155,12 @@ def tohtml(gem: str) -> tuple[str, str]:
                 url_str = urljoin(urljoin(GOPHER_PROXY,
                                           quote(str(url.hostname))),
                                   quote(url.path, safe="/"))
-            html_parts.append(f"<div><a href=\"{escape(url_str)}\">{escape(text)}</a></div>")
+            html_parts.append(f"<div><a href=\"{escape(url_str)}\">{inline_text(text)}</a></div>")
 
         elif l.strip() == "":
             continue
         else:
-            html_parts.append(f"<p>{escape(l)}</p>")
+            html_parts.append(f"<p>{inline_text(l)}</p>")
 
     if in_list:
         html_parts.append("</ul>")

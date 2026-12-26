@@ -35,18 +35,18 @@ type size-t: word
 
 ### Structs
 
-#### 'float'
+#### `float`
 
-Floats in CVM are base-10. This means that the value of a float is given by the formula (where 'm' is the mantissa, and 'e' is the exponent):
+Floats in CVM are base-10. This means that the value of a float is given by the formula (where _m_ is the mantissa, and _e_ is the exponent):
 
 ```
 m × 10ᵉ
 ```
 
-* 'float.mantissa' - always either 0 or has an absolute value within the range 1000..9999, giving floats 4 s.f. of precision.
-* 'float.exponent' - any signed value is allowed.
+* `float.mantissa` - always either 0 or has an absolute value within the range 1000..9999, giving floats 4 s.f. of precision.
+* `float.exponent` - any signed value is allowed.
 
-For more details on the floating-point format itself, see the 'float' module.
+For more details on the floating-point format itself, see the `float` module.
 
 ```cvm
 struct float: (mantissa: int, exponent: int)
@@ -54,24 +54,24 @@ struct float: (mantissa: int, exponent: int)
 
 ### Enumerations
 
-#### 'exceptions'
+#### `exceptions`
 
-Exceptions are rarely used outside of the built-in structured exception-handling system. A function that may raise an exception should be annotated with an '<!exception-name>' annotation for each possible exception. This includes functions that call other functions that may raise. If there are too many to list, then '<!*>' may be used instead.
+Exceptions are rarely used outside of the built-in structured exception-handling system. A function that may raise an exception should be annotated with an `<!exception-name>` annotation for each possible exception. This includes functions that call other functions that may raise. If there are too many to list, then `<!*>` may be used instead.
 
-* 'exceptions.success' - This is a  sentinel exception, so it is never raised and is only used internally to indicate that nothing has been raised.
+* `exceptions.success` - This is a  sentinel exception, so it is never raised and is only used internally to indicate that nothing has been raised.
 
 ```cvm
 enum exceptions: (success, div-zero, root-neg, pow-neg,
                   not-implemented)
 ```
 
-#### 'locals'
+#### `locals`
 
-This is an enum that has special treatment from the compiler. They are used by the local variable system to assign unique UIDs to every local variable in a program. If you use the local variable family of functions directly, then you should always register any UIDs that you use in this enum, so that the compiler can ensure that any UIDs it generates internally for local variables created with the 'var' keyword will have fully unique UIDs.
+This is an enum that has special treatment from the compiler. They are used by the local variable system to assign unique UIDs to every local variable in a program. If you use the local variable family of functions directly, then you should always register any UIDs that you use in this enum, so that the compiler can ensure that any UIDs it generates internally for local variables created with the `var` keyword will have fully unique UIDs.
 
-* 'locals.sentinel' - used internally by the local variable functions themselves to track where individual frames begin.
-* 'locals.alloc' - the UID given to each allocation from the 'alloc' function.
-* 'locals.stop' - a boolean variable created by the 'times' and 'range' functions, so that the 'stop' function is able to tell the innermost instance to exit.
+* `locals.sentinel` - used internally by the local variable functions themselves to track where individual frames begin.
+* `locals.alloc` - the UID given to each allocation from the `alloc` function.
+* `locals.stop` - a boolean variable created by the `times` and `range` functions, so that the `stop` function is able to tell the innermost instance to exit.
 
 ```cvm
 enum locals: (sentinel, alloc, stop)
@@ -79,8 +79,8 @@ enum locals: (sentinel, alloc, stop)
 
 ### Other types
 
-* 'char' - only for actual characters, not arbitrary bytes, like in C
-* 'bool' - may have any value between 0..255. 0 is 'falsy', and any other value is 'truthy.'
+* `char` - only for actual characters, not arbitrary bytes, like in C
+* `bool` - may have any value between 0..255. 0 is _falsyn, and any other value is _truthy_.
 
 ```cvm
 type char: byte
@@ -95,7 +95,7 @@ Used to clearly represent a pointer that does not represent any valid data. Do n
 const nil = 0    <ptr>
 ```
 
-See the 'bool' type.
+See the `bool` type.
 
 ```cvm
 const true = 1   <bool>
@@ -104,9 +104,9 @@ const false = 0  <bool>
 
 ## Functions
 
-Function definitions ending with a '*' are pseudo-instructions. The character is a signal to the compiler (and reader) and is not used at call-sites. Pseudo-instructions represent functions that may be implemented as primitive VM instructions in some implementations, so should not be taken to have a valid address. No other modules include pseudo-instructions, so they are exclusively documented here.
+Function definitions ending with a `*` are pseudo-instructions. The character is a signal to the compiler (and reader) and is not used at call-sites. Pseudo-instructions represent functions that may be implemented as primitive VM instructions in some implementations, so should not be taken to have a valid address. No other modules include pseudo-instructions, so they are exclusively documented here.
 
-Note that if you chose to export a symbol table with CVMC, it will include the '*' in pseudo-instruction names.
+Note that if you chose to export a symbol table with CVMC, it will include the `*` in pseudo-instruction names.
 
 ### Higher-order functions
 
@@ -124,16 +124,16 @@ Where functions are marked as having no return values, this is only true if the 
 {:forever* <body|func| -- /> ...>
 ```
 
-These two functions are essentially CVM's equivalent of the compound assignment operators in imperative languages. To increment a variable 'x', you could write '(put (inc (get x)) x)', but '(do {inc} x)' is clearer, for example.
+These two functions are essentially CVM's equivalent of the compound assignment operators in imperative languages. To increment a variable _x_, you could write `(put (inc (get x)) x)`, but `(do {inc} x)` is clearer, for example.
 
 ```cvm
 {:do* <op|func<before|word| -- after|word|>| v|*word|> ...}
 {:doc* <op|func<before|byte| -- after|byte|>| v|*byte|> ...}
 ```
 
-These two functions use exclusive endpoints. 'range' uses an inclusive start and 'times' implicitly starts at 0. The nillable index pointer is written at the start of each iteration, and its value is not restored at the end of the loop.
+These two functions use exclusive endpoints. `range` uses an inclusive start and `times` implicitly starts at 0. The nillable index pointer is written at the start of each iteration, and its value is not restored at the end of the loop.
 
-The 'stop' function tells the innermost active 'range' or 'times' loop to finish at the end of the current iteration. It does not break immediately, and should not be used outside of a range or times loop (it will crash your program at runtime). After a loop, the index will contain the next index that would have been executed, if the loop was longer. So, in a '(range i 3 5)' loop, 'i' will contain 5. If the loop instead stopped during the iteration where 'i' contained 3, it will contain 4 after the loop returns.
+The `stop` function tells the innermost active `range` or `times` loop to finish at the end of the current iteration. It does not break immediately, and should not be used outside of a range or times loop (it will crash your program at runtime). After a loop, the index will contain the next index that would have been executed, if the loop was longer. So, in a `(range i 3 5)` loop, `i` will contain 5. If the loop instead stopped during the iteration where `i` contained 3, it will contain 4 after the loop returns.
 
 ```cvm
 {:range <index|*int/nil| start|int| end|int| block|func|> -- > ...}
@@ -142,13 +142,13 @@ The 'stop' function tells the innermost active 'range' or 'times' loop to finish
 {:stop < -- > ...}
 ```
 
-This function, 'abort', is the most common pseudo-instruction to be overridden by VMs, and the only one overridden by CVMC's included simulator. This is because its software implementation's behaviour is rather undesirable: it prints the string 'ABORT: ', then the passed message and then simply enters an infinite loop. Most overrides (including CVMC's) print the message, stack trace and then exit the program instead. Exiting the program from anywhere except the end of the 'main' function is impossible without this instruction.
+This function, `abort`, is the most common pseudo-instruction to be overridden by VMs, and the only one overridden by CVMC's included simulator. This is because its software implementation's behaviour is rather undesirable: it prints the string `"ABORT: "`, then the passed message and then simply enters an infinite loop. Most overrides (including CVMC's) print the message, stack trace and then exit the program instead. Exiting the program from anywhere except the end of the `main` function is impossible without this instruction.
 
 ### Exceptions
 
-Exceptions in CVM are more powerful than in C, because they use structured exception-handling, through higher-order functions. However, they are arguably less powerful than in languages like Python. This is because, as with the 'times' and 'range' loops, the body will NEVER return prematurely. If an exception is raised in the middle of a try block (referred to as a 'protected' block from here on), this will be recorded and execution will continue normally. Any subsequent exceptions raised in the protected block will simply overwrite the first. Once execution reaches the end of the protected block, the function will check whether an exception was raised. If so, it will execute the catch block. If not, it will execute the else block. If that block itself raises an exception, it will propagate to an outer protected block and, if there is no outer protected block, 'abort' will be called, which does immediately terminate execution. Exceptions within the protected block do not propagate to outer protected blocks.
+Exceptions in CVM are more powerful than in C, because they use structured exception-handling, through higher-order functions. However, they are arguably less powerful than in languages like Python. This is because, as with the `times` and `range` loops, the body will NEVER return prematurely. If an exception is raised in the middle of a try block (referred to as a _protected_ block from here on), this will be recorded and execution will continue normally. Any subsequent exceptions raised in the protected block will simply overwrite the first. Once execution reaches the end of the protected block, the function will check whether an exception was raised. If so, it will execute the catch block. If not, it will execute the else block. If that block itself raises an exception, it will propagate to an outer protected block and, if there is no outer protected block, `abort` will be called, which does immediately terminate execution. Exceptions within the protected block do not propagate to outer protected blocks.
 
-The 'raise' function raises a new exception, but 'reraise' explicitly propagates the existing exception. Use 'reraise' inside a catch block if you only want to selectively catch certain exceptions (a good habit to get into) while propagating others. It can be used in a protected block, but has no effect.
+The `raise` function raises a new exception, but `reraise` explicitly propagates the existing exception. Use `reraise` inside a catch block if you only want to selectively catch certain exceptions (a good habit to get into) while propagating others. It can be used in a protected block, but has no effect.
 
 ```cvm
 {:try <protected|func<!*>| catch|func| else|func| -- > ...}
@@ -159,7 +159,7 @@ The 'raise' function raises a new exception, but 'reraise' explicitly propagates
 {:reraise <e|exception| -- > ...}
 ```
 
-These functions are for handling errors. 'raised' is used to check if there is any exception currently active, allowing you to stop execution within a protected block after a potentially-raising function. 'drop-exception' allows you to catch and remove an error within the protected block before it reaches the catch block.
+These functions are for handling errors. `raised` is used to check if there is any exception currently active, allowing you to stop execution within a protected block after a potentially-raising function. `drop-exception` allows you to catch and remove an error within the protected block before it reaches the catch block.
 
 ```cvm
 {:raised < -- bool> ...}
@@ -169,7 +169,7 @@ These functions are for handling errors. 'raised' is used to check if there is a
 
 ### Debugging
 
-'assert' conditionally executes abort, if the condition is falsy.
+`assert` conditionally executes abort, if the condition is falsy.
 
 ```cvm
 {:abort* <message|str| -- /?> ...}
@@ -214,9 +214,7 @@ These functions explicitly operate on signed integers.
 {:ge* <a b -- a ge b> ...}
 ```
 
-'ucmp' subtracts 32768 from both its inputs. This effectively shifts
-the range of values, and makes the above comparators work on unsigned
-values.
+`ucmp` subtracts 32768 from both its inputs. This effectively shifts the range of values, and makes the above comparators work on unsigned values.
 
 ```cvm
 {:ucmp* <a b -- a' b'> ...}
@@ -235,9 +233,7 @@ values.
 {:unset <v|*bool| -- > ...}
 ```
 
-'at' is used for array indexing. Since it doesn't require that
-elements are either 8-bit or 16-bit, it simply returns a pointer,
-which must be dereferenced separately.
+`at` is used for array indexing. Since it doesn't require that elements are either 8-bit or 16-bit, it simply returns a pointer, which must be dereferenced separately.
 
 ```cvm
 {:at* <arr|ptr| width|size-t| i|int| -- item|ptr|> ...}
