@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -420,22 +421,26 @@
 
           // we track visited links manually so that we can change
           // the font weight.
-          
+
           const key = "visitedLinks";
-          const visited = new Set(JSON.parse(localStorage.getItem(key)
-            || "[]"));
+
+          function applyVisitedLinks() {
+            const visited = new Set(JSON.parse(localStorage.getItem(key) || "[]"));
+
+            document.querySelectorAll("article a[href]").forEach((link) => {
+              link.classList.toggle("known-visited", visited.has(link.href));
+            });
+          }
+
+          applyVisitedLinks();
+          window.addEventListener("pageshow", applyVisitedLinks);
 
           document.querySelectorAll("article a[href]").forEach((link) => {
-            const url = link.href;
-
-            if (visited.has(url)) {
-              link.classList.add("known-visited");
-            }
-
             link.addEventListener("click", () => {
-              visited.add(url);
+              const visited = new Set(JSON.parse(localStorage.getItem(key) || "[]"));
+              visited.add(link.href);
               localStorage.setItem(key, JSON.stringify([...visited]));
-              link.classList.add("visited");
+              link.classList.add("known-visited");
             });
           });
     </script>
