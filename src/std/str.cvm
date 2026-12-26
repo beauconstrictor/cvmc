@@ -7,7 +7,7 @@
   var siz: size-t (put siz)
   var dst: str (put dst)
 
-  (if-else (str.len dup) (gt (get siz)) {
+  (if-else (inc (str.len dup)) (gt (get siz)) {
     (raise exceptions.small-buf)
   } {
     (while {(dup __getc)} {

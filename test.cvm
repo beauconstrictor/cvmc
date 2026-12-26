@@ -2,7 +2,7 @@ import str
 import io
 
 {:main
-  var buf[1]: char
+  var buf[5]: char
 
   (str.cpy "test" buf (size buf))
 
