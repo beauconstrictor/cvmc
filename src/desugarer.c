@@ -322,7 +322,21 @@ bool deliteralise(Arena *arena, Tokens *toks, Error *error) {
             continue;
           }
 
-          if (in_escape) {
+          if (in_escape && c == 'x') {
+            if (!isxdigit(s[1]) || !isxdigit(s[2])) {
+              *error = (Error) {
+                .location = {
+                  .line = tok.location.line,
+                  .col = tok.location.col + s - tok.start + 1,
+                  .path = tok.location.path,
+                },
+                .message = "expected hexadecimal escape",
+                .set = true,
+              };
+            }
+            c = strtol(s+1, NULL, 16);
+            s += 2;
+          } else if (in_escape) {
             c = escapes[(unsigned char)c];
             if (c == 0) {
               static char err_msg[256];

@@ -30,7 +30,6 @@
  * before v1.0.0:
  *
  * TODO:  implement a proper first-fit allocator in heap
- * TODO:  allow hexadecimal escapes
  * TODO:  use the new float parsing algorithm in io.getf
  * TODO:  fully document the entire stdlib
  */

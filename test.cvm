@@ -1,5 +1,5 @@
 import io
 
 {:main
-  (io.puti '\x05')
+  (io.puti (load "\x25"))
 }
