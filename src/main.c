@@ -21,16 +21,15 @@
  * FIXME: there is a memory leak if you get a throw in the simulator
  * TODO:  come up with some ingenious way to keep syntax.c and
  *        cvm.vim in sync
- * TODO:  make str.cpy throw if the buffer is too small (or truncate)
  * TODO:  implement a new reflection or something that gives you the
  *        opcode of an instruction, to make codegen easier
  * TODO:  write getting started guides
  * TODO:  write syntax and language feature documentation
+ * TODO:  use the new float parsing algorithm in io.getf
  *
  * before v1.0.0:
  *
  * TODO:  implement a proper first-fit allocator in heap
- * TODO:  use the new float parsing algorithm in io.getf
  * TODO:  fully document the entire stdlib
  */
 

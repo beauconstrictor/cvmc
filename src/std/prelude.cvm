@@ -17,7 +17,7 @@ type size-t: word
 struct float: (mantissa: int, exponent: int)
 
 enum exceptions: (success, div-zero, root-neg, pow-neg,
-                  not-implemented)
+                  not-implemented, small-buf)
 
 enum locals: (sentinel, alloc, stop)
 

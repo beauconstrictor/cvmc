@@ -61,6 +61,7 @@ syntax keyword cvm_type
 syntax keyword cvm_enum
       \ exceptions.success exceptions.div-zero exceptions.root-neg
       \ exceptions.pow-neg exceptions.not-implemented
+      \ exceptions.small-buf
       \
       \ exceptions.no-mem
       \

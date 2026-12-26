@@ -104,6 +104,7 @@ const char *token_colour(const char *text, size_t length,
     "exceptions.root-neg",
     "exceptions.pow-neg",
     "exceptions.not-implemented",
+    "exceptions.small-buf",
     "exceptions.no-mem",
     "exceptions.invalid-float",
 

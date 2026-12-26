@@ -1,5 +1,10 @@
+import str
 import io
 
 {:main
-  (io.puti (load "\x25"))
+  var buf[1]: char
+
+  (str.cpy "test" buf (size buf))
+
+  (io.puts buf)
 }
