@@ -1,5 +1,6 @@
 import io
 
 {:main
+  break
   (div 3 0)
 }

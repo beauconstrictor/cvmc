@@ -78,8 +78,9 @@ var __reraise: bool
 }
 
 {:break* <msg -- />
+  static var buf[2]: char
   (__puts "BREAKPOINT HIT")
-  (__gets nil 0)
+  (__gets buf (size buf))
 }
 
 {:try <block if-err if-no-err -- >
