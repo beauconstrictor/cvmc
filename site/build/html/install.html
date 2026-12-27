@@ -5,7 +5,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Install CVMC @ CVM</title>
+    <title>Install Jalec @ Jalec</title>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
 
@@ -181,7 +181,7 @@
           top: 100px;
         }
 
-        pre[data-caption="cvm"] {
+        pre[data-caption="jalec"] {
           padding: 20px;
           border-radius: 4px;
         }
@@ -235,18 +235,18 @@
   <body class="js-disabled">
     <header>
         <div class="header-content">
-            <a href="/">CVM</a>
+            <a href="/">Jalec</a>
         </div>
     </header>
 
     <article>
-        <h1>Install CVMC</h1><p>The latest version of CVMC is v0.2.1.</p><h2>Release binaries</h2><div><a href="https://github.com/beauconstrictor/cvmc/releases/latest/download/cvmc-linux-x86_64">Download CVMC for Linux x86-64</a></div><div><a href="https://github.com/beauconstrictor/cvmc/releases/latest/download/cvmc-win-x86_64.exe">Download CVMC for Windows x86-64</a></div><div><a href="https://github.com/beauconstrictor/cvmc/releases">Older releases</a></div><h2>Building from source</h2><p>If your platform does not have a release binary, then you will need to build from source. Luckily, CVMC has a very small codebase and minimal dependencies, so it compiles quickly and easily.</p><p>First, you will need to install these packages:</p><ul><li>Git</li><li>Clang</li><li>Make</li><li>XXD (usually packaged with Vim)</li></ul><p>Then, just run these commands:</p><pre data-caption="">$ git clone https://github.com/beauconstrictor/cvmc
-$ cd cvmc/
+        <h1>Install Jalec</h1><p>The latest version of <code>jalec</code> is v0.2.1.</p><h2>Release binaries</h2><div><a href="https://github.com/beauconstrictor/jalec/releases/latest/download/jalec-linux-x86_64">Download <code>jalec</code> for Linux x86-64</a></div><div><a href="https://github.com/beauconstrictor/jalec/releases/latest/download/jalec-win-x86_64.exe">Download <code>jalec</code> for Windows x86-64</a></div><div><a href="https://github.com/beauconstrictor/jalec/releases">Older releases</a></div><h2>Building from source</h2><p>If your platform does not have a release binary, then you will need to build from source. Luckily, <code>jalec</code> has a very small codebase and minimal dependencies, so it compiles quickly and easily.</p><p>First, you will need to install these packages:</p><ul><li>Git</li><li>Clang</li><li>Make</li><li>XXD (usually packaged with Vim)</li></ul><p>Then, just run these commands:</p><pre data-caption="">$ git clone https://github.com/beauconstrictor/jalec
+$ cd jalec/
 $ make
-</pre><p>If you use Vim, there is also a syntax highlighter included in the repo, called <code>cvm.vim</code>.</p><p>Compilation has not been verified outside of POSIX systems so, if you are building on Windows, it may be wise to build under MSYS2 (this is tested to work correctly).</p><h2>Changelog</h2><p>Before v1.0.0, these releases do not use semantic versioning, so expect potentially breaking changes between every release (including patch releases).</p><h3>v0.2.1 - 2026-12-25</h3><ul><li>Added <code>set</code> and <code>unset</code>.</li><li>Renamed <code>null</code> to <code>nil</code>.</li><li>Removed the <code>swap</code> instruction (it is now implemented in-language).</li><li>Added a software fallback for the <code>abort</code> instruction.</li><li>Anonymous functions now own the lifetimes of their own local variables.</li><li>Certain functions are now longer pseudo-instructions.</li><li>Fixed a small bug in error checking.</li></ul><h3>v0.2.0 - 2026-12-24</h3><ul><li>Introduced floating point support in the new <code>float</code> module, and added the relevant I/O functions to <code>io</code>. Also added float literals, which function similarly to string literals in that they allocate read-only memory in the binary.</li><li>Added the <code>type</code> keyword, for easy single-member structs.</li><li>Added static local variables with the <code>static</code> keyword.</li><li>Added 0b-prefixed binary integer literals.</li><li>Added runtime partial-application with the <code>bind</code> function.</li><li>Added the <code>icall</code> helper for calling <code>*func</code>.</li><li>Thoroughly documented the annotations system in <code>annotations.txt</code> for consistency.</li><li>Introduced structured exception handling around the old <code>errno</code> system.</li><li>Completely overhauled local variables, ditching the old static offset system in favour of runtime lookup.</li><li>Much cleaner error messages in the compiler.</li><li>Introduced the <code>rand</code>, <code>time</code> and <code>limits</code> modules.</li><li>Added the <code>times</code> and <code>range</code> functions.</li><li>More reliable string utilities.</li><li>Syntax highlighting in error message.</li><li>The simulator now reports leftover stack values at program exit.</li><li>Fixed memory leaks on the happy path (errors still leak memory for now).</li><li>Innumerable bugfixes across the entire compiler and standard library.</li><li>There is now a release binary for Windows.</li></ul><h3>v0.1.0 - 2026-12-06</h3><p>Initial release of CVMC.</p>
+</pre><p><code>f you use Vim, there is also a syntax highlighter included in the repo, called </code>jalec.vim`.</p><p>Compilation has not been verified outside of POSIX systems so, if you are building on Windows, it may be wise to build under MSYS2 (this is tested to work correctly).</p><h2>Changelog</h2><p>Before v1.0.0, these releases do not use semantic versioning, so expect potentially breaking changes between every release (including patch releases).</p><h3>v0.2.1 - 2026-12-25</h3><ul><li>Added <code>set</code> and <code>unset</code>.</li><li>Renamed <code>null</code> to <code>nil</code>.</li><li>Removed the <code>swap</code> instruction (it is now implemented in-language).</li><li>Added a software fallback for the <code>abort</code> instruction.</li><li>Anonymous functions now own the lifetimes of their own local variables.</li><li>Certain functions are now longer pseudo-instructions.</li><li>Fixed a small bug in error checking.</li></ul><h3>v0.2.0 - 2026-12-24</h3><ul><li>Introduced floating point support in the new <code>float</code> module, and added the relevant I/O functions to <code>io</code>. Also added float literals, which function similarly to string literals in that they allocate read-only memory in the binary.</li><li>Added the <code>type</code> keyword, for easy single-member structs.</li><li>Added static local variables with the <code>static</code> keyword.</li><li>Added 0b-prefixed binary integer literals.</li><li>Added runtime partial-application with the <code>bind</code> function.</li><li>Added the <code>icall</code> helper for calling <code>*func</code>.</li><li>Thoroughly documented the annotations system in <code>annotations.txt</code> for consistency.</li><li>Introduced structured exception handling around the old <code>errno</code> system.</li><li>Completely overhauled local variables, ditching the old static offset system in favour of runtime lookup.</li><li>Much cleaner error messages in the compiler.</li><li>Introduced the <code>rand</code>, <code>time</code> and <code>limits</code> modules.</li><li>Added the <code>times</code> and <code>range</code> functions.</li><li>More reliable string utilities.</li><li>Syntax highlighting in error message.</li><li>The simulator now reports leftover stack values at program exit.</li><li>Fixed memory leaks on the happy path (errors still leak memory for now).</li><li>Innumerable bugfixes across the entire compiler and standard library.</li><li>There is now a release binary for Windows.</li></ul><h3>v0.1.0 - 2026-12-06</h3><p>Initial release of CVMC.</p>
 
         <center>
-          <small>Last modified at 20:12 on 26 December 2026</small>
+          <small>Last modified at 14:49 on 27 December 2026</small>
         </center>
     </article>
 
@@ -356,16 +356,16 @@ $ make
 
 
         const groups = {
-            cvm_loop: `while do-while forever range times stop`,
-            cvm_if: `if unless if-else try catch raise reraise ignore`,
-            cvm_keyword: `width size len var const enum extend struct type static import require include as get put load store at set unset do doc break abort assert exception exceptions.nameof drop-exception raised exception-was exception-name push-frame drop-frame push-local ref-local bind call icall`,
-            cvm_builtin: `neg abs sgn set-sgn add sub inc dec mul div-mod div mod udiv-mod udiv umod pow sqrt nroot memset bit.shl bit.shr bit.not bit.wise bit.and bit.nand bit.or bit.nor bit.xor gt lt ge le eq ne ucmp min max clamp norm not and nand or nor xor dup drop swap over rot nip tuck alloc io.putc io.puti io.putu io.puts io.putl io.putb io.putf io.gets io.getc io.geti io.getf str.len str.end str.cpy str.cmp is.digit is.lower is.upper is.alpha is.alnum is.space heap.alloc heap.free time.ticks time.begin time.check rand.seed rand.next rand.state float.neg float.mul float.div float.add float.sub float.put float.repr float.from-int`,
-            cvm_type: `byte char bool i8 u8 word int uint i16 u16 ptr func str exceptions locals size-t float`,
-            cvm_enum: `exceptions.success exceptions.div-zero exceptions.root-neg exceptions.pow-neg exceptions.not-implemented exceptions.no-mem exceptions.invalid-float locals.sentinel locals.alloc locals.stop`,
-            cvm_std_module: `float heap time rand bit str io is`,
-            cvm_constant: `float.pi float.e`,
-            cvm_bool: `true false`,
-            cvm_null: `nil`,
+            jalec_loop: `while do-while forever range times stop`,
+            jalec_if: `if unless if-else try catch raise reraise ignore`,
+            jalec_keyword: `width size len var const enum extend struct type static import require include as get put load store at set unset do doc break abort assert exception exceptions.nameof drop-exception raised exception-was exception-name push-frame drop-frame push-local ref-local bind call icall`,
+            jalec_builtin: `neg abs sgn set-sgn add sub inc dec mul div-mod div mod udiv-mod udiv umod pow sqrt nroot memset bit.shl bit.shr bit.not bit.wise bit.and bit.nand bit.or bit.nor bit.xor gt lt ge le eq ne ucmp min max clamp norm not and nand or nor xor dup drop swap over rot nip tuck alloc io.putc io.puti io.putu io.puts io.putl io.putb io.putf io.gets io.getc io.geti io.getf str.len str.end str.cpy str.cmp is.digit is.lower is.upper is.alpha is.alnum is.space heap.alloc heap.free time.ticks time.begin time.check rand.seed rand.next rand.state float.neg float.mul float.div float.add float.sub float.put float.repr float.from-int`,
+            jalec_type: `byte char bool i8 u8 word int uint i16 u16 ptr func str exceptions locals size-t float`,
+            jalec_enum: `exceptions.success exceptions.div-zero exceptions.root-neg exceptions.pow-neg exceptions.not-implemented exceptions.small-buf exceptions.no-mem exceptions.invalid-float locals.sentinel locals.alloc locals.stop`,
+            jalec_std_module: `float heap time rand bit str io is`,
+            jalec_constant: `float.pi float.e`,
+            jalec_bool: `true false`,
+            jalec_null: `nil`,
           };
 
           function tokenMode(scope, words) {
@@ -382,7 +382,7 @@ $ make
             };
           }
 
-          hljs.registerLanguage("cvm", (hljs) => ({
+          hljs.registerLanguage("jalec", (hljs) => ({
             contains: [
               hljs.COMMENT("--", "$"),
               { scope: "comment", begin: /</, end: />/ },
@@ -401,23 +401,23 @@ $ make
               { scope: "number", match: /\b-?\d+(?:\.\d+)?\b/ },
               { scope: "title.function", match: /(?<=\{:)[a-zA-Z0-9_.-]+/ },
               { scope: "invalid", match: /__[a-zA-Z0-9_-]*/ },
-              tokenMode("keyword", groups.cvm_loop),
-              tokenMode("keyword", groups.cvm_if),
-              tokenMode("keyword", groups.cvm_keyword),
-              tokenMode("built_in", groups.cvm_builtin),
-              tokenMode("type", groups.cvm_type),
-              tokenMode("type", groups.cvm_std_module),
-              tokenMode("constant", groups.cvm_enum),
-              tokenMode("constant", groups.cvm_constant),
-              tokenMode("literal", groups.cvm_bool),
-              tokenMode("constant", groups.cvm_null),
+              tokenMode("keyword", groups.jalec_loop),
+              tokenMode("keyword", groups.jalec_if),
+              tokenMode("keyword", groups.jalec_keyword),
+              tokenMode("built_in", groups.jalec_builtin),
+              tokenMode("type", groups.jalec_type),
+              tokenMode("type", groups.jalec_std_module),
+              tokenMode("constant", groups.jalec_enum),
+              tokenMode("constant", groups.jalec_constant),
+              tokenMode("literal", groups.jalec_bool),
+              tokenMode("constant", groups.jalec_null),
             ],
           }));
 
           document
-            .querySelectorAll('pre[data-caption="cvm"]')
+            .querySelectorAll('pre[data-caption="jalec"]')
             .forEach((pre) => {
-              pre.classList.add("language-cvm");
+              pre.classList.add("language-jalec");
               hljs.highlightElement(pre);
             });
 

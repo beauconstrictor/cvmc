@@ -5,7 +5,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>`io` @ CVM</title>
+    <title>`io` @ Jalec</title>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
 
@@ -181,7 +181,7 @@
           top: 100px;
         }
 
-        pre[data-caption="cvm"] {
+        pre[data-caption="jalec"] {
           padding: 20px;
           border-radius: 4px;
         }
@@ -235,12 +235,12 @@
   <body class="js-disabled">
     <header>
         <div class="header-content">
-            <a href="/">CVM</a>
+            <a href="/">Jalec</a>
         </div>
     </header>
 
     <article>
-        <h1><code>io</code></h1><div><a href="https://github.com/beauconstrictor/cvmc/blob/main/src/std/io.cvm">This module is implemented in <code>/src/std/io.cvm</code>.</a></div><h2>Functions</h2><h3>Output</h3><p>These write to the serial output. On a modern machine, that is usually <code>stdout</code>. <code>puts</code> prints the string exactly, without a trailing newline.</p><pre data-caption="cvm">{:putc &lt;c|char| -- &gt; ...}
+        <h1><code>io</code></h1><div><a href="https://github.com/beauconstrictor/jalec/blob/main/src/std/io.jlec">This module is implemented in <code>/src/std/io.jlec</code>.</a></div><h2>Functions</h2><h3>Output</h3><p>These write to the serial output. On a modern machine, that is usually <code>stdout</code>. <code>puts</code> prints the string exactly, without a trailing newline.</p><pre data-caption="jalec">{:putc &lt;c|char| -- &gt; ...}
 {:puts &lt;s|str| -- &gt; ...}
 {:putb &lt;b|bool| -- &gt; (if-else {(puts &quot;true&quot;)} {(puts &quot;false&quot;)})}
 {:putl &lt; -- &gt; (putc &#x27;\n&#x27;)}
@@ -250,18 +250,18 @@
   require float
   ...
 }
-</pre><h3>Input</h3><p><code>gets</code> reads a single line of input from the serial input. On a modern machine, that is usually <code>stdin</code>. It accepts a buffer of <i>n</i> chars and a size that should be equal to <i>n</i>. It will read at most <i>n-1</i> chars and will null-terminate the resulting string, which will <i>not</i> contain any newline characters. More specific details are platform-specific. For example, the CVMC simulator uses <code>fgets</code> under the hood, which has its own semantics (it stops reading on EOF, a concept that does not even exist on some platforms). The size passed to <code>gets</code> should not be zero. How this function handles input longer than the buffer is platform-specific.</p><pre data-caption="cvm">{:gets &lt;buf|*char..| size|size-t| -- &gt; ...}
-</pre><p>The following functions do not read from serial input. Instead, they accept a string and parse some single item from it. This means that they will read some item from the string and return a pointer, which will point to the same buffer in memory but advanced by some amount of characters. That amount may be zero if the string did not begin with the relevant item, meaning they will return the passed string exactly, and the returned item will be meaningless. If the string contains anything <i>after</i> the parsed item, the returned pointer will begin on the first character after the item. These functions will never advance past a string&#x27;s null-terminator.</p><pre data-caption="cvm">{:geti &lt;s|str| -- after|str| i|int|&gt; ...}
+</pre><h3>Input</h3><p><code>gets</code> reads a single line of input from the serial input. On a modern machine, that is usually <code>stdin</code>. It accepts a buffer of <i>n</i> chars and a size that should be equal to <i>n</i>. It will read at most <i>n-1</i> chars and will null-terminate the resulting string, which will <i>not</i> contain any newline characters. More specific details are platform-specific. For example, the <code>jalec</code> simulator uses <code>fgets</code> under the hood, which has its own semantics (it stops reading on EOF, a concept that does not even exist on some platforms). The size passed to <code>gets</code> should not be zero. How this function handles input longer than the buffer is platform-specific.</p><pre data-caption="jalec">{:gets &lt;buf|*char..| size|size-t| -- &gt; ...}
+</pre><p>The following functions do not read from serial input. Instead, they accept a string and parse some single item from it. This means that they will read some item from the string and return a pointer, which will point to the same buffer in memory but advanced by some amount of characters. That amount may be zero if the string did not begin with the relevant item, meaning they will return the passed string exactly, and the returned item will be meaningless. If the string contains anything <i>after</i> the parsed item, the returned pointer will begin on the first character after the item. These functions will never advance past a string&#x27;s null-terminator.</p><pre data-caption="jalec">{:geti &lt;s|str| -- after|str| i|int|&gt; ...}
 
 {:getf &lt;s|str| f|*float| -- after|str|&gt;
   require float
   ...
 }
-</pre><p><code>getc</code> is slightly different to the above parsing functions. It may advance past the null-terminator, if the passed string is already zero-length, and in no case will it return the original pointer - it always advances by exactly one character.</p><pre data-caption="cvm">{:getc &lt;s|str| -- after|str| c|char|&gt; ...}
+</pre><p><code>getc</code> is slightly different to the above parsing functions. It may advance past the null-terminator, if the passed string is already zero-length, and in no case will it return the original pointer - it always advances by exactly one character.</p><pre data-caption="jalec">{:getc &lt;s|str| -- after|str| c|char|&gt; ...}
 </pre>
 
         <center>
-          <small>Last modified at 21:55 on 26 December 2026</small>
+          <small>Last modified at 14:47 on 27 December 2026</small>
         </center>
     </article>
 
@@ -371,16 +371,16 @@
 
 
         const groups = {
-            cvm_loop: `while do-while forever range times stop`,
-            cvm_if: `if unless if-else try catch raise reraise ignore`,
-            cvm_keyword: `width size len var const enum extend struct type static import require include as get put load store at set unset do doc break abort assert exception exceptions.nameof drop-exception raised exception-was exception-name push-frame drop-frame push-local ref-local bind call icall`,
-            cvm_builtin: `neg abs sgn set-sgn add sub inc dec mul div-mod div mod udiv-mod udiv umod pow sqrt nroot memset bit.shl bit.shr bit.not bit.wise bit.and bit.nand bit.or bit.nor bit.xor gt lt ge le eq ne ucmp min max clamp norm not and nand or nor xor dup drop swap over rot nip tuck alloc io.putc io.puti io.putu io.puts io.putl io.putb io.putf io.gets io.getc io.geti io.getf str.len str.end str.cpy str.cmp is.digit is.lower is.upper is.alpha is.alnum is.space heap.alloc heap.free time.ticks time.begin time.check rand.seed rand.next rand.state float.neg float.mul float.div float.add float.sub float.put float.repr float.from-int`,
-            cvm_type: `byte char bool i8 u8 word int uint i16 u16 ptr func str exceptions locals size-t float`,
-            cvm_enum: `exceptions.success exceptions.div-zero exceptions.root-neg exceptions.pow-neg exceptions.not-implemented exceptions.no-mem exceptions.invalid-float locals.sentinel locals.alloc locals.stop`,
-            cvm_std_module: `float heap time rand bit str io is`,
-            cvm_constant: `float.pi float.e`,
-            cvm_bool: `true false`,
-            cvm_null: `nil`,
+            jalec_loop: `while do-while forever range times stop`,
+            jalec_if: `if unless if-else try catch raise reraise ignore`,
+            jalec_keyword: `width size len var const enum extend struct type static import require include as get put load store at set unset do doc break abort assert exception exceptions.nameof drop-exception raised exception-was exception-name push-frame drop-frame push-local ref-local bind call icall`,
+            jalec_builtin: `neg abs sgn set-sgn add sub inc dec mul div-mod div mod udiv-mod udiv umod pow sqrt nroot memset bit.shl bit.shr bit.not bit.wise bit.and bit.nand bit.or bit.nor bit.xor gt lt ge le eq ne ucmp min max clamp norm not and nand or nor xor dup drop swap over rot nip tuck alloc io.putc io.puti io.putu io.puts io.putl io.putb io.putf io.gets io.getc io.geti io.getf str.len str.end str.cpy str.cmp is.digit is.lower is.upper is.alpha is.alnum is.space heap.alloc heap.free time.ticks time.begin time.check rand.seed rand.next rand.state float.neg float.mul float.div float.add float.sub float.put float.repr float.from-int`,
+            jalec_type: `byte char bool i8 u8 word int uint i16 u16 ptr func str exceptions locals size-t float`,
+            jalec_enum: `exceptions.success exceptions.div-zero exceptions.root-neg exceptions.pow-neg exceptions.not-implemented exceptions.small-buf exceptions.no-mem exceptions.invalid-float locals.sentinel locals.alloc locals.stop`,
+            jalec_std_module: `float heap time rand bit str io is`,
+            jalec_constant: `float.pi float.e`,
+            jalec_bool: `true false`,
+            jalec_null: `nil`,
           };
 
           function tokenMode(scope, words) {
@@ -397,7 +397,7 @@
             };
           }
 
-          hljs.registerLanguage("cvm", (hljs) => ({
+          hljs.registerLanguage("jalec", (hljs) => ({
             contains: [
               hljs.COMMENT("--", "$"),
               { scope: "comment", begin: /</, end: />/ },
@@ -416,23 +416,23 @@
               { scope: "number", match: /\b-?\d+(?:\.\d+)?\b/ },
               { scope: "title.function", match: /(?<=\{:)[a-zA-Z0-9_.-]+/ },
               { scope: "invalid", match: /__[a-zA-Z0-9_-]*/ },
-              tokenMode("keyword", groups.cvm_loop),
-              tokenMode("keyword", groups.cvm_if),
-              tokenMode("keyword", groups.cvm_keyword),
-              tokenMode("built_in", groups.cvm_builtin),
-              tokenMode("type", groups.cvm_type),
-              tokenMode("type", groups.cvm_std_module),
-              tokenMode("constant", groups.cvm_enum),
-              tokenMode("constant", groups.cvm_constant),
-              tokenMode("literal", groups.cvm_bool),
-              tokenMode("constant", groups.cvm_null),
+              tokenMode("keyword", groups.jalec_loop),
+              tokenMode("keyword", groups.jalec_if),
+              tokenMode("keyword", groups.jalec_keyword),
+              tokenMode("built_in", groups.jalec_builtin),
+              tokenMode("type", groups.jalec_type),
+              tokenMode("type", groups.jalec_std_module),
+              tokenMode("constant", groups.jalec_enum),
+              tokenMode("constant", groups.jalec_constant),
+              tokenMode("literal", groups.jalec_bool),
+              tokenMode("constant", groups.jalec_null),
             ],
           }));
 
           document
-            .querySelectorAll('pre[data-caption="cvm"]')
+            .querySelectorAll('pre[data-caption="jalec"]')
             .forEach((pre) => {
-              pre.classList.add("language-cvm");
+              pre.classList.add("language-jalec");
               hljs.highlightElement(pre);
             });
 

@@ -1,8 +1,8 @@
-# CVM in 5 minutes
+# Jalec in 5 minutes
 
-CVM is a low-level systems programming language defined by low-cost higher-level features, without sacrificing transparency.
+Jalec is a low-level systems programming language defined by low-cost higher-level features, without sacrificing transparency.
 
-```cvm
+```jalec
 --        --
 -- basics --
 --        --
@@ -86,8 +86,8 @@ struct person: (
 -- modules --
 --         --
 
--- cvm files are referred to as 'modules'. to import the contents of
--- another module into your own:
+-- jalec files are referred to as 'modules', and use the '.jlec'
+-- extension. to import the contents of another module into your own:
 
 -- import module-name
 
@@ -97,8 +97,8 @@ struct person: (
 
 -- module-name.double
 
--- module names do not need to include the '.cvm' file extension.
--- there are some modules that are built-in to cvm, which contain
+-- module names do not need to include the '.jlec' file extension.
+-- there are some modules that are built-in to lec, which contain
 -- essential functionality that is commonly used across all kinds of
 -- programs, like this one:
 
@@ -134,7 +134,7 @@ import io -- (this module lets your program output data, and read
   -- the stack --
   --           --
   
-  -- the stack is fundamental to cvm code. whenever you write a
+  -- the stack is fundamental to jalec code. whenever you write a
   -- value, like 5, "hello", or 2.5, it is 'pushed' to the stack.
 
   -- think of the stack like a stack of plates. you can add things
@@ -216,9 +216,9 @@ import io -- (this module lets your program output data, and read
   -- memory access --
   --               --
 
-  -- memory access in CVM is always explicit, through functions.
+  -- memory access in Jalec is always explicit, through functions.
   -- this means that you can't get the value in a variable simply by
-  -- typing its name. in CVM, you can think of variables as functions
+  -- typing its name. in Jalec, you can think of variables as functions
   -- that push an address. to read from that address, use the load
   -- function, and to write a byte into that address, use the store
   -- function:
@@ -251,7 +251,7 @@ import io -- (this module lets your program output data, and read
   -- control flow --
   --              --
 
-  -- CVM uses higher-order control flow, which means if statements
+  -- Jalec uses higher-order control flow, which means if statements
   -- and loops are actually functions, which accept other functions
   -- as arguments. to create a function without giving it a name,
   -- simply wrap its contents in curly braces. the function will then
@@ -379,7 +379,7 @@ import io -- (this module lets your program output data, and read
 }
 ```
 
-CVM has several powerful features which make it unique at its level of abstraction:
+Jalec has several powerful features which make it unique at its level of abstraction:
 
 * Higher-order functions
 * Partial application
@@ -388,4 +388,4 @@ CVM has several powerful features which make it unique at its level of abstracti
 * Direct call-stack access
 
 => index.gmi For more details on these features, read the full documentation
-=> https://github.com/beauconstrictor/cvmc/blob/main/src/std/prelude.cvm For an example of how expressive CVM can be, see the prelude, which implements much of what makes CVM special, in CVM itself.
+=> https://github.com/beauconstrictor/jalec/blob/main/src/std/prelude.jlec For an example of how expressive Jalec can be, see the prelude, which implements much of what makes Jalec special, in Jalec itself.

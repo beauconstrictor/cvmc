@@ -5,7 +5,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Explicit, expressive, orthogonal. @ CVM</title>
+    <title>Explicit, expressive, orthogonal. @ Jalec</title>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
 
@@ -181,7 +181,7 @@
           top: 100px;
         }
 
-        pre[data-caption="cvm"] {
+        pre[data-caption="jalec"] {
           padding: 20px;
           border-radius: 4px;
         }
@@ -235,19 +235,19 @@
   <body class="js-disabled">
     <header>
         <div class="header-content">
-            <a href="/">CVM</a>
+            <a href="/">Jalec</a>
         </div>
     </header>
 
     <article>
-        <h1>Explicit, expressive, orthogonal.</h1><p>CVM is a low-level, untyped, concatenative programming language designed for resource-constrained systems. Its minimal execution model, ease of implementation, and extensible language constructs make it particularly suited to homebrew computers and other ad-hoc targets.</p><div><a href="install.html">Install CVMC, the CVM compiler</a></div><div><a href="docs/">Read the docs</a></div><h3>Explicit</h3><ul><li>The syntax makes normally implicit (yet costly on limited hardware) operations, like variable lookup, memory management and stack manipulation, explicit.</li><li>There is no hidden runtime, so there is nothing in the background, chewing through CPU cycles, besides your own code.</li><li>Function bodies consist entirely of calls to functions, giving your code a one-to-one correspondence with the binary it compiles to.</li><li>Functions can declare their dependencies rather than importing them directly, forcing consumers to acknowledge and consider the cost of taking those dependencies on.</li></ul><h3>Expressive</h3><ul><li>CVM is a stack-based language, like Forth, Factor or Joy, enabling certain algorithms to be expressed through very little code.</li><li>The Lisp-like prefix syntax makes complex, nested expressions much easier to parse in your head than the conventional RPN syntax usually found in stack-based languages. You can even mix and match and use whichever is clearer.</li><li>The language is powerful enough that the variable system, exception system, and entire standard library, for that matter, is implemented in-language, without compiler magic.</li><li>Enums are extensible, allowing multiple modules to contribute to shared namespaces like <code>exceptions</code>.</li></ul><h3>Orthogonal</h3><ul><li>There are only a few syntactic constructs which compose naturally, namely: structs, enums, variables &amp; functions.</li><li>There is no distinction in the syntax between variable references, function calls and type reflections, allowing them to be used almost interchangeably.</li><li>The CVM bytecode ISA isn&#x27;t set in stone, and different implementations can implement more or less instructions, while the compiler falls back gracefully to software implementations. You can even define custom instructions to interface with custom hardware features.</li></ul><h2>A simple example</h2><p>Here&#x27;s a small example that demonstrates much of what makes CVM unique: high-order control flow and conventional syntax interspersed with concatenative features.</p><pre data-caption="cvm">import time
+        <h1>Explicit, expressive, orthogonal.</h1><p>Jalec is a low-level, untyped, concatenative programming language designed for resource-constrained systems. Its minimal execution model, ease of implementation, and extensible language constructs make it particularly suited to homebrew computers and other ad-hoc targets.</p><div><a href="install.html">Install <code>jalec</code>, the Jalec compiler</a></div><div><a href="docs/">Read the docs</a></div><h3>Explicit</h3><ul><li>The syntax makes normally implicit (yet costly on limited hardware) operations, like variable lookup, memory management and stack manipulation, explicit.</li><li>There is no hidden runtime, so there is nothing in the background, chewing through CPU cycles, besides your own code.</li><li>Function bodies consist entirely of calls to functions, giving your code a one-to-one correspondence with the binary it compiles to.</li><li>Functions can declare their dependencies rather than importing them directly, forcing consumers to acknowledge and consider the cost of taking those dependencies on.</li></ul><h3>Expressive</h3><ul><li>Jalec is a stack-based language, like Forth, Factor or Joy, enabling certain algorithms to be expressed through very little code.</li><li>The Lisp-like prefix syntax makes complex, nested expressions much easier to parse in your head than the conventional RPN syntax usually found in stack-based languages. You can even mix and match and use whichever is clearer.</li><li>The language is powerful enough that the variable system, exception system, and entire standard library, for that matter, is implemented in-language, without compiler magic.</li><li>Enums are extensible, allowing multiple modules to contribute to shared namespaces like <code>exceptions</code>.</li></ul><h3>Orthogonal</h3><ul><li>There are only a few syntactic constructs which compose naturally, namely: structs, enums, variables &amp; functions.</li><li>There is no distinction in the syntax between variable references, function calls and type reflections, allowing them to be used almost interchangeably.</li><li>The Jalec bytecode ISA isn&#x27;t set in stone, and different implementations can implement more or less instructions, while the compiler falls back gracefully to software implementations. You can even define custom instructions to interface with custom hardware features.</li></ul><h2>A simple example</h2><p>Here&#x27;s a small example that demonstrates much of what makes Jalec unique: high-order control flow and conventional syntax interspersed with concatenative features.</p><pre data-caption="jalec">import time
 import rand
 import io
 
 -- this declares a function, called main. the main function is
 -- automatically executed when your program starts.
 {:main
-  (io.puts &quot;cvmc/demos - PRNG
+  (io.puts &quot;jalec/demos - PRNG
 you have 5 attempts to guess a random number between 1 and 10.
 
 &quot;)
@@ -298,10 +298,10 @@ you have 5 attempts to guess a random number between 1 and 10.
   })
 }
 
-</pre><h2>Do I need CVM?</h2><p>As is all too common in software, it depends. CVM is not a general-purpose programming language, and its use case is fairly constrained. CVM is excellent as a language to target homebrew 8- and 16-bit machines, as the VM is intentionally easy to implement, and the compiler doesn&#x27;t make any assumptions about what capabilities the target supports, besides serial I/O. In contrast, CVM is poorly suited to modern hardware as it has fixed 16-bit words and makes wider arithmetic a chore.</p><h2>Getting started</h2><div><a href="docs/">The best place to start with CVM is the documentation, which provides helpful guides for building your first programs, as well as thorough explanations of every built-in function and variable (or, at least, it will).</a></div><div><a href="docs/demos.html">If you&#x27;d rather learn by example, this website also has various demos, which altogether exercise most of CVM&#x27;s features.</a></div><h2>License</h2><p>CVMC and the CVM project are licensed under the open-source MIT license. As a result, you may use any compatible license (essentially any license) for your own programs develoepd with CVM. You are explicitly permitted to develop commercial applications using CVM.</p><div><a href="https://beauconstrictor.com">Copyright (C) 2026 Beau Constrictor.</a></div>
+</pre><h2>Do I need Jalec?</h2><p>As is all too common in software, it depends. Jalec is not a general-purpose programming language, and its use case is fairly constrained. Jalec is excellent as a language to target homebrew 8- and 16-bit machines, as the VM is intentionally easy to implement, and the compiler doesn&#x27;t make any assumptions about what capabilities the target supports, besides serial I/O. In contrast, Jalec is poorly suited to modern hardware as it has fixed 16-bit words and makes wider arithmetic a chore.</p><h2>Getting started</h2><div><a href="docs/">The best place to start with Jalec is the documentation, which provides helpful guides for building your first programs, as well as thorough explanations of every built-in function and variable (or, at least, it will).</a></div><div><a href="docs/demos.html">If you&#x27;d rather learn by example, this website also has various demos, which altogether exercise most of Jalec&#x27;s features.</a></div><h2>License</h2><p><code>jalec</code> and the Jalec project are licensed under the open-source MIT license. As a result, you may use any compatible license (essentially any license) for your own programs develoepd with Jalec. You are explicitly permitted to develop commercial applications using Jalec.</p><div><a href="https://beauconstrictor.com">Copyright (C) 2026 Beau Constrictor.</a></div>
 
         <center>
-          <small>Last modified at 23:18 on 26 December 2026</small>
+          <small>Last modified at 14:38 on 27 December 2026</small>
         </center>
     </article>
 
@@ -411,16 +411,16 @@ you have 5 attempts to guess a random number between 1 and 10.
 
 
         const groups = {
-            cvm_loop: `while do-while forever range times stop`,
-            cvm_if: `if unless if-else try catch raise reraise ignore`,
-            cvm_keyword: `width size len var const enum extend struct type static import require include as get put load store at set unset do doc break abort assert exception exceptions.nameof drop-exception raised exception-was exception-name push-frame drop-frame push-local ref-local bind call icall`,
-            cvm_builtin: `neg abs sgn set-sgn add sub inc dec mul div-mod div mod udiv-mod udiv umod pow sqrt nroot memset bit.shl bit.shr bit.not bit.wise bit.and bit.nand bit.or bit.nor bit.xor gt lt ge le eq ne ucmp min max clamp norm not and nand or nor xor dup drop swap over rot nip tuck alloc io.putc io.puti io.putu io.puts io.putl io.putb io.putf io.gets io.getc io.geti io.getf str.len str.end str.cpy str.cmp is.digit is.lower is.upper is.alpha is.alnum is.space heap.alloc heap.free time.ticks time.begin time.check rand.seed rand.next rand.state float.neg float.mul float.div float.add float.sub float.put float.repr float.from-int`,
-            cvm_type: `byte char bool i8 u8 word int uint i16 u16 ptr func str exceptions locals size-t float`,
-            cvm_enum: `exceptions.success exceptions.div-zero exceptions.root-neg exceptions.pow-neg exceptions.not-implemented exceptions.no-mem exceptions.invalid-float locals.sentinel locals.alloc locals.stop`,
-            cvm_std_module: `float heap time rand bit str io is`,
-            cvm_constant: `float.pi float.e`,
-            cvm_bool: `true false`,
-            cvm_null: `nil`,
+            jalec_loop: `while do-while forever range times stop`,
+            jalec_if: `if unless if-else try catch raise reraise ignore`,
+            jalec_keyword: `width size len var const enum extend struct type static import require include as get put load store at set unset do doc break abort assert exception exceptions.nameof drop-exception raised exception-was exception-name push-frame drop-frame push-local ref-local bind call icall`,
+            jalec_builtin: `neg abs sgn set-sgn add sub inc dec mul div-mod div mod udiv-mod udiv umod pow sqrt nroot memset bit.shl bit.shr bit.not bit.wise bit.and bit.nand bit.or bit.nor bit.xor gt lt ge le eq ne ucmp min max clamp norm not and nand or nor xor dup drop swap over rot nip tuck alloc io.putc io.puti io.putu io.puts io.putl io.putb io.putf io.gets io.getc io.geti io.getf str.len str.end str.cpy str.cmp is.digit is.lower is.upper is.alpha is.alnum is.space heap.alloc heap.free time.ticks time.begin time.check rand.seed rand.next rand.state float.neg float.mul float.div float.add float.sub float.put float.repr float.from-int`,
+            jalec_type: `byte char bool i8 u8 word int uint i16 u16 ptr func str exceptions locals size-t float`,
+            jalec_enum: `exceptions.success exceptions.div-zero exceptions.root-neg exceptions.pow-neg exceptions.not-implemented exceptions.small-buf exceptions.no-mem exceptions.invalid-float locals.sentinel locals.alloc locals.stop`,
+            jalec_std_module: `float heap time rand bit str io is`,
+            jalec_constant: `float.pi float.e`,
+            jalec_bool: `true false`,
+            jalec_null: `nil`,
           };
 
           function tokenMode(scope, words) {
@@ -437,7 +437,7 @@ you have 5 attempts to guess a random number between 1 and 10.
             };
           }
 
-          hljs.registerLanguage("cvm", (hljs) => ({
+          hljs.registerLanguage("jalec", (hljs) => ({
             contains: [
               hljs.COMMENT("--", "$"),
               { scope: "comment", begin: /</, end: />/ },
@@ -456,23 +456,23 @@ you have 5 attempts to guess a random number between 1 and 10.
               { scope: "number", match: /\b-?\d+(?:\.\d+)?\b/ },
               { scope: "title.function", match: /(?<=\{:)[a-zA-Z0-9_.-]+/ },
               { scope: "invalid", match: /__[a-zA-Z0-9_-]*/ },
-              tokenMode("keyword", groups.cvm_loop),
-              tokenMode("keyword", groups.cvm_if),
-              tokenMode("keyword", groups.cvm_keyword),
-              tokenMode("built_in", groups.cvm_builtin),
-              tokenMode("type", groups.cvm_type),
-              tokenMode("type", groups.cvm_std_module),
-              tokenMode("constant", groups.cvm_enum),
-              tokenMode("constant", groups.cvm_constant),
-              tokenMode("literal", groups.cvm_bool),
-              tokenMode("constant", groups.cvm_null),
+              tokenMode("keyword", groups.jalec_loop),
+              tokenMode("keyword", groups.jalec_if),
+              tokenMode("keyword", groups.jalec_keyword),
+              tokenMode("built_in", groups.jalec_builtin),
+              tokenMode("type", groups.jalec_type),
+              tokenMode("type", groups.jalec_std_module),
+              tokenMode("constant", groups.jalec_enum),
+              tokenMode("constant", groups.jalec_constant),
+              tokenMode("literal", groups.jalec_bool),
+              tokenMode("constant", groups.jalec_null),
             ],
           }));
 
           document
-            .querySelectorAll('pre[data-caption="cvm"]')
+            .querySelectorAll('pre[data-caption="jalec"]')
             .forEach((pre) => {
-              pre.classList.add("language-cvm");
+              pre.classList.add("language-jalec");
               hljs.highlightElement(pre);
             });
 

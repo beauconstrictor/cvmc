@@ -1,17 +1,17 @@
-# Install CVMC
+# Install Jalec
 
-The latest version of CVMC is v0.2.1.
+The latest version of `jalec` is v0.2.1.
 
 ## Release binaries
 
-=> https://github.com/beauconstrictor/cvmc/releases/latest/download/cvmc-linux-x86_64 Download CVMC for Linux x86-64
-=> https://github.com/beauconstrictor/cvmc/releases/latest/download/cvmc-win-x86_64.exe Download CVMC for Windows x86-64
+=> https://github.com/beauconstrictor/jalec/releases/latest/download/jalec-linux-x86_64 Download `jalec` for Linux x86-64
+=> https://github.com/beauconstrictor/jalec/releases/latest/download/jalec-win-x86_64.exe Download `jalec` for Windows x86-64
 
-=> https://github.com/beauconstrictor/cvmc/releases Older releases
+=> https://github.com/beauconstrictor/jalec/releases Older releases
  
 ## Building from source
 
-If your platform does not have a release binary, then you will need to build from source. Luckily, CVMC has a very small codebase and minimal dependencies, so it compiles quickly and easily.
+If your platform does not have a release binary, then you will need to build from source. Luckily, `jalec` has a very small codebase and minimal dependencies, so it compiles quickly and easily.
 
 First, you will need to install these packages:
 
@@ -23,12 +23,12 @@ First, you will need to install these packages:
 Then, just run these commands:
 
 ```
-$ git clone https://github.com/beauconstrictor/cvmc
-$ cd cvmc/
+$ git clone https://github.com/beauconstrictor/jalec
+$ cd jalec/
 $ make
 ```
 
-If you use Vim, there is also a syntax highlighter included in the repo, called `cvm.vim`.
+`f you use Vim, there is also a syntax highlighter included in the repo, called `jalec.vim`.
 
 Compilation has not been verified outside of POSIX systems so, if you are building on Windows, it may be wise to build under MSYS2 (this is tested to work correctly).
 

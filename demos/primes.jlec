@@ -10,7 +10,7 @@ const limit = 1000
   -- number must be prime.
   static var sieve[limit]: bool
 
-  (io.puts "cvmc/demos - Sieve of Eratosthenes")
+  (io.puts "jalec/demos - Sieve of Eratosthenes")
 
   time.begin
 

@@ -20,7 +20,7 @@
  * TODO:  order-independent struct definitions
  * FIXME: there is a memory leak if you get a throw in the simulator
  * TODO:  come up with some ingenious way to keep syntax.c and
- *        cvm.vim in sync
+ *        jalec.vim in sync
  * TODO:  implement a new reflection or something that gives you the
  *        opcode of an instruction, to make codegen easier
  * TODO:  write getting started guides
@@ -37,7 +37,7 @@
               "Try passing '-h' for more information.\n"
 
 #define HELP "Usage: %s [OPTION]... [MODE] FILE \n" \
-             "Compile CVM programs.\n" \
+             "Compile Jalec (.jlec) programs.\n" \
              "\n" \
              "Options:\n" \
              "\t-h     Show this message and exit\n" \
@@ -59,11 +59,11 @@
              "\n" \
              "Use '-' in place of paths to use the standard output.\n" \
 
-#define VERSION "%s (Compact Virtual Machine Compiler) version 0.2.1\n" \
+#define VERSION "%s (Jalec Compiler) version 0.2.1\n" \
                 "Licensed under the open-source MIT license.\n" \
                 "\n" \
                 "Written by Beau Constrictor; see\n" \
-                "<https://cvmc.beauconstrictor.com>\n"
+                "<https://jalec.beauconstrictor.com>\n"
 
 typedef enum {
   MODE_LEXER,
@@ -255,6 +255,7 @@ int main(int argc, char **argv) {
   Error error = {0};
 
   VERBOSE("lexer", "tokenising source code...");
+
   if (!lexer(source, filename, &toks, &error)) check_error(&error);
   if (mode == MODE_LEXER) {
     show_ir(&toks, mode, raw_tokens, dump_syms, argv[0], verbose);

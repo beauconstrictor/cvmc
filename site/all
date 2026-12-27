@@ -9,11 +9,9 @@ OUT_DIR = Path("build")
 CHEF = "./chef"
 
 VARS = [
-    "-d", "NAME", "CVM",
+    "-d", "NAME", "Jalec",
     "-d", "ROOT", "/",
-    "-d", "GLOBAL_TITLE", "CVM",
-
-    "-d", "DEMO_RAND", Path("../demos/rand.cvm").read_text(),
+    "-d", "GLOBAL_TITLE", "Jalec",
 ]
 
 vars = [*VARS]

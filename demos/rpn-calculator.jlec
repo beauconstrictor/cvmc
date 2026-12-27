@@ -135,7 +135,7 @@ var op-stack: stack
 
   init-stack
 
-  (io.puts "cvmc/demos - RPN Calculator\n")
+  (io.puts "jalec/demos - RPN Calculator\n")
   (io.puts "Type 'help' for help.\n\n")
 
   (forever {

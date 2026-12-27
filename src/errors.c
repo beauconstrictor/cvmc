@@ -149,7 +149,7 @@ void check_error(const Error *error) {
   if (error->set) {
     print_error(error);
   } else {
-    perror("cvmc");
+    perror("jalec");
   }
   exit(1);
 }

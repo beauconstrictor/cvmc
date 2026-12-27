@@ -272,7 +272,7 @@ bool assemble(FILE *f, Symbols *syms, Symbols *vars, Tokens *toks,
     return false;
 
   if (!lookup_symbol(USER_ENTRY_POINT, sizeof(USER_ENTRY_POINT)-1, syms, NULL))
-    cli_error("missing required function: '" USER_ENTRY_POINT "'", "cvmc");
+    cli_error("missing required function: '" USER_ENTRY_POINT "'", "jalec");
 
   static char buf[256];
   long pc;

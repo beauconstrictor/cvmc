@@ -5,7 +5,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>`prelude` (builtins) @ CVM</title>
+    <title>`prelude` (builtins) @ Jalec</title>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
 
@@ -181,7 +181,7 @@
           top: 100px;
         }
 
-        pre[data-caption="cvm"] {
+        pre[data-caption="jalec"] {
           padding: 20px;
           border-radius: 4px;
         }
@@ -235,16 +235,16 @@
   <body class="js-disabled">
     <header>
         <div class="header-content">
-            <a href="/">CVM</a>
+            <a href="/">Jalec</a>
         </div>
     </header>
 
     <article>
-        <h1><code>prelude</code> (builtins)</h1><div><a href="https://github.com/beauconstrictor/cvmc/blob/main/src/std/prelude.cvm">This module is implemented in <code>/src/std/prelude.cvm</code>.</a></div><p>The <code>prelude</code> module is implicitly imported by all modules, meaning everything listed here is also available everywhere, in all CVM code. It is treated specially by the compiler so its definitions are not namespaced.</p><h2>Types</h2><h3>Base types</h3><p>Use these to represent abstract data.</p><pre data-caption="cvm">type byte: 1
+        <h1><code>prelude</code> (builtins)</h1><div><a href="https://github.com/beauconstrictor/jalec/blob/main/src/std/prelude.jlec">This module is implemented in <code>/src/std/prelude.jlec</code>.</a></div><p>The <code>prelude</code> module is implicitly imported by all modules, meaning everything listed here is also available everywhere, in all Jalec code. It is treated specially by the compiler so its definitions are not namespaced.</p><h2>Types</h2><h3>Base types</h3><p>Use these to represent abstract data.</p><pre data-caption="jalec">type byte: 1
 type word[2]: byte
-</pre><h3>General-purpose integer types</h3><pre data-caption="cvm">type int: word
+</pre><h3>General-purpose integer types</h3><pre data-caption="jalec">type int: word
 type uint: word
-</pre><h3>Explicitly-sized integer types</h3><p>Use these when the exact range of the integer is especially relevant.</p><pre data-caption="cvm">type u8: byte
+</pre><h3>Explicitly-sized integer types</h3><p>Use these when the exact range of the integer is especially relevant.</p><pre data-caption="jalec">type u8: byte
 type i16: word
 type u16: word
 
@@ -252,59 +252,59 @@ type ptr: word
 type str: word
 type func: word
 type size-t: word
-</pre><h3>Structs</h3><h4> <code>float</code></h4><p>Floats in CVM are base-10. This means that the value of a float is given by the formula (where <i>m</i> is the mantissa, and <i>e</i> is the exponent):</p><pre data-caption="">m × 10ᵉ
-</pre><ul><li><code>float.mantissa</code> - always either 0 or has an absolute value within the range 1000..9999, giving floats 4 s.f. of precision.</li><li><code>float.exponent</code> - any signed value is allowed.</li></ul><p>For more details on the floating-point format itself, see the <code>float</code> module.</p><pre data-caption="cvm">struct float: (mantissa: int, exponent: int)
-</pre><h3>Enumerations</h3><h4> <code>exceptions</code></h4><p>Exceptions are rarely used outside of the built-in structured exception-handling system. A function that may raise an exception should be annotated with an <code>&lt;!exception-name&gt;</code> annotation for each possible exception. This includes functions that call other functions that may raise. If there are too many to list, then <code>&lt;!*&gt;</code> may be used instead.</p><ul><li><code>exceptions.success</code> - This is a sentinel exception, so it is never raised and is only used internally to indicate that nothing has been raised.</li></ul><pre data-caption="cvm">enum exceptions: (success, div-zero, root-neg, pow-neg,
+</pre><h3>Structs</h3><h4> <code>float</code></h4><p>Floats in Jalec are base-10. This means that the value of a float is given by the formula (where <i>m</i> is the mantissa, and <i>e</i> is the exponent):</p><pre data-caption="">m × 10ᵉ
+</pre><ul><li><code>float.mantissa</code> - always either 0 or has an absolute value within the range 1000..9999, giving floats 4 s.f. of precision.</li><li><code>float.exponent</code> - any signed value is allowed.</li></ul><p>For more details on the floating-point format itself, see the <code>float</code> module.</p><pre data-caption="jalec">struct float: (mantissa: int, exponent: int)
+</pre><h3>Enumerations</h3><h4> <code>exceptions</code></h4><p>Exceptions are rarely used outside of the built-in structured exception-handling system. A function that may raise an exception should be annotated with an <code>&lt;!exception-name&gt;</code> annotation for each possible exception. This includes functions that call other functions that may raise. If there are too many to list, then <code>&lt;!*&gt;</code> may be used instead.</p><ul><li><code>exceptions.success</code> - This is a sentinel exception, so it is never raised and is only used internally to indicate that nothing has been raised.</li></ul><pre data-caption="jalec">enum exceptions: (success, div-zero, root-neg, pow-neg,
                   not-implemented)
-</pre><h4> <code>locals</code></h4><p>This is an enum that has special treatment from the compiler; it is used by the local variable system to assign unique UIDs to every local variable in a program. If you use the local variable family of functions directly, then you should always register any UIDs that you use in this enum, so that the compiler can ensure that any UIDs it generates internally for local variables created with the <code>var</code> keyword will have fully unique UIDs.</p><ul><li><code>locals.sentinel</code> - used internally by the local variable functions themselves to track where individual frames begin.</li><li><code>locals.alloc</code> - the UID given to each allocation from the <code>alloc</code> function.</li><li><code>locals.stop</code> - a boolean variable created by the <code>times</code> and <code>range</code> functions, so that the <code>stop</code> function is able to tell the innermost instance to exit.</li></ul><pre data-caption="cvm">enum locals: (sentinel, alloc, stop)
-</pre><h3>Other types</h3><ul><li><code>char</code> - only for actual characters, not arbitrary bytes, like in C</li><li><code>bool</code> - may have any value between 0..255. 0 is <i>falsy</i>, and any other value is <i>truthy</i>.</li></ul><pre data-caption="cvm">type char: byte
+</pre><h4> <code>locals</code></h4><p>This is an enum that has special treatment from the compiler; it is used by the local variable system to assign unique UIDs to every local variable in a program. If you use the local variable family of functions directly, then you should always register any UIDs that you use in this enum, so that the compiler can ensure that any UIDs it generates internally for local variables created with the <code>var</code> keyword will have fully unique UIDs.</p><ul><li><code>locals.sentinel</code> - used internally by the local variable functions themselves to track where individual frames begin.</li><li><code>locals.alloc</code> - the UID given to each allocation from the <code>alloc</code> function.</li><li><code>locals.stop</code> - a boolean variable created by the <code>times</code> and <code>range</code> functions, so that the <code>stop</code> function is able to tell the innermost instance to exit.</li></ul><pre data-caption="jalec">enum locals: (sentinel, alloc, stop)
+</pre><h3>Other types</h3><ul><li><code>char</code> - only for actual characters, not arbitrary bytes, like in C</li><li><code>bool</code> - may have any value between 0..255. 0 is <i>falsy</i>, and any other value is <i>truthy</i>.</li></ul><pre data-caption="jalec">type char: byte
 type bool: byte
-</pre><h2>Constants</h2><p>Used to clearly represent a pointer that does not represent any valid data. Do not use 0 directly for this purpose, as it can be confusing.</p><pre data-caption="cvm">const nil = 0    &lt;ptr&gt;
-</pre><p>See the <code>bool</code> type.</p><pre data-caption="cvm">const true = 1   &lt;bool&gt;
+</pre><h2>Constants</h2><p>Used to clearly represent a pointer that does not represent any valid data. Do not use 0 directly for this purpose, as it can be confusing.</p><pre data-caption="jalec">const nil = 0    &lt;ptr&gt;
+</pre><p>See the <code>bool</code> type.</p><pre data-caption="jalec">const true = 1   &lt;bool&gt;
 const false = 0  &lt;bool&gt;
-</pre><h2>Functions</h2><p>Function definitions ending with a <code>*</code> are pseudo-instructions. The character is a signal to the compiler (and reader) and is not used at call-sites. Pseudo-instructions represent functions that may be implemented as primitive VM instructions in some implementations, so should not be taken to have a valid address. No other modules include pseudo-instructions, so they are exclusively documented here.</p><p>Note that if you chose to export a symbol table with CVMC, it will include the <code>*</code> in pseudo-instruction names.</p><h3>Higher-order functions</h3><p>Where functions are marked as having no return values, this is only true if the block that is executed also has no return values. The stack effect of the executed block is additive, so it may consume any extra stack values beneath the function&#x27;s arguments, and return extra stack values underneath the function&#x27;s return values.</p><pre data-caption="cvm">{:if-else* &lt;condition|bool| if-true|func| if-false|func| -- &gt; ...}
+</pre><h2>Functions</h2><p>Function definitions ending with a <code>*</code> are pseudo-instructions. The character is a signal to the compiler (and reader) and is not used at call-sites. Pseudo-instructions represent functions that may be implemented as primitive VM instructions in some implementations, so should not be taken to have a valid address. No other modules include pseudo-instructions, so they are exclusively documented here.</p><p>Note that if you chose to export a symbol table with <code>jalec</code>, it will include the <code>*</code> in pseudo-instruction names.</p><h3>Higher-order functions</h3><p>Where functions are marked as having no return values, this is only true if the block that is executed also has no return values. The stack effect of the executed block is additive, so it may consume any extra stack values beneath the function&#x27;s arguments, and return extra stack values underneath the function&#x27;s return values.</p><pre data-caption="jalec">{:if-else* &lt;condition|bool| if-true|func| if-false|func| -- &gt; ...}
 {:if* &lt;condition|bool| if-true|func| -- &gt; ...}
 {:unless* &lt;condition|bool| if-false|func| -- &gt; ...}
-</pre><pre data-caption="cvm">{:while* &lt;condition|func&lt; -- bool&gt;| body|func|&gt; ...}
+</pre><pre data-caption="jalec">{:while* &lt;condition|func&lt; -- bool&gt;| body|func|&gt; ...}
 {:do-while* &lt;body|func&lt; -- bool&gt;| -- &gt; ...&gt;
 {:forever* &lt;body|func| -- /&gt; ...&gt;
-</pre><p>These two functions are essentially CVM&#x27;s equivalent of the compound assignment operators in imperative languages. To increment a variable <i>x</i>, you could write <code>(put (inc (get x)) x)</code>, but <code>(do {inc} x)</code> is clearer, for example. Unlike most of these higher-order functions, <code>do</code> and <code>doc</code> are not tolerant of different stack effects. The operation that is passed in must have exactly the stack effect specified in the signatures below.</p><pre data-caption="cvm">{:do* &lt;op|func&lt;before|word| -- after|word|&gt;| v|*word|&gt; ...}
+</pre><p>These two functions are essentially Jalec&#x27;s equivalent of the compound assignment operators in imperative languages. To increment a variable <i>x</i>, you could write <code>(put (inc (get x)) x)</code>, but <code>(do {inc} x)</code> is clearer, for example. Unlike most of these higher-order functions, <code>do</code> and <code>doc</code> are not tolerant of different stack effects. The operation that is passed in must have exactly the stack effect specified in the signatures below.</p><pre data-caption="jalec">{:do* &lt;op|func&lt;before|word| -- after|word|&gt;| v|*word|&gt; ...}
 {:doc* &lt;op|func&lt;before|byte| -- after|byte|&gt;| v|*byte|&gt; ...}
-</pre><p>These two functions use exclusive endpoints. <code>range</code> uses an inclusive start and <code>times</code> implicitly starts at 0. The nillable index pointer is written at the start of each iteration, and its value is not restored at the end of the loop.</p><p>The <code>stop</code> function tells the innermost active <code>range</code> or <code>times</code> loop to finish at the end of the current iteration. It does not break immediately, and should not be used outside of a range or times loop (it will crash your program at runtime). After a loop, the index will contain the next index that would have been executed, if the loop was longer. So, in a <code>(range i 3 5)</code> loop, <code>i</code> will contain 5. If the loop instead stopped during the iteration where <code>i</code> contained 3, it will contain 4 after the loop returns.</p><pre data-caption="cvm">{:range &lt;index|*int/nil| start|int| end|int| block|func|&gt; -- &gt; ...}
+</pre><p>These two functions use exclusive endpoints. <code>range</code> uses an inclusive start and <code>times</code> implicitly starts at 0. The nillable index pointer is written at the start of each iteration, and its value is not restored at the end of the loop.</p><p>The <code>stop</code> function tells the innermost active <code>range</code> or <code>times</code> loop to finish at the end of the current iteration. It does not break immediately, and should not be used outside of a range or times loop (it will crash your program at runtime). After a loop, the index will contain the next index that would have been executed, if the loop was longer. So, in a <code>(range i 3 5)</code> loop, <code>i</code> will contain 5. If the loop instead stopped during the iteration where <code>i</code> contained 3, it will contain 4 after the loop returns.</p><pre data-caption="jalec">{:range &lt;index|*int/nil| start|int| end|int| block|func|&gt; -- &gt; ...}
 {:times &lt;index|*int/nil| end|int| block|func|&gt; -- &gt; ...}
 
 {:stop &lt; -- &gt; ...}
-</pre><p>The <code>bind</code> function partially applies arguments to a function, returning a new function that automatically pushes those arguments before calling the original function. The returned function is allocated on the heap, so should be freed with <code>heap.free</code>. The argument <i>n</i> should be the number of arguments that were passed, excluding <i>n</i> and <i>f</i>.</p><p>The returned (<i>bound</i>) function is a thin wrapper of the original, and does not make a copy. This means that, if the original becomes invalid, so will the bound function.</p><p>The bound arguments will be passed to the original function in the same order they are passed to <code>bind</code>. This means that the return value of <code>(bind 5 3 2 {sub})</code> will behave like <code>{(sub 5 3)}</code>. If you need to change the order of arguments, for instance to create a function that divides a number by a fixed constant, you can pass an anonymous function that rearranges the stack, so the return value of <code>(bind 5 1 {swap div})</code> will divide a number by 5. Without the swap, it would divide 5 by the argument.</p><pre data-caption="cvm">{:bind* &lt;[a b c ... * n]|word| n|int| f|func| -- f&#x27;|func| -- &gt; 
+</pre><p>The <code>bind</code> function partially applies arguments to a function, returning a new function that automatically pushes those arguments before calling the original function. The returned function is allocated on the heap, so should be freed with <code>heap.free</code>. The argument <i>n</i> should be the number of arguments that were passed, excluding <i>n</i> and <i>f</i>.</p><p>The returned (<i>bound</i>) function is a thin wrapper of the original, and does not make a copy. This means that, if the original becomes invalid, so will the bound function.</p><p>The bound arguments will be passed to the original function in the same order they are passed to <code>bind</code>. This means that the return value of <code>(bind 5 3 2 {sub})</code> will behave like <code>{(sub 5 3)}</code>. If you need to change the order of arguments, for instance to create a function that divides a number by a fixed constant, you can pass an anonymous function that rearranges the stack, so the return value of <code>(bind 5 1 {swap div})</code> will divide a number by 5. Without the swap, it would divide 5 by the argument.</p><pre data-caption="jalec">{:bind* &lt;[a b c ... * n]|word| n|int| f|func| -- f&#x27;|func| -- &gt; 
   require heap
   ...
 }
-</pre><h3>Exceptions</h3><p>Exceptions in CVM are more powerful than in C, because they use structured exception-handling, through higher-order functions. However, they are arguably less powerful than in languages like Python. This is because, as with the <code>times</code> and <code>range</code> loops, the body will NEVER return prematurely. If an exception is raised in the middle of a try block (referred to as a <i>protected</i> block from here on), this will be recorded and execution will continue normally. Any subsequent exceptions raised in the protected block will simply overwrite the first. Once execution reaches the end of the protected block, the function will check whether an exception was raised. If so, it will execute the catch block. If not, it will execute the else block. If that block itself raises an exception, it will propagate to an outer protected block and, if there is no outer protected block, <code>abort</code> will be called, which does immediately terminate execution. Exceptions within the protected block do not propagate to outer protected blocks.</p><p>The <code>raise</code> function raises a new exception, but <code>reraise</code> explicitly propagates the existing exception. Use <code>reraise</code> inside a catch block if you only want to selectively catch certain exceptions (a good habit to get into) while propagating others. It can be used in a protected block, but has no effect.</p><pre data-caption="cvm">{:try &lt;protected|func&lt;!*&gt;| catch|func| else|func| -- &gt; ...}
+</pre><h3>Exceptions</h3><p>Exceptions in Jalec are more powerful than in C, because they use structured exception-handling, through higher-order functions. However, they are arguably less powerful than in languages like Python. This is because, as with the <code>times</code> and <code>range</code> loops, the body will NEVER return prematurely. If an exception is raised in the middle of a try block (referred to as a <i>protected</i> block from here on), this will be recorded and execution will continue normally. Any subsequent exceptions raised in the protected block will simply overwrite the first. Once execution reaches the end of the protected block, the function will check whether an exception was raised. If so, it will execute the catch block. If not, it will execute the else block. If that block itself raises an exception, it will propagate to an outer protected block and, if there is no outer protected block, <code>abort</code> will be called, which does immediately terminate execution. Exceptions within the protected block do not propagate to outer protected blocks.</p><p>The <code>raise</code> function raises a new exception, but <code>reraise</code> explicitly propagates the existing exception. Use <code>reraise</code> inside a catch block if you only want to selectively catch certain exceptions (a good habit to get into) while propagating others. It can be used in a protected block, but has no effect.</p><pre data-caption="jalec">{:try &lt;protected|func&lt;!*&gt;| catch|func| else|func| -- &gt; ...}
 {:catch &lt;protected|func&lt;!*&gt;| if-raised|func| -- &gt; ...}
 {:ignore &lt;protected|func&lt;!*&gt;| -- &gt; ...}
 
 {:raise &lt;e|exception| -- &gt; ...}
 {:reraise &lt;e|exception| -- &gt; ...}
-</pre><p>These functions are for handling errors. <code>raised</code> is used to check if there is any exception currently active, allowing you to stop execution within a protected block after a potentially-raising function. <code>drop-exception</code> allows you to catch and remove an error within the protected block before it reaches the catch block.</p><pre data-caption="cvm">{:raised &lt; -- bool&gt; ...}
+</pre><p>These functions are for handling errors. <code>raised</code> is used to check if there is any exception currently active, allowing you to stop execution within a protected block after a potentially-raising function. <code>drop-exception</code> allows you to catch and remove an error within the protected block before it reaches the catch block.</p><pre data-caption="jalec">{:raised &lt; -- bool&gt; ...}
 {:exception-was &lt;e|exception| -- active-exception==e|bool|&gt; ...}
 {:drop-exception &lt; -- &gt; ...}
-</pre><h3>Debugging</h3><p><code>abort</code> is the most common pseudo-instruction to be overridden by VMs. This is because its software implementation&#x27;s behaviour is rather undesirable: it prints the string <code>&quot;ABORT: &quot;</code>, then the passed message and then simply enters an infinite loop. Most overrides (including CVMC&#x27;s) print the message, stack trace and then exit the program instead. Exiting the program from anywhere except the end of the <code>main</code> function is impossible without this instruction.</p><p><code>assert</code> conditionally executes abort, if the condition is falsy.</p><pre data-caption="cvm">{:abort* &lt;message|str| -- /?&gt; ...}
+</pre><h3>Debugging</h3><p><code>abort</code> is the most common pseudo-instruction to be overridden by VMs. This is because its software implementation&#x27;s behaviour is rather undesirable: it prints the string <code>&quot;ABORT: &quot;</code>, then the passed message and then simply enters an infinite loop. Most overrides (including <code>jalec</code>&#x27;s) print the message, stack trace and then exit the program instead. Exiting the program from anywhere except the end of the <code>main</code> function is impossible without this instruction.</p><p><code>assert</code> conditionally executes abort, if the condition is falsy.</p><pre data-caption="jalec">{:abort* &lt;message|str| -- /?&gt; ...}
 {:assert* &lt;condition|bool| message|str| -- /&gt; ...}
-</pre><p>The <code>break</code> function does <i>not</i> break from a loop. It creates a breakpoint which pauses execution when it is reached. The software implementation prints the string <code>&quot;BREAKPOINT HIT&quot;</code> and then waits for the return key. It is usually overridden by debuggers and instead offers functionality for single-stepping, continuing and possibly viewing execution state.</p><pre data-caption="cvm">{:break* &lt; -- /?&gt; ...}
-</pre><h3>Logical</h3><p>The inputs to these functions need not be precisely true or false, but the outputs always are.</p><pre data-caption="cvm">{:norm* &lt;a -- a!=0&gt; ...}
+</pre><p>The <code>break</code> function does <i>not</i> break from a loop. It creates a breakpoint which pauses execution when it is reached. The software implementation prints the string <code>&quot;BREAKPOINT HIT&quot;</code> and then waits for the return key. It is usually overridden by debuggers and instead offers functionality for single-stepping, continuing and possibly viewing execution state.</p><pre data-caption="jalec">{:break* &lt; -- /?&gt; ...}
+</pre><h3>Logical</h3><p>The inputs to these functions need not be precisely true or false, but the outputs always are.</p><pre data-caption="jalec">{:norm* &lt;a -- a!=0&gt; ...}
 {:not* &lt;a -- a==0&gt; ...}
 {:and* &lt;a b -- a &amp;&amp; b&gt; ...}
 {:or* &lt;a b -- a || b&gt; ...}
 {:xor* &lt;a b -- (a || b) &amp;&amp; !(a &amp;&amp; b)&gt; ...}
 {:nand* &lt;a b -- !(a &amp;&amp; b)&gt; ...}
 {:nor* &lt;a b -- !(a || b)&gt; ...}
-</pre><h3>Comparators</h3><p>These functions always return true or false.</p><pre data-caption="cvm">{:eq* &lt;a b -- a == b&gt; ...}
+</pre><h3>Comparators</h3><p>These functions always return true or false.</p><pre data-caption="jalec">{:eq* &lt;a b -- a == b&gt; ...}
 {:ne* &lt;a b -- a != b&gt; ...}
-</pre><p>These functions explicitly operate on signed integers.</p><pre data-caption="cvm">{:lt* &lt;a b -- a lt b&gt; ...}
+</pre><p>These functions explicitly operate on signed integers.</p><pre data-caption="jalec">{:lt* &lt;a b -- a lt b&gt; ...}
 {:le* &lt;a b -- a le b&gt; ...}
 {:gt* &lt;a b -- a gt b&gt; ...}
 {:ge* &lt;a b -- a ge b&gt; ...}
-</pre><p><code>ucmp</code> subtracts 32768 from both its inputs. This effectively shifts the range of values, and makes the above comparators work on unsigned values.</p><pre data-caption="cvm">{:ucmp* &lt;a b -- a&#x27; b&#x27;&gt; ...}
-</pre><h3>Memory</h3><pre data-caption="cvm">{:put* &lt;w|word| v|*word| -- &gt; ...}
+</pre><p><code>ucmp</code> subtracts 32768 from both its inputs. This effectively shifts the range of values, and makes the above comparators work on unsigned values.</p><pre data-caption="jalec">{:ucmp* &lt;a b -- a&#x27; b&#x27;&gt; ...}
+</pre><h3>Memory</h3><pre data-caption="jalec">{:put* &lt;w|word| v|*word| -- &gt; ...}
 {:get* &lt;v|*word| -- w|word|&gt; ...}
 
 {:store* &lt;w|byte| v|*byte| -- &gt; ...}
@@ -312,16 +312,16 @@ const false = 0  &lt;bool&gt;
 
 {:set* &lt;v|*bool| -- &gt; ...}
 {:unset* &lt;v|*bool| -- &gt; ...}
-</pre><p><code>at</code> is used for array indexing. Since it doesn&#x27;t require that elements are either 8-bit or 16-bit, it simply returns a pointer, which must be dereferenced separately.</p><pre data-caption="cvm">{:at* &lt;arr|ptr| width|size-t| i|int| -- item|ptr|&gt; ...}
+</pre><p><code>at</code> is used for array indexing. Since it doesn&#x27;t require that elements are either 8-bit or 16-bit, it simply returns a pointer, which must be dereferenced separately.</p><pre data-caption="jalec">{:at* &lt;arr|ptr| width|size-t| i|int| -- item|ptr|&gt; ...}
 {:memset* &lt;buf|ptr| s|size-t| c|byte| -- &gt; ...}
-</pre><h3>Stack helpers</h3><pre data-caption="cvm">{:dup* &lt;a -- a a&gt; ...}
+</pre><h3>Stack helpers</h3><pre data-caption="jalec">{:dup* &lt;a -- a a&gt; ...}
 {:drop* &lt;a -- &gt; ...}
 {:rot* &lt;a b c -- b c a&gt; ...}
 {:swap* &lt;a b -- b a&gt; ...}
 {:over* &lt;a b -- a b a&gt; ...}
 {:nip* &lt;a b -- b&gt; ...}
 {:tuck* &lt;a b -- b a b&gt; ...}
-</pre><h3>Arithmetic</h3><pre data-caption="cvm">{:inc* &lt;n -- n+1&gt; ...}
+</pre><h3>Arithmetic</h3><pre data-caption="jalec">{:inc* &lt;n -- n+1&gt; ...}
 {:dec* &lt;n -- n-1&gt; ...}
 
 {:add* &lt;a b -- a+b&gt; ...}
@@ -332,26 +332,26 @@ const false = 0  &lt;bool&gt;
 {:pow* &lt;b e -- p&gt; &lt;!pow-neg&gt; ...}
 {:sqrt* &lt;n -- n&#x27;&gt;  &lt;!root-neg&gt;...}
 {:nroot* &lt;n b -- n&#x27;&gt; &lt;!root-neg&gt; &lt;!pow-neg&gt; ...}
-</pre><div><a href="https://en.wikipedia.org/wiki/Euclidean_division">The modulo functions use Euclidean modulo.</a></div><pre data-caption="cvm">{:mod* &lt;a|int| b|int| -- a%b|int|&gt; &lt;!div-zero&gt; ...}
+</pre><div><a href="https://en.wikipedia.org/wiki/Euclidean_division">The modulo functions use Euclidean modulo.</a></div><pre data-caption="jalec">{:mod* &lt;a|int| b|int| -- a%b|int|&gt; &lt;!div-zero&gt; ...}
 {:umod* &lt;a|uint| b|uint| -- a%b|uint|&gt; &lt;!div-zero&gt; ...}
 
 {:div-mod*  &lt;a|int| b|int| -- a/b|int| a%b|int|&gt; &lt;!div-zero&gt; ...}
 {:udiv-mod* &lt;a|uint| b|uint| -- a/b|uint| a%b|uint|&gt; &lt;!div-zero&gt; ...}
-</pre><p>The <code>min</code> and <code>max</code> functions expect signed integers, but you can use <code>ucmp</code> first, to handle unsigned integers. The result will then be meaningless, but you can subtract 32768 from it to retrieve the correct unsigned result.</p><pre data-caption="cvm">{:min* &lt;a|int| b|int| -- c|int|&gt; ...}
+</pre><p>The <code>min</code> and <code>max</code> functions expect signed integers, but you can use <code>ucmp</code> first, to handle unsigned integers. The result will then be meaningless, but you can subtract 32768 from it to retrieve the correct unsigned result.</p><pre data-caption="jalec">{:min* &lt;a|int| b|int| -- c|int|&gt; ...}
 {:max* &lt;a|int| b|int| -- c|int|&gt; ...}
-</pre><p>The following functions are used to manipulate the sign of a number, so they don&#x27;t make sense to use on unsigned numbers. As such, there are no unsigned equivalents, and <code>ucmp</code> cannot be used either.</p><pre data-caption="cvm">{:neg* &lt;a -- -a&gt; ...}
+</pre><p>The following functions are used to manipulate the sign of a number, so they don&#x27;t make sense to use on unsigned numbers. As such, there are no unsigned equivalents, and <code>ucmp</code> cannot be used either.</p><pre data-caption="jalec">{:neg* &lt;a -- -a&gt; ...}
 {:abs* &lt;a -- a&#x27;&gt; ...}
-</pre><p>These functions either accept or return <i>sign</i> values. A sign is either 1 for positive numbers, -1 for negative numbers and 0 for zero.</p><pre data-caption="cvm">{:sgn* &lt;n -- n|sign|&gt; ...}
+</pre><p>These functions either accept or return <i>sign</i> values. A sign is either 1 for positive numbers, -1 for negative numbers and 0 for zero.</p><pre data-caption="jalec">{:sgn* &lt;n -- n|sign|&gt; ...}
 {:set-sgn* &lt;a s|sign| -- a&#x27;&gt; ...}
-</pre><h3>Local variable suite</h3><p>These functions are primarily used internally by the compiler to allocate local variables (variables created with <code>var</code> inside of a function, without the <code>static</code> specifier). However, they can also be used directly if more control is needed.</p><p>For instance, the <code>stop</code> function needs to access a local variable that is inside the <code>range</code> function&#x27;s frame. Since it cannot access <code>range</code>&#x27;s lexical scope, it is impossible to reference this variable using regular <code>var</code> syntax. Instead, <code>range</code> explicitly reserves a UID in the <code>locals</code> enum, which <code>stop</code> references directly.</p><p>These functions operate on a stack (the <i>locals stack</i>), separate to the return address stack, meaning you can allocate frames here, independent of the lifetime of specific functions. This stack is allocated in normal memory, within the machine definition&#x27;s <code>data</code> region. Its size is controlled by the machine definition&#x27;s <code>locals</code> field. The builtin definitions use these sizes:</p><ul><li><code>sim</code> (the default machine target): 8KiB</li><li><code>s6</code> (the Ozpex S6): 1KiB</li></ul><p><code>push-local</code> creates a new local at the top of the stack with a given size and UID. If allocating the given size would overflow the locals stack, this function will call <code>abort</code>, so it will not return or raise an exception.</p><pre data-caption="cvm">{:push-local* &lt;uid size -- ?/&gt; ...}
-</pre><p><code>ref-local</code> returns a pointer to the most recently allocated local variable with a given UID, and calls <code>abort</code> if a local with that UID does not exist anywhere on the locals stack. It pays no attention to the special <code>locals.sentinel</code> UID, so it may return variables that are not in the top frame.</p><pre data-caption="cvm">{:ref-local* &lt;uid -- ptr ?/&gt; ...}
-</pre><p><code>push-frame</code> creates a new local variable with a reserved UID, <code>locals.sentinel</code>. Since it uses <code>push-local</code> internally, it may not return if the space on the locals stack is exhausted. <code>drop-frame</code> pops all locals off the stack up to and including the most recently allocated one with the UID <code>locals.sentinel</code>. If there are no locals on the stack with that UID, then <i>all</i> locals are popped.</p><pre data-caption="cvm">{:push-frame* &lt; -- ?/&gt; ...}
+</pre><h3>Local variable suite</h3><p>These functions are primarily used internally by the compiler to allocate local variables (variables created with <code>var</code> inside of a function, without the <code>static</code> specifier). However, they can also be used directly if more control is needed.</p><p>For instance, the <code>stop</code> function needs to access a local variable that is inside the <code>range</code> function&#x27;s frame. Since it cannot access <code>range</code>&#x27;s lexical scope, it is impossible to reference this variable using regular <code>var</code> syntax. Instead, <code>range</code> explicitly reserves a UID in the <code>locals</code> enum, which <code>stop</code> references directly.</p><p>These functions operate on a stack (the <i>locals stack</i>), separate to the return address stack, meaning you can allocate frames here, independent of the lifetime of specific functions. This stack is allocated in normal memory, within the machine definition&#x27;s <code>data</code> region. Its size is controlled by the machine definition&#x27;s <code>locals</code> field. The builtin definitions use these sizes:</p><ul><li><code>sim</code> (the default machine target): 8KiB</li><li><code>s6</code> (the Ozpex S6): 1KiB</li></ul><p><code>push-local</code> creates a new local at the top of the stack with a given size and UID. If allocating the given size would overflow the locals stack, this function will call <code>abort</code>, so it will not return or raise an exception.</p><pre data-caption="jalec">{:push-local* &lt;uid size -- ?/&gt; ...}
+</pre><p><code>ref-local</code> returns a pointer to the most recently allocated local variable with a given UID, and calls <code>abort</code> if a local with that UID does not exist anywhere on the locals stack. It pays no attention to the special <code>locals.sentinel</code> UID, so it may return variables that are not in the top frame.</p><pre data-caption="jalec">{:ref-local* &lt;uid -- ptr ?/&gt; ...}
+</pre><p><code>push-frame</code> creates a new local variable with a reserved UID, <code>locals.sentinel</code>. Since it uses <code>push-local</code> internally, it may not return if the space on the locals stack is exhausted. <code>drop-frame</code> pops all locals off the stack up to and including the most recently allocated one with the UID <code>locals.sentinel</code>. If there are no locals on the stack with that UID, then <i>all</i> locals are popped.</p><pre data-caption="jalec">{:push-frame* &lt; -- ?/&gt; ...}
 {:drop-frame* &lt; -- &gt; ...}
-</pre><p><code>alloc</code> creates a new local variable with the reserved UID <code>locals.alloc</code>, and immediately returns its pointer. It will not return if the locals stack is exhausted.</p><pre data-caption="cvm">{:alloc* &lt;size -- ptr ?/&gt; ...}
-</pre><h4> Compiler usage</h4><p>The compiler uses these functions internally, and it is useful to know how to prevent mistakes.</p><p>When a function includes local variables (<code>var</code> without the <code>static</code> specifier), a call to <code>push-frame</code> is automatically inserted at the start of the function, and <code>drop-frame</code> is inserted at the end. Since execution within a block is always sequential in CVM and there are no early returns, this ties the frame&#x27;s lifetime to the function&#x27;s. This means that you cannot create a function that allocates in the locals parent function&#x27;s frame and use compiler-supported locals at the same time; either use static locals, or manage your function&#x27;s locals manually.</p><p>For each local in a function, a call to <code>push-local</code> with its size and UID (how these are allocated is explained below) is inserted at the start of the function, immediately after its <code>push-frame</code> call. How these calls are ordered is unspecified (and inconsequential). This means that you can reference locals before their declarations.</p><p>The UIDs for local variables are globally unique across a program and are allocated sequentially in the order they are encountered in the source. These UIDs are allocated starting one past the highest UID in the <code>locals</code> enum, but are not used to extend the enum itself. This means that the length of the <code>locals</code> enum (the <code>$locals</code> field in the symbol table) will not include compiler-supported locals.</p><p>The symbol table uses each global and static variable&#x27;s field for its address, but it uses that field for local variables&#x27; UIDs (since their addresses cannot be known at compile time).</p>
+</pre><p><code>alloc</code> creates a new local variable with the reserved UID <code>locals.alloc</code>, and immediately returns its pointer. It will not return if the locals stack is exhausted.</p><pre data-caption="jalec">{:alloc* &lt;size -- ptr ?/&gt; ...}
+</pre><h4> Compiler usage</h4><p>The compiler uses these functions internally, and it is useful to know how to prevent mistakes.</p><p>When a function includes local variables (<code>var</code> without the <code>static</code> specifier), a call to <code>push-frame</code> is automatically inserted at the start of the function, and <code>drop-frame</code> is inserted at the end. Since execution within a block is always sequential in Jalec and there are no early returns, this ties the frame&#x27;s lifetime to the function&#x27;s. This means that you cannot create a function that allocates in the locals parent function&#x27;s frame and use compiler-supported locals at the same time; either use static locals, or manage your function&#x27;s locals manually.</p><p>For each local in a function, a call to <code>push-local</code> with its size and UID (how these are allocated is explained below) is inserted at the start of the function, immediately after its <code>push-frame</code> call. How these calls are ordered is unspecified (and inconsequential). This means that you can reference locals before their declarations.</p><p>The UIDs for local variables are globally unique across a program and are allocated sequentially in the order they are encountered in the source. These UIDs are allocated starting one past the highest UID in the <code>locals</code> enum, but are not used to extend the enum itself. This means that the length of the <code>locals</code> enum (the <code>$locals</code> field in the symbol table) will not include compiler-supported locals.</p><p>The symbol table uses each global and static variable&#x27;s field for its address, but it uses that field for local variables&#x27; UIDs (since their addresses cannot be known at compile time).</p>
 
         <center>
-          <small>Last modified at 22:46 on 26 December 2026</small>
+          <small>Last modified at 14:46 on 27 December 2026</small>
         </center>
     </article>
 
@@ -461,16 +461,16 @@ const false = 0  &lt;bool&gt;
 
 
         const groups = {
-            cvm_loop: `while do-while forever range times stop`,
-            cvm_if: `if unless if-else try catch raise reraise ignore`,
-            cvm_keyword: `width size len var const enum extend struct type static import require include as get put load store at set unset do doc break abort assert exception exceptions.nameof drop-exception raised exception-was exception-name push-frame drop-frame push-local ref-local bind call icall`,
-            cvm_builtin: `neg abs sgn set-sgn add sub inc dec mul div-mod div mod udiv-mod udiv umod pow sqrt nroot memset bit.shl bit.shr bit.not bit.wise bit.and bit.nand bit.or bit.nor bit.xor gt lt ge le eq ne ucmp min max clamp norm not and nand or nor xor dup drop swap over rot nip tuck alloc io.putc io.puti io.putu io.puts io.putl io.putb io.putf io.gets io.getc io.geti io.getf str.len str.end str.cpy str.cmp is.digit is.lower is.upper is.alpha is.alnum is.space heap.alloc heap.free time.ticks time.begin time.check rand.seed rand.next rand.state float.neg float.mul float.div float.add float.sub float.put float.repr float.from-int`,
-            cvm_type: `byte char bool i8 u8 word int uint i16 u16 ptr func str exceptions locals size-t float`,
-            cvm_enum: `exceptions.success exceptions.div-zero exceptions.root-neg exceptions.pow-neg exceptions.not-implemented exceptions.no-mem exceptions.invalid-float locals.sentinel locals.alloc locals.stop`,
-            cvm_std_module: `float heap time rand bit str io is`,
-            cvm_constant: `float.pi float.e`,
-            cvm_bool: `true false`,
-            cvm_null: `nil`,
+            jalec_loop: `while do-while forever range times stop`,
+            jalec_if: `if unless if-else try catch raise reraise ignore`,
+            jalec_keyword: `width size len var const enum extend struct type static import require include as get put load store at set unset do doc break abort assert exception exceptions.nameof drop-exception raised exception-was exception-name push-frame drop-frame push-local ref-local bind call icall`,
+            jalec_builtin: `neg abs sgn set-sgn add sub inc dec mul div-mod div mod udiv-mod udiv umod pow sqrt nroot memset bit.shl bit.shr bit.not bit.wise bit.and bit.nand bit.or bit.nor bit.xor gt lt ge le eq ne ucmp min max clamp norm not and nand or nor xor dup drop swap over rot nip tuck alloc io.putc io.puti io.putu io.puts io.putl io.putb io.putf io.gets io.getc io.geti io.getf str.len str.end str.cpy str.cmp is.digit is.lower is.upper is.alpha is.alnum is.space heap.alloc heap.free time.ticks time.begin time.check rand.seed rand.next rand.state float.neg float.mul float.div float.add float.sub float.put float.repr float.from-int`,
+            jalec_type: `byte char bool i8 u8 word int uint i16 u16 ptr func str exceptions locals size-t float`,
+            jalec_enum: `exceptions.success exceptions.div-zero exceptions.root-neg exceptions.pow-neg exceptions.not-implemented exceptions.small-buf exceptions.no-mem exceptions.invalid-float locals.sentinel locals.alloc locals.stop`,
+            jalec_std_module: `float heap time rand bit str io is`,
+            jalec_constant: `float.pi float.e`,
+            jalec_bool: `true false`,
+            jalec_null: `nil`,
           };
 
           function tokenMode(scope, words) {
@@ -487,7 +487,7 @@ const false = 0  &lt;bool&gt;
             };
           }
 
-          hljs.registerLanguage("cvm", (hljs) => ({
+          hljs.registerLanguage("jalec", (hljs) => ({
             contains: [
               hljs.COMMENT("--", "$"),
               { scope: "comment", begin: /</, end: />/ },
@@ -506,23 +506,23 @@ const false = 0  &lt;bool&gt;
               { scope: "number", match: /\b-?\d+(?:\.\d+)?\b/ },
               { scope: "title.function", match: /(?<=\{:)[a-zA-Z0-9_.-]+/ },
               { scope: "invalid", match: /__[a-zA-Z0-9_-]*/ },
-              tokenMode("keyword", groups.cvm_loop),
-              tokenMode("keyword", groups.cvm_if),
-              tokenMode("keyword", groups.cvm_keyword),
-              tokenMode("built_in", groups.cvm_builtin),
-              tokenMode("type", groups.cvm_type),
-              tokenMode("type", groups.cvm_std_module),
-              tokenMode("constant", groups.cvm_enum),
-              tokenMode("constant", groups.cvm_constant),
-              tokenMode("literal", groups.cvm_bool),
-              tokenMode("constant", groups.cvm_null),
+              tokenMode("keyword", groups.jalec_loop),
+              tokenMode("keyword", groups.jalec_if),
+              tokenMode("keyword", groups.jalec_keyword),
+              tokenMode("built_in", groups.jalec_builtin),
+              tokenMode("type", groups.jalec_type),
+              tokenMode("type", groups.jalec_std_module),
+              tokenMode("constant", groups.jalec_enum),
+              tokenMode("constant", groups.jalec_constant),
+              tokenMode("literal", groups.jalec_bool),
+              tokenMode("constant", groups.jalec_null),
             ],
           }));
 
           document
-            .querySelectorAll('pre[data-caption="cvm"]')
+            .querySelectorAll('pre[data-caption="jalec"]')
             .forEach((pre) => {
-              pre.classList.add("language-cvm");
+              pre.classList.add("language-jalec");
               hljs.highlightElement(pre);
             });
 

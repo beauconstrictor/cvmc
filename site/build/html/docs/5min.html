@@ -5,7 +5,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CVM in 5 minutes @ CVM</title>
+    <title>Jalec in 5 minutes @ Jalec</title>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
 
@@ -181,7 +181,7 @@
           top: 100px;
         }
 
-        pre[data-caption="cvm"] {
+        pre[data-caption="jalec"] {
           padding: 20px;
           border-radius: 4px;
         }
@@ -235,12 +235,12 @@
   <body class="js-disabled">
     <header>
         <div class="header-content">
-            <a href="/">CVM</a>
+            <a href="/">Jalec</a>
         </div>
     </header>
 
     <article>
-        <h1>CVM in 5 minutes</h1><p>CVM is a low-level systems programming language defined by low-cost higher-level features, without sacrificing transparency.</p><pre data-caption="cvm">--        --
+        <h1>Jalec in 5 minutes</h1><p>Jalec is a low-level systems programming language defined by low-cost higher-level features, without sacrificing transparency.</p><pre data-caption="jalec">--        --
 -- basics --
 --        --
 
@@ -323,8 +323,8 @@ struct person: (
 -- modules --
 --         --
 
--- cvm files are referred to as &#x27;modules&#x27;. to import the contents of
--- another module into your own:
+-- jalec files are referred to as &#x27;modules&#x27;, and use the &#x27;.jlec&#x27;
+-- extension. to import the contents of another module into your own:
 
 -- import module-name
 
@@ -334,8 +334,8 @@ struct person: (
 
 -- module-name.double
 
--- module names do not need to include the &#x27;.cvm&#x27; file extension.
--- there are some modules that are built-in to cvm, which contain
+-- module names do not need to include the &#x27;.jlec&#x27; file extension.
+-- there are some modules that are built-in to lec, which contain
 -- essential functionality that is commonly used across all kinds of
 -- programs, like this one:
 
@@ -371,7 +371,7 @@ import io -- (this module lets your program output data, and read
   -- the stack --
   --           --
   
-  -- the stack is fundamental to cvm code. whenever you write a
+  -- the stack is fundamental to jalec code. whenever you write a
   -- value, like 5, &quot;hello&quot;, or 2.5, it is &#x27;pushed&#x27; to the stack.
 
   -- think of the stack like a stack of plates. you can add things
@@ -453,9 +453,9 @@ import io -- (this module lets your program output data, and read
   -- memory access --
   --               --
 
-  -- memory access in CVM is always explicit, through functions.
+  -- memory access in Jalec is always explicit, through functions.
   -- this means that you can&#x27;t get the value in a variable simply by
-  -- typing its name. in CVM, you can think of variables as functions
+  -- typing its name. in Jalec, you can think of variables as functions
   -- that push an address. to read from that address, use the load
   -- function, and to write a byte into that address, use the store
   -- function:
@@ -488,7 +488,7 @@ import io -- (this module lets your program output data, and read
   -- control flow --
   --              --
 
-  -- CVM uses higher-order control flow, which means if statements
+  -- Jalec uses higher-order control flow, which means if statements
   -- and loops are actually functions, which accept other functions
   -- as arguments. to create a function without giving it a name,
   -- simply wrap its contents in curly braces. the function will then
@@ -614,10 +614,10 @@ import io -- (this module lets your program output data, and read
   -- is because types are actually just structs, with a single
   -- member, called &#x27;type&#x27;.
 }
-</pre><p>CVM has several powerful features which make it unique at its level of abstraction:</p><ul><li>Higher-order functions</li><li>Partial application</li><li>Custom control-flow</li><li>Extensible enums</li><li>Direct call-stack access</li></ul><div><a href="index.html">For more details on these features, read the full documentation</a></div><div><a href="https://github.com/beauconstrictor/cvmc/blob/main/src/std/prelude.cvm">For an example of how expressive CVM can be, see the prelude, which implements much of what makes CVM special, in CVM itself.</a></div>
+</pre><p>Jalec has several powerful features which make it unique at its level of abstraction:</p><ul><li>Higher-order functions</li><li>Partial application</li><li>Custom control-flow</li><li>Extensible enums</li><li>Direct call-stack access</li></ul><div><a href="index.html">For more details on these features, read the full documentation</a></div><div><a href="https://github.com/beauconstrictor/jalec/blob/main/src/std/prelude.jlec">For an example of how expressive Jalec can be, see the prelude, which implements much of what makes Jalec special, in Jalec itself.</a></div>
 
         <center>
-          <small>Last modified at 18:05 on 25 December 2026</small>
+          <small>Last modified at 14:44 on 27 December 2026</small>
         </center>
     </article>
 
@@ -727,16 +727,16 @@ import io -- (this module lets your program output data, and read
 
 
         const groups = {
-            cvm_loop: `while do-while forever range times stop`,
-            cvm_if: `if unless if-else try catch raise reraise ignore`,
-            cvm_keyword: `width size len var const enum extend struct type static import require include as get put load store at set unset do doc break abort assert exception exceptions.nameof drop-exception raised exception-was exception-name push-frame drop-frame push-local ref-local bind call icall`,
-            cvm_builtin: `neg abs sgn set-sgn add sub inc dec mul div-mod div mod udiv-mod udiv umod pow sqrt nroot memset bit.shl bit.shr bit.not bit.wise bit.and bit.nand bit.or bit.nor bit.xor gt lt ge le eq ne ucmp min max clamp norm not and nand or nor xor dup drop swap over rot nip tuck alloc io.putc io.puti io.putu io.puts io.putl io.putb io.putf io.gets io.getc io.geti io.getf str.len str.end str.cpy str.cmp is.digit is.lower is.upper is.alpha is.alnum is.space heap.alloc heap.free time.ticks time.begin time.check rand.seed rand.next rand.state float.neg float.mul float.div float.add float.sub float.put float.repr float.from-int`,
-            cvm_type: `byte char bool i8 u8 word int uint i16 u16 ptr func str exceptions locals size-t float`,
-            cvm_enum: `exceptions.success exceptions.div-zero exceptions.root-neg exceptions.pow-neg exceptions.not-implemented exceptions.no-mem exceptions.invalid-float locals.sentinel locals.alloc locals.stop`,
-            cvm_std_module: `float heap time rand bit str io is`,
-            cvm_constant: `float.pi float.e`,
-            cvm_bool: `true false`,
-            cvm_null: `nil`,
+            jalec_loop: `while do-while forever range times stop`,
+            jalec_if: `if unless if-else try catch raise reraise ignore`,
+            jalec_keyword: `width size len var const enum extend struct type static import require include as get put load store at set unset do doc break abort assert exception exceptions.nameof drop-exception raised exception-was exception-name push-frame drop-frame push-local ref-local bind call icall`,
+            jalec_builtin: `neg abs sgn set-sgn add sub inc dec mul div-mod div mod udiv-mod udiv umod pow sqrt nroot memset bit.shl bit.shr bit.not bit.wise bit.and bit.nand bit.or bit.nor bit.xor gt lt ge le eq ne ucmp min max clamp norm not and nand or nor xor dup drop swap over rot nip tuck alloc io.putc io.puti io.putu io.puts io.putl io.putb io.putf io.gets io.getc io.geti io.getf str.len str.end str.cpy str.cmp is.digit is.lower is.upper is.alpha is.alnum is.space heap.alloc heap.free time.ticks time.begin time.check rand.seed rand.next rand.state float.neg float.mul float.div float.add float.sub float.put float.repr float.from-int`,
+            jalec_type: `byte char bool i8 u8 word int uint i16 u16 ptr func str exceptions locals size-t float`,
+            jalec_enum: `exceptions.success exceptions.div-zero exceptions.root-neg exceptions.pow-neg exceptions.not-implemented exceptions.small-buf exceptions.no-mem exceptions.invalid-float locals.sentinel locals.alloc locals.stop`,
+            jalec_std_module: `float heap time rand bit str io is`,
+            jalec_constant: `float.pi float.e`,
+            jalec_bool: `true false`,
+            jalec_null: `nil`,
           };
 
           function tokenMode(scope, words) {
@@ -753,7 +753,7 @@ import io -- (this module lets your program output data, and read
             };
           }
 
-          hljs.registerLanguage("cvm", (hljs) => ({
+          hljs.registerLanguage("jalec", (hljs) => ({
             contains: [
               hljs.COMMENT("--", "$"),
               { scope: "comment", begin: /</, end: />/ },
@@ -772,23 +772,23 @@ import io -- (this module lets your program output data, and read
               { scope: "number", match: /\b-?\d+(?:\.\d+)?\b/ },
               { scope: "title.function", match: /(?<=\{:)[a-zA-Z0-9_.-]+/ },
               { scope: "invalid", match: /__[a-zA-Z0-9_-]*/ },
-              tokenMode("keyword", groups.cvm_loop),
-              tokenMode("keyword", groups.cvm_if),
-              tokenMode("keyword", groups.cvm_keyword),
-              tokenMode("built_in", groups.cvm_builtin),
-              tokenMode("type", groups.cvm_type),
-              tokenMode("type", groups.cvm_std_module),
-              tokenMode("constant", groups.cvm_enum),
-              tokenMode("constant", groups.cvm_constant),
-              tokenMode("literal", groups.cvm_bool),
-              tokenMode("constant", groups.cvm_null),
+              tokenMode("keyword", groups.jalec_loop),
+              tokenMode("keyword", groups.jalec_if),
+              tokenMode("keyword", groups.jalec_keyword),
+              tokenMode("built_in", groups.jalec_builtin),
+              tokenMode("type", groups.jalec_type),
+              tokenMode("type", groups.jalec_std_module),
+              tokenMode("constant", groups.jalec_enum),
+              tokenMode("constant", groups.jalec_constant),
+              tokenMode("literal", groups.jalec_bool),
+              tokenMode("constant", groups.jalec_null),
             ],
           }));
 
           document
-            .querySelectorAll('pre[data-caption="cvm"]')
+            .querySelectorAll('pre[data-caption="jalec"]')
             .forEach((pre) => {
-              pre.classList.add("language-cvm");
+              pre.classList.add("language-jalec");
               hljs.highlightElement(pre);
             });
 

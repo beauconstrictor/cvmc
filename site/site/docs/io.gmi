@@ -1,6 +1,6 @@
 # `io`
 
-=> https://github.com/beauconstrictor/cvmc/blob/main/src/std/io.cvm This module is implemented in `/src/std/io.cvm`.
+=> https://github.com/beauconstrictor/jalec/blob/main/src/std/io.jlec This module is implemented in `/src/std/io.jlec`.
 
 ## Functions
 
@@ -8,7 +8,7 @@
 
 These write to the serial output. On a modern machine, that is usually `stdout`. `puts` prints the string exactly, without a trailing newline.
 
-```cvm
+```jalec
 {:putc <c|char| -- > ...}
 {:puts <s|str| -- > ...}
 {:putb <b|bool| -- > (if-else {(puts "true")} {(puts "false")})}
@@ -23,15 +23,15 @@ These write to the serial output. On a modern machine, that is usually `stdout`.
 
 ### Input
 
-`gets` reads a single line of input from the serial input. On a modern machine, that is usually `stdin`. It accepts a buffer of _n_ chars and a size that should be equal to _n_. It will read at most _n-1_ chars and will null-terminate the resulting string, which will _not_ contain any newline characters. More specific details are platform-specific. For example, the CVMC simulator uses `fgets` under the hood, which has its own semantics (it stops reading on EOF, a concept that does not even exist on some platforms). The size passed to `gets` should not be zero. How this function handles input longer than the buffer is platform-specific.
+`gets` reads a single line of input from the serial input. On a modern machine, that is usually `stdin`. It accepts a buffer of _n_ chars and a size that should be equal to _n_. It will read at most _n-1_ chars and will null-terminate the resulting string, which will _not_ contain any newline characters. More specific details are platform-specific. For example, the `jalec` simulator uses `fgets` under the hood, which has its own semantics (it stops reading on EOF, a concept that does not even exist on some platforms). The size passed to `gets` should not be zero. How this function handles input longer than the buffer is platform-specific.
 
-```cvm
+```jalec
 {:gets <buf|*char..| size|size-t| -- > ...}
 ```
 
 The following functions do not read from serial input. Instead, they accept a string and parse some single item from it. This means that they will read some item from the string and return a pointer, which will point to the same buffer in memory but advanced by some amount of characters. That amount may be zero if the string did not begin with the relevant item, meaning they will return the passed string exactly, and the returned item will be meaningless. If the string contains anything _after_ the parsed item, the returned pointer will begin on the first character after the item. These functions will never advance past a string's null-terminator.
 
-```cvm
+```jalec
 {:geti <s|str| -- after|str| i|int|> ...}
 
 {:getf <s|str| f|*float| -- after|str|>
@@ -42,6 +42,6 @@ The following functions do not read from serial input. Instead, they accept a st
 
 `getc` is slightly different to the above parsing functions. It may advance past the null-terminator, if the passed string is already zero-length, and in no case will it return the original pointer - it always advances by exactly one character.
 
-```cvm
+```jalec
 {:getc <s|str| -- after|str| c|char|> ...}
 ```

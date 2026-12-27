@@ -178,7 +178,7 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
   #define THROW(msg) \
         do { \
           const char *err_msg = arena_sprintf(arena, \
-              "   %sat%s '%s%.*s%s'\n\n%s%scvmc: %s%s in '%s%.*s%s'", \
+              "   %sat%s '%s%.*s%s'\n\n%s%sjalec: %s%s in '%s%.*s%s'", \
               cols.dim, cols.reset, cols.yellow, (int)name_len, name, \
               cols.reset, cols.red, cols.bold, cols.reset, msg, \
               cols.yellow, (int)name_len, name, cols.reset)+1; \
@@ -557,7 +557,7 @@ bool simulate(Arena *arena, const char *s, Symbols *syms,
   long sentinel;
   if (!lookup_symbol("locals.sentinel", sizeof("locals.sentinel")-1,
         vars, &sentinel))
-    cli_error("locals.sentinel is undefined", "cvmc");
+    cli_error("locals.sentinel is undefined", "jalec");
 
   while (*s) {
     char c = *s++;
@@ -587,7 +587,7 @@ bool simulate(Arena *arena, const char *s, Symbols *syms,
   if (dstack.head > 0) {
     Colours cols = get_colours();
     fprintf(stderr,
-        "%s%scvmc: %s%zu values remained on stack at program exit\n",
+        "%s%sjalec: %s%zu values remained on stack at program exit\n",
         cols.red, cols.bold, cols.reset, dstack.head);
     return false;
   }

@@ -5,7 +5,7 @@ import io
 -- this declares a function, called main. the main function is
 -- automatically executed when your program starts.
 {:main
-  (io.puts "cvmc/demos - PRNG
+  (io.puts "jalec/demos - PRNG
 you have 5 attempts to guess a random number between 1 and 10.
 
 ")

@@ -1521,9 +1521,9 @@ char *read_module(Arena *arena, const char *name, const char *from) {
 
   #define CONCAT3(a, b, c) a##b##c
   #define STD_MODULE(module) \
-      if (!is_std && strcmp(name, #module ".cvm") == 0) { \
-        buf = (char *)CONCAT3(src_std_, module, _cvm); \
-        len = CONCAT3(src_std_, module, _cvm_len); \
+      if (!is_std && strcmp(name, #module ".jlec") == 0) { \
+        buf = (char *)CONCAT3(src_std_, module, _jlec); \
+        len = CONCAT3(src_std_, module, _jlec_len); \
         is_std = true; \
       }
 
@@ -1543,6 +1543,7 @@ char *read_module(Arena *arena, const char *name, const char *from) {
     // TODO: return an error somehow
     memcpy(source, buf, len);
     source[len] = '\0';
+
     return source;
   }
 
@@ -1722,7 +1723,7 @@ bool import(Arena *arena, Tokens *toks, Symbols *imported,
   char *path = arena_alloc(arena, PATH_MAX);
   if (path == NULL) return false;
   Tokens new_toks = {0};
-  size_t path_len = snprintf(path, PATH_MAX, "%.*s.cvm",
+  size_t path_len = snprintf(path, PATH_MAX, "%.*s.jlec",
       (int)len, name);
   if (path_len >= PATH_MAX) return false;
 
@@ -1870,7 +1871,7 @@ bool deimport(Arena *arena, Tokens *toks, Error *error) {
                 module = p + 1;
         }
         int len = strlen(module);
-        if (len >= 4 && memcmp(tok.location.path + len - 4, ".cvm", 4) == 0)
+        if (len >= 4 && memcmp(tok.location.path + len - 4, ".jal", 4) == 0)
             len -= 4;
 
         snprintf(buf, sizeof(buf),

@@ -4,7 +4,7 @@ import io
 {:main
   var buf[256]: char
 
-  (io.puts "cvmc/demos - Runtime Function Binding
+  (io.puts "jalec/demos - Runtime Function Binding
 
 This program creates a function, at runtime, that multiplies a
 number by a constant, k.\n")

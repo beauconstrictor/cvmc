@@ -5,7 +5,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Demo Programs @ CVM</title>
+    <title>Demo Programs @ Jalec</title>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
 
@@ -181,7 +181,7 @@
           top: 100px;
         }
 
-        pre[data-caption="cvm"] {
+        pre[data-caption="jalec"] {
           padding: 20px;
           border-radius: 4px;
         }
@@ -235,18 +235,18 @@
   <body class="js-disabled">
     <header>
         <div class="header-content">
-            <a href="/">CVM</a>
+            <a href="/">Jalec</a>
         </div>
     </header>
 
     <article>
-        <h1>Demo Programs</h1><p>These progams roughly increase in complexity, from top to bottom, so you can read until you feel you understand enough to get started.</p><h2>Hello, world!</h2><p>A mandatory demo program.</p><pre data-caption="cvm">import io
+        <h1>Demo Programs</h1><p>These progams roughly increase in complexity, from top to bottom, so you can read until you feel you understand enough to get started.</p><h2>Hello, world!</h2><p>A mandatory demo program.</p><pre data-caption="jalec">import io
 
 {:main
   (io.puts &quot;Hello, world!\n&quot;)
 }
 
-</pre><h2>Fibonacci</h2><p>A mathematical sequence, where each term is the sum of the previous two terms.</p><pre data-caption="cvm">import io
+</pre><h2>Fibonacci</h2><p>A mathematical sequence, where each term is the sum of the previous two terms.</p><pre data-caption="jalec">import io
 
 {:fib-next &lt;a b -- b a+b&gt;
   dup -- duplicate the top stack value
@@ -272,7 +272,7 @@
   drop drop
 }
 
-</pre><h2>FizzBuzz</h2><p>All the numbers from 1 to 100, where multiples of 3 are printed as <code>&quot;Fizz&quot;</code>, multiples of 5 are printed as <code>&quot;Buzz&quot;</code> and multiples of both become <code>&quot;FizzBuzz&quot;</code>. This problem is commonly found in programming interviews.</p><pre data-caption="cvm">import io
+</pre><h2>FizzBuzz</h2><p>All the numbers from 1 to 100, where multiples of 3 are printed as <code>&quot;Fizz&quot;</code>, multiples of 5 are printed as <code>&quot;Buzz&quot;</code> and multiples of both become <code>&quot;FizzBuzz&quot;</code>. This problem is commonly found in programming interviews.</p><pre data-caption="jalec">import io
 
 {:main
   var i: int
@@ -308,7 +308,7 @@
 2: 1 * 1 * 2     = 2
 3: 1 * 1 * 2 * 3 = 6
 4: ...
-</pre><pre data-caption="cvm">import io
+</pre><pre data-caption="jalec">import io
 
 {:fact &lt;n -- n!&gt;
   (if-else dup (eq 0) {
@@ -331,14 +331,14 @@
   })
 }
 
-</pre><h2>Guessing Game</h2><p>This program picks a random number between 1 and 10, and gives you 5 attempts to guess it correctly.</p><pre data-caption="cvm">import time
+</pre><h2>Guessing Game</h2><p>This program picks a random number between 1 and 10, and gives you 5 attempts to guess it correctly.</p><pre data-caption="jalec">import time
 import rand
 import io
 
 -- this declares a function, called main. the main function is
 -- automatically executed when your program starts.
 {:main
-  (io.puts &quot;cvmc/demos - PRNG
+  (io.puts &quot;jalec/demos - PRNG
 you have 5 attempts to guess a random number between 1 and 10.
 
 &quot;)
@@ -389,7 +389,7 @@ you have 5 attempts to guess a random number between 1 and 10.
   })
 }
 
-</pre><h2>Prime Numbers</h2><p>This program prints out all the prime numbers below 1000, and times how long that calculation took. This program uses the Sieve of Eratosthenes, an ancient yet still extremely fast algorithm for finding primes below a given limit.</p><div><a href="https://en.wikipedia.org/wiki/Sieve_of_Eratosthenes">Find out more about the Sieve of Eratosthenes on Wikipedia.</a></div><pre data-caption="cvm">import time
+</pre><h2>Prime Numbers</h2><p>This program prints out all the prime numbers below 1000, and times how long that calculation took. This program uses the Sieve of Eratosthenes, an ancient yet still extremely fast algorithm for finding primes below a given limit.</p><div><a href="https://en.wikipedia.org/wiki/Sieve_of_Eratosthenes">Find out more about the Sieve of Eratosthenes on Wikipedia.</a></div><pre data-caption="jalec">import time
 import io
 
 const limit = 1000
@@ -401,7 +401,7 @@ const limit = 1000
   -- number must be prime.
   static var sieve[limit]: bool
 
-  (io.puts &quot;cvmc/demos - Sieve of Eratosthenes&quot;)
+  (io.puts &quot;jalec/demos - Sieve of Eratosthenes&quot;)
 
   time.begin
 
@@ -453,14 +453,14 @@ const limit = 1000
 
 </pre><h2>RPN Calculator</h2><p>This is a calculator that uses <i>reverse polish notation</i>, where both operands come before their operators, like this:</p><pre data-caption="">1 + 2 * 3   -&gt; 1 2 3 * +
 5 / (5 + 2) -&gt; 5 5 2 + /
-</pre><p>RPN is popular because it doesn&#x27;t require parentheses, and is easier to parse than normal, <i>infix</i>, notation. However, it is usually harder to understsand than infix. CVM itself allows both RPN and a middle-ground syntax, called prefix notation.</p><p>The program evaluates postfix (RPN) syntax using a stack: the calculator reads your input from left to right and pushes numbers once it finds them. When it finds an operator, it consumes the top two numbers and pushes the result of the operation, applied to those two values.</p><div><a href="https://github.com/beauconstrictor/cvmc/blob/main/demos/rpn-calculator.cvm">This program is too large to fit in a code block, so it is linked here.</a></div><h2>Bind</h2><p>This program demonstrates the <code>bind</code> function. This function has this signature:</p><pre data-caption="">&lt;[a b c ... n items] n f&gt;
-</pre><p>So, you pass it any number of values, then n, where n is the number of values passed, and then a function. Bind then returns a newly created function which remembers those values and automatically pushes them before calling the original function. This allows you to create a function that, say, multiplies a number by a fixed constant, for example.</p><div><a href="https://en.wikipedia.org/wiki/Partial_application">This is called <i>partial application</i>, and it is a well-studied topic in functional programming. CVM isn&#x27;t really a functional language, but it borrows quite a few concepts from functional programming.</a></div><p>This new function is allocated on the heap, so you should free it with the <code>heap.free</code> function. Bind also declares a dependency on the heap module, meaning you must <code>import heap</code> if you want to use it.</p><pre data-caption="cvm">import heap
+</pre><p>RPN is popular because it doesn&#x27;t require parentheses, and is easier to parse than normal, <i>infix</i>, notation. However, it is usually harder to understsand than infix. Jalec itself allows both RPN and a middle-ground syntax, called prefix notation.</p><p>The program evaluates postfix (RPN) syntax using a stack: the calculator reads your input from left to right and pushes numbers once it finds them. When it finds an operator, it consumes the top two numbers and pushes the result of the operation, applied to those two values.</p><div><a href="https://github.com/beauconstrictor/jalec/blob/main/demos/rpn-calculator.jlec">This program is too large to fit in a code block, so it is linked here.</a></div><h2>Bind</h2><p>This program demonstrates the <code>bind</code> function. This function has this signature:</p><pre data-caption="">&lt;[a b c ... n items] n f&gt;
+</pre><p>So, you pass it any number of values, then n, where n is the number of values passed, and then a function. Bind then returns a newly created function which remembers those values and automatically pushes them before calling the original function. This allows you to create a function that, say, multiplies a number by a fixed constant, for example.</p><div><a href="https://en.wikipedia.org/wiki/Partial_application">This is called <i>partial application</i>, and it is a well-studied topic in functional programming. Jalec isn&#x27;t really a functional language, but it borrows quite a few concepts from functional programming.</a></div><p>This new function is allocated on the heap, so you should free it with the <code>heap.free</code> function. Bind also declares a dependency on the heap module, meaning you must <code>import heap</code> if you want to use it.</p><pre data-caption="jalec">import heap
 import io
 
 {:main
   var buf[256]: char
 
-  (io.puts &quot;cvmc/demos - Runtime Function Binding
+  (io.puts &quot;jalec/demos - Runtime Function Binding
 
 This program creates a function, at runtime, that multiplies a
 number by a constant, k.\n&quot;)
@@ -487,7 +487,7 @@ number by a constant, k.\n&quot;)
 </pre>
 
         <center>
-          <small>Last modified at 20:09 on 26 December 2026</small>
+          <small>Last modified at 14:44 on 27 December 2026</small>
         </center>
     </article>
 
@@ -597,16 +597,16 @@ number by a constant, k.\n&quot;)
 
 
         const groups = {
-            cvm_loop: `while do-while forever range times stop`,
-            cvm_if: `if unless if-else try catch raise reraise ignore`,
-            cvm_keyword: `width size len var const enum extend struct type static import require include as get put load store at set unset do doc break abort assert exception exceptions.nameof drop-exception raised exception-was exception-name push-frame drop-frame push-local ref-local bind call icall`,
-            cvm_builtin: `neg abs sgn set-sgn add sub inc dec mul div-mod div mod udiv-mod udiv umod pow sqrt nroot memset bit.shl bit.shr bit.not bit.wise bit.and bit.nand bit.or bit.nor bit.xor gt lt ge le eq ne ucmp min max clamp norm not and nand or nor xor dup drop swap over rot nip tuck alloc io.putc io.puti io.putu io.puts io.putl io.putb io.putf io.gets io.getc io.geti io.getf str.len str.end str.cpy str.cmp is.digit is.lower is.upper is.alpha is.alnum is.space heap.alloc heap.free time.ticks time.begin time.check rand.seed rand.next rand.state float.neg float.mul float.div float.add float.sub float.put float.repr float.from-int`,
-            cvm_type: `byte char bool i8 u8 word int uint i16 u16 ptr func str exceptions locals size-t float`,
-            cvm_enum: `exceptions.success exceptions.div-zero exceptions.root-neg exceptions.pow-neg exceptions.not-implemented exceptions.no-mem exceptions.invalid-float locals.sentinel locals.alloc locals.stop`,
-            cvm_std_module: `float heap time rand bit str io is`,
-            cvm_constant: `float.pi float.e`,
-            cvm_bool: `true false`,
-            cvm_null: `nil`,
+            jalec_loop: `while do-while forever range times stop`,
+            jalec_if: `if unless if-else try catch raise reraise ignore`,
+            jalec_keyword: `width size len var const enum extend struct type static import require include as get put load store at set unset do doc break abort assert exception exceptions.nameof drop-exception raised exception-was exception-name push-frame drop-frame push-local ref-local bind call icall`,
+            jalec_builtin: `neg abs sgn set-sgn add sub inc dec mul div-mod div mod udiv-mod udiv umod pow sqrt nroot memset bit.shl bit.shr bit.not bit.wise bit.and bit.nand bit.or bit.nor bit.xor gt lt ge le eq ne ucmp min max clamp norm not and nand or nor xor dup drop swap over rot nip tuck alloc io.putc io.puti io.putu io.puts io.putl io.putb io.putf io.gets io.getc io.geti io.getf str.len str.end str.cpy str.cmp is.digit is.lower is.upper is.alpha is.alnum is.space heap.alloc heap.free time.ticks time.begin time.check rand.seed rand.next rand.state float.neg float.mul float.div float.add float.sub float.put float.repr float.from-int`,
+            jalec_type: `byte char bool i8 u8 word int uint i16 u16 ptr func str exceptions locals size-t float`,
+            jalec_enum: `exceptions.success exceptions.div-zero exceptions.root-neg exceptions.pow-neg exceptions.not-implemented exceptions.small-buf exceptions.no-mem exceptions.invalid-float locals.sentinel locals.alloc locals.stop`,
+            jalec_std_module: `float heap time rand bit str io is`,
+            jalec_constant: `float.pi float.e`,
+            jalec_bool: `true false`,
+            jalec_null: `nil`,
           };
 
           function tokenMode(scope, words) {
@@ -623,7 +623,7 @@ number by a constant, k.\n&quot;)
             };
           }
 
-          hljs.registerLanguage("cvm", (hljs) => ({
+          hljs.registerLanguage("jalec", (hljs) => ({
             contains: [
               hljs.COMMENT("--", "$"),
               { scope: "comment", begin: /</, end: />/ },
@@ -642,23 +642,23 @@ number by a constant, k.\n&quot;)
               { scope: "number", match: /\b-?\d+(?:\.\d+)?\b/ },
               { scope: "title.function", match: /(?<=\{:)[a-zA-Z0-9_.-]+/ },
               { scope: "invalid", match: /__[a-zA-Z0-9_-]*/ },
-              tokenMode("keyword", groups.cvm_loop),
-              tokenMode("keyword", groups.cvm_if),
-              tokenMode("keyword", groups.cvm_keyword),
-              tokenMode("built_in", groups.cvm_builtin),
-              tokenMode("type", groups.cvm_type),
-              tokenMode("type", groups.cvm_std_module),
-              tokenMode("constant", groups.cvm_enum),
-              tokenMode("constant", groups.cvm_constant),
-              tokenMode("literal", groups.cvm_bool),
-              tokenMode("constant", groups.cvm_null),
+              tokenMode("keyword", groups.jalec_loop),
+              tokenMode("keyword", groups.jalec_if),
+              tokenMode("keyword", groups.jalec_keyword),
+              tokenMode("built_in", groups.jalec_builtin),
+              tokenMode("type", groups.jalec_type),
+              tokenMode("type", groups.jalec_std_module),
+              tokenMode("constant", groups.jalec_enum),
+              tokenMode("constant", groups.jalec_constant),
+              tokenMode("literal", groups.jalec_bool),
+              tokenMode("constant", groups.jalec_null),
             ],
           }));
 
           document
-            .querySelectorAll('pre[data-caption="cvm"]')
+            .querySelectorAll('pre[data-caption="jalec"]')
             .forEach((pre) => {
-              pre.classList.add("language-cvm");
+              pre.classList.add("language-jalec");
               hljs.highlightElement(pre);
             });
 

@@ -2,7 +2,7 @@
 
 # this is a modified version of chef. find the original at
 # https://github.com/beauconstrictor/me. this version supports
-# syntax highlighting of CVM files.
+# syntax highlighting of Jalec files.
 
 # chef - A gemtext -> HTML/gemini/gopher processor
 

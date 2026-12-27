@@ -6,12 +6,12 @@ WINCC = /ucrt64/bin/x86_64-w64-mingw32-gcc.exe
 CFLAGS = -Wall -Wextra -Werror -g $(SANITIZERS) $(SANITIZER_FLAGS)
 LDFLAGS = 
 DEPFLAGS = -MMD -MP
-TARGET = build/cvmc
+TARGET = build/jalec
 
 SRCS = $(wildcard src/*.c)
 OBJS = $(patsubst src/%.c,build/%.o,$(SRCS))
-STD_SRCS = $(wildcard src/std/*.cvm)
-STDS = $(patsubst src/std/%.cvm,build/%.h,$(STD_SRCS))
+STD_SRCS = $(wildcard src/std/*.jlec)
+STDS = $(patsubst src/std/%.jlec,build/%.h,$(STD_SRCS))
 DEFS_SRCS = $(wildcard src/machine/*.txt)
 DEFS = $(patsubst src/machine/%.txt,build/%.h,$(DEFS_SRCS))
 
@@ -21,10 +21,10 @@ all: $(TARGET)
 build:
 	mkdir -p build
 
-build/%.h: src/std/%.cvm | build
+build/%.h: src/std/%.jlec | build
 	xxd -i $< $@
 
-build/%.h: src/machine/%.txt
+build/%.h: src/machine/%.txt | build
 	xxd -i $< $@
 
 build/%.o: src/%.c $(STDS) $(DEFS) | build
@@ -41,15 +41,11 @@ clean:
 run: $(TARGET)
 	ASAN_SYMBOLIZER_PATH=/usr/bin/llvm-symbolizer \
 	ASAN_OPTIONS=symbolize=1:fast_unwind_on_malloc=0 \
-	$(TARGET) -r test.cvm
+	$(TARGET) -r demos/primes.jlec
 
 .PHONY: msys2
 msys2: clean
 	$(MAKE) CC=$(WINCC) LDFLAGS="$(LDFLAGS) -static" all
-
-.PHONY: test
-test: $(TARGET) | build
-	stdbuf -oL $(TARGET) -r demos/tests.cvm 2>&1 | tee build/tests.txt
 
 .PHONY: dbg
 dbg: $(TARGET)
