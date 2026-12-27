@@ -18,7 +18,7 @@ you have 5 attempts to guess a random number between 1 and 10.
   -- to immediately assign them on the same line.
   var n: int (put (inc (mod rand.next 10)) n)
   -- if you don't store anything in a variable, it is automatically
-  -- intialised to 0.
+  -- initialised to 0.
   var correct: bool
 
   -- times accepts a variable to use as a loop counter. here, we

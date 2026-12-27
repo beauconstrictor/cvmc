@@ -19,18 +19,14 @@
  * TODO:  make float operations more precise
  * TODO:  order-independent struct definitions
  * FIXME: there is a memory leak if you get a throw in the simulator
- * TODO:  come up with some ingenious way to keep syntax.c and
- *        jalec.vim in sync
- * TODO:  implement a new reflection or something that gives you the
- *        opcode of an instruction, to make codegen easier
  * TODO:  write getting started guides
  * TODO:  write syntax and language feature documentation
- * TODO:  use the new float parsing algorithm in io.getf
  *
  * before v1.0.0:
  *
  * TODO:  implement a proper first-fit allocator in heap
  * TODO:  fully document the entire stdlib
+ * TODO:  use the new float parsing algorithm in io.getf
  */
 
 #define USAGE "Usage: %s [OPTION]... [MODE] FILE \n" \

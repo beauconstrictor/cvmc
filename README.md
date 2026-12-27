@@ -33,7 +33,7 @@ Jalec is a low-level, untyped, concatenative programming language designed for r
 
 * There are only a few syntactic constructs which compose naturally, namely: structs, enums, variables & functions.
 * There is no distinction in the syntax between variable references, function calls and type reflections, allowing them to be used almost interchangeably.
-* The Jalec bytecode ISA isn't set in stone, and different implementations can implement more or less instructions, while the compiler falls back gracefully to software implementations. You can even define custom instructions to interface with custom hardware features.
+* The Jalec bytecode ISA isn't set in stone, and different implementations can implement more or fewer instructions, while the compiler falls back gracefully to software implementations. You can even define custom instructions to interface with custom hardware features.
 
 ## A simple example
 
@@ -44,28 +44,17 @@ import time
 import rand
 import io
 
--- this declares a function, called main. the main function is
--- automatically executed when your program starts.
 {:main
   (io.puts "jalec/demos - PRNG
 you have 5 attempts to guess a random number between 1 and 10.
 
 ")
 
-  -- this a prefix function call. we are passing the result of
-  -- 'time.ticks' into 'rand.seed'.
   (rand.seed time.ticks)
 
-  -- variables do not have initialisers, so it is common practice
-  -- to immediately assign them on the same line.
   var n: int (put (inc (mod rand.next 10)) n)
-  -- if you don't store anything in a variable, it is automatically
-  -- intialised to 0.
   var correct: bool
 
-  -- times accepts a variable to use as a loop counter. here, we
-  -- pass nil since each iteration behaves identically, so we don't
-  -- care which iteration we're on.
   (times nil 5 {
     var buf[256]: char
     (io.puts "your guess [between 1-10]: ")
@@ -75,8 +64,6 @@ you have 5 attempts to guess a random number between 1 and 10.
 
     (if-else (eq dup (get n)) {
       (set correct)
-      -- 'stop' tells times to exit the loop once this iteration 
-      -- finishes. it does NOT break from the loop immediately.
       drop stop
     } {
       (if-else (lt (get n)) {
@@ -87,10 +74,6 @@ you have 5 attempts to guess a random number between 1 and 10.
     })
   })
 
-  -- previously, we used 'get' and 'put' to read and write
-  -- variables. those functions are specifically designed
-  -- for 16-bit values. since booleans are only a single
-  -- byte, you must use 'store' and 'load' instead.
   (if-else (load correct) {
     (io.puts "correct, well done!\n")
   } {
@@ -107,11 +90,10 @@ As is all too common in software, it depends. Jalec is not a general-purpose pro
 ## Getting started
 
 Visit the [Jalec website](https://jalec.beauconstrictor.com) to learn more.
-Or, [Install Jalec](https://jalec.beauconstrictor.com/install.gmi) today.
+Or, [Install Jalec](https://jalec.beauconstrictor.com/install.html) today.
 
 ## License
 
-`jalec` and the Jalec project are licensed under the open-source MIT license. As a result, you may use any compatible license (essentially any license) for your own programs develoepd with Jalec. You are explicitly permitted to develop commercial applications using Jalec.
+`jalec` and the Jalec project are licensed under the open-source MIT license. As a result, you may use any compatible license (essentially any license) for your own programs developed with Jalec. You are explicitly permitted to develop commercial applications using Jalec.
 
 Copyright (C) 2026 [Beau Constrictor](https://beauconstrictor.com).
- 
