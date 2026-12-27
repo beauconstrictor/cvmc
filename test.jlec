@@ -2,8 +2,8 @@ import float
 import io
 
 {:main
-  -- var f: float
+  var f: float
 
-  -- (io.getf-new "34" f)
-  -- (io.putf f)
+  (drop (io.getf "0.00012" f))
+  (float.repr f) (io.putf f)
 }
