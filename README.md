@@ -1,4 +1,17 @@
-# Jalec - Explicit, expressive, orthogonal.
+<p align="center">
+  <a href="https://jalec.beauconstrictor.com"><img src="https://raw.githubusercontent.com/beauconstrictor/jalec/refs/heads/main/assets/icon.png" alt="Icon" height=170></a>
+</p>
+
+<h1 align="center">Jalec</h1>
+
+<div align="center">
+  <span>Explicit</span>
+  <span>&nbsp;&nbsp;•&nbsp;&nbsp;</span>
+    <span>Expressive</span>
+  <span>&nbsp;&nbsp;•&nbsp;&nbsp;</span>
+    <span>Orthogonal</span>
+  <br />  <br />
+</div>
 
 Jalec is a low-level, untyped, concatenative programming language designed for resource-constrained systems. Its minimal execution model, ease of implementation, and extensible language constructs make it particularly suited to homebrew computers and other ad-hoc targets.
 
@@ -26,7 +39,66 @@ Jalec is a low-level, untyped, concatenative programming language designed for r
 
 Here's a small example of what Jalec code looks like:
 
-![A Fibonacci program in Jalec](assets/fibonacci.png)
+```lua
+import time
+import rand
+import io
+
+-- this declares a function, called main. the main function is
+-- automatically executed when your program starts.
+{:main
+  (io.puts "jalec/demos - PRNG
+you have 5 attempts to guess a random number between 1 and 10.
+
+")
+
+  -- this a prefix function call. we are passing the result of
+  -- 'time.ticks' into 'rand.seed'.
+  (rand.seed time.ticks)
+
+  -- variables do not have initialisers, so it is common practice
+  -- to immediately assign them on the same line.
+  var n: int (put (inc (mod rand.next 10)) n)
+  -- if you don't store anything in a variable, it is automatically
+  -- intialised to 0.
+  var correct: bool
+
+  -- times accepts a variable to use as a loop counter. here, we
+  -- pass nil since each iteration behaves identically, so we don't
+  -- care which iteration we're on.
+  (times nil 5 {
+    var buf[256]: char
+    (io.puts "your guess [between 1-10]: ")
+    (io.gets buf (size buf))
+
+    (nip (io.geti buf))
+
+    (if-else (eq dup (get n)) {
+      (set correct)
+      -- 'stop' tells times to exit the loop once this iteration 
+      -- finishes. it does NOT break from the loop immediately.
+      drop stop
+    } {
+      (if-else (lt (get n)) {
+        (io.puts "wrong, too low!\n")
+      } {
+        (io.puts "wrong, too high!\n")
+      })
+    })
+  })
+
+  -- previously, we used 'get' and 'put' to read and write
+  -- variables. those functions are specifically designed
+  -- for 16-bit values. since booleans are only a single
+  -- byte, you must use 'store' and 'load' instead.
+  (if-else (load correct) {
+    (io.puts "correct, well done!\n")
+  } {
+    (io.puts "you ran out of attempts.\n")
+  })
+}
+
+```
 
 ## Do I need Jalec?
 
@@ -34,11 +106,12 @@ As is all too common in software, it depends. Jalec is not a general-purpose pro
 
 ## Getting started
 
-* [https://jalec.beauconstrictor.com] Visit the Jalec website to learn more.
-* [https://jalec.beauconstrictor.com/install.gmi] Install Jalec today.
+Visit the [Jalec website](https://jalec.beauconstrictor.com) to learn more.
+Or, [Install Jalec](https://jalec.beauconstrictor.com/install.gmi) today.
 
 ## License
 
 `jalec` and the Jalec project are licensed under the open-source MIT license. As a result, you may use any compatible license (essentially any license) for your own programs develoepd with Jalec. You are explicitly permitted to develop commercial applications using Jalec.
 
-=> https://beauconstrictor.com Copyright (C) 2026 Beau Constrictor.
+Copyright (C) 2026 [Beau Constrictor](https://beauconstrictor.com).
+ 
