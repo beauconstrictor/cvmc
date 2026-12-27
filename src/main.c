@@ -55,7 +55,7 @@
              "\n" \
              "Use '-' in place of paths to use the standard output.\n" \
 
-#define VERSION "%s (Jalec Compiler) version 0.2.1\n" \
+#define VERSION "%s (Jalec Compiler) version 0.2.2\n" \
                 "Licensed under the open-source MIT license.\n" \
                 "\n" \
                 "Written by Beau Constrictor; see\n" \

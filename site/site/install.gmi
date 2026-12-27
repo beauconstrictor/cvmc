@@ -1,6 +1,6 @@
 # Install Jalec
 
-The latest version of `jalec` is v0.2.1.
+The latest version of `jalec` is v0.2.2.
 
 ## Release binaries
 
@@ -34,7 +34,15 @@ Compilation has not been verified outside of POSIX systems so, if you are buildi
 
 ## Changelog
 
-Before v1.0.0, these releases do not use semantic versioning, so expect potentially breaking changes between every release (including patch releases).
+As this project is in pre-release (versions below v1.0.0), these releases do not use semantic versioning. Expect potentially breaking changes between every release (including patch releases).
+
+### v0.2.2 - 2026-21-27
+
+* Rebranded the language from CVM to Jalec, and the compiler from CVMC to `jalec`
+* Added the `i8` type.
+* Added a software fallback for the `break` instruction.
+* `str.cpy` now accepts a destination buffer size, and raises `exceptions.small-buf` if the buffer is too small.
+* Removed the (outdated and incomplete) test suite.
 
 ### v0.2.1 - 2026-12-25
 
