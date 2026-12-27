@@ -193,7 +193,6 @@ const char *parse_float(const char *s, int *mantissa, int *exponent) {
   int exp = 0;
 
   while ((isdigit((unsigned char)*s) || (*s == '.' && !decimal))) {
-
     if (*s == '.') {
       decimal = true;
     } else {

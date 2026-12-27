@@ -27,6 +27,8 @@
  * TODO:  implement a proper first-fit allocator in heap
  * TODO:  fully document the entire stdlib
  * TODO:  use the new float parsing algorithm in io.getf
+ * TODO:  have the simulator detect calls in data region and memory
+ *        access in code region (what about bind?)
  */
 
 #define USAGE "Usage: %s [OPTION]... [MODE] FILE \n" \

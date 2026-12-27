@@ -30,7 +30,7 @@ syntax keyword jalec_builtin
       \ bit.shl bit.shr bit.not bit.wise bit.and bit.nand bit.or
       \ bit.nor bit.xor
       \
-      \ gt lt ge le eq ne ucmp
+      \ gt lt ge le eq ne bw ucmp
       \ min max clamp
       \ norm not and nand or nor xor 
       \ dup drop swap over rot nip tuck

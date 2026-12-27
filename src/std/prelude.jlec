@@ -139,6 +139,7 @@ var __reraise: bool
 {:lt* <a b -- a lt b> (gt swap)}
 {:le* <a b -- a le b> (not gt)}
 {:ge* <a b -- a ge b> (not lt)}
+{:bw  <a b c -- b le a lt c> rot dup rot lt rot rot le and}
 
 {:ucmp* <a b -- a' b'> (sub 32768) swap (sub 32768) swap}
 

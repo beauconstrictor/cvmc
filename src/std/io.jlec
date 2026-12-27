@@ -234,3 +234,66 @@
 
   (add (get s) (get i))
 }
+
+{:getf-new <s *f -- after>
+  var f: ptr<float> (put f)
+  var s: str (put dup s)
+  var start: str (put start)
+
+  var significant: bool
+  var any-digit: bool
+  var negative: bool
+  var decimal: bool
+
+  (if (load (get s)) (eq '-') {
+    (set negative)
+    (do {inc} s)
+  })
+
+  var digits: int
+  var value: int
+  var exp: int
+
+  (while {(__isdigit (load (get s))) (or (load (get s)) (eq '.') (and (not (load decimal))))} {
+    (if-else (load (get s)) (eq '.') {
+      (set decimal)
+    } {
+      (set any-digit)
+      var digit: int (put (load (get s)) (sub '0') digit)
+
+      (if (not (load significant)) (and (get digit) (ne 0)) {
+        (set significant)
+      })
+
+      (if-else (load significant) (and (get digits) (lt 4)) {
+        (do {(mul 10) (add (get digit))} value)
+        (do {inc} digits)
+
+        (if (load decimal) {(do {dec} exp)})
+      } {
+        (if-else (load significant) {
+          (if (not (load decimal)) {(do {inc} exp)})
+        } {
+           (if (load decimal) {(do {dec} exp)})
+        })
+      })
+    })
+
+    (do {inc} s)
+  })
+
+  (if (load any-digit) {
+    (while {(get digits) (gt 0) (and (get digits) (lt 4))} {
+      (do {(mul 10)} value)
+      (do {inc} digits)
+      (do {dec} exp)
+    })
+
+    (put value <(if (load negative) {neg}) (get f)> float.mantissa)
+    (put exp (get f) float.exponent)
+  } {
+    (put (get start) s)
+  })
+
+  (get s)
+}

@@ -28,7 +28,7 @@ $ cd jalec/
 $ make
 ```
 
-`f you use Vim, there is also a syntax highlighter included in the repo, called `jalec.vim`.
+If you use Vim, there is also a syntax highlighter included in the repo, called `jalec.vim`.
 
 Compilation has not been verified outside of POSIX systems so, if you are building on Windows, it may be wise to build under MSYS2 (this is tested to work correctly).
 
@@ -38,7 +38,7 @@ As this project is in pre-release (versions below v1.0.0), these releases do not
 
 ### v0.2.2 - 2026-21-27
 
-* Rebranded the language from CVM to Jalec, and the compiler from CVMC to `jalec`
+* Rebranded the language from CVM to Jalec, and the compiler from CVMC to `jalec`.
 * Added the `i8` type.
 * Added a software fallback for the `break` instruction.
 * `str.cpy` now accepts a destination buffer size, and raises `exceptions.small-buf` if the buffer is too small.

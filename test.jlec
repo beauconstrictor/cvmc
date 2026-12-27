@@ -1,0 +1,9 @@
+import float
+import io
+
+{:main
+  -- var f: float
+
+  -- (io.getf-new "34" f)
+  -- (io.putf f)
+}
