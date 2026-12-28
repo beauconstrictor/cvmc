@@ -7,8 +7,12 @@
 #include "errors.h"
 
 #define REQUIRE_WORD "require"
+#define FEATURE_WORD "feature"
 #define INCLUDE_WORD "include"
+#define REGION_WORD "region"
 #define IMPORT_WORD "import"
+#define OPTION_WORD "option"
+#define CUSTOM_WORD "custom"
 #define EXTEND_WORD "extend"
 #define STRUCT_WORD "struct"
 #define STATIC_WORD "static"
@@ -20,10 +24,14 @@
 
 #define TOKEN_TYPES \
   X(DEFINITION) \
+  X(FEATURE) \
   X(LSQUARE) \
   X(RSQUARE) \
   X(REQUIRE) \
   X(INCLUDE) \
+  X(REGION) \
+  X(OPTION) \
+  X(CUSTOM) \
   X(IMPORT) \
   X(EXTEND) \
   X(NUMBER) \

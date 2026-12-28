@@ -12,8 +12,8 @@ SRCS = $(wildcard src/*.c)
 OBJS = $(patsubst src/%.c,build/%.o,$(SRCS))
 STD_SRCS = $(wildcard src/std/*.jlec)
 STDS = $(patsubst src/std/%.jlec,build/%.h,$(STD_SRCS))
-DEFS_SRCS = $(wildcard src/machine/*.txt)
-DEFS = $(patsubst src/machine/%.txt,build/%.h,$(DEFS_SRCS))
+DEFS_SRCS = $(wildcard src/mach/*.mach)
+DEFS = $(patsubst src/mach/%.mach,build/%.h,$(DEFS_SRCS))
 
 .PHONY: all
 all: $(TARGET)
@@ -24,7 +24,7 @@ build:
 build/%.h: src/std/%.jlec | build
 	xxd -i $< $@
 
-build/%.h: src/machine/%.txt | build
+build/%.h: src/mach/%.mach | build
 	xxd -i $< $@
 
 build/%.o: src/%.c $(STDS) $(DEFS) | build
@@ -41,7 +41,7 @@ clean:
 run: $(TARGET)
 	ASAN_SYMBOLIZER_PATH=/usr/bin/llvm-symbolizer \
 	ASAN_OPTIONS=symbolize=1:fast_unwind_on_malloc=0 \
-	$(TARGET) -r test.jlec
+	$(TARGET) -r demos/primes.jlec
 
 .PHONY: msys2
 msys2: clean

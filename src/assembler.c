@@ -64,10 +64,14 @@ bool verify_syntax(Tokens *toks, Error *error, Symbols *custom_opcodes) {
       GIVE_ERROR_WITH_LEXEME("unexpected word outside of definition: '%.*s'", tok);
 
     switch (tok.kind) {
+      case TOKEN_FEATURE:
       case TOKEN_LSQUARE:
       case TOKEN_RSQUARE:
       case TOKEN_REQUIRE:
       case TOKEN_INCLUDE:
+      case TOKEN_CUSTOM:
+      case TOKEN_OPTION:
+      case TOKEN_REGION:
       case TOKEN_EXTEND:
       case TOKEN_STRING:
       case TOKEN_ASSIGN:
@@ -262,7 +266,8 @@ bool arrange_definitions(Symbols *syms, Symbols *vars, Tokens *toks,
 }
 
 bool assemble(FILE *f, Symbols *syms, Symbols *vars, Tokens *toks,
-    Error *error, Symbols *custom_opcodes, bool verbose, Symbols *machine) {
+    Error *error, Symbols *custom_opcodes, bool verbose,
+    Symbols *machine, Symbols *unsupported_features) {
   #define EMIT_BYTE(byte) fprintf(f,"%02x ", byte &   0xff);
   #define EMIT_WORD(word) fprintf(f,"%02x %02x ", (word & 0xff00) >> 8, word & 0xff);
 
@@ -315,7 +320,7 @@ bool assemble(FILE *f, Symbols *syms, Symbols *vars, Tokens *toks,
         long addr;
         if (!lookup_symbol(next.start, next.length, syms, &addr)) {
           if (get_opcode_tok(&next, custom_opcodes) != -1) {
-            GIVE_ERROR_WITH_LEXEME("'%.*s' is an instruction, not a function and does not have an address", next);
+            GIVE_ERROR_WITH_LEXEME("cannot take address of '%.*s', an instruction", next);
           } else
             GIVE_ERROR_WITH_LEXEME("undefined symbol: '%.*s'", next);
         }
@@ -339,6 +344,8 @@ bool assemble(FILE *f, Symbols *syms, Symbols *vars, Tokens *toks,
         }
 
         long addr;
+        if (lookup_symbol(tok.start, tok.length, unsupported_features, &addr))
+          GIVE_ERROR_WITH_LEXEME("target does not support feature: '%.*s'", tok);
         if (!lookup_symbol(tok.start, tok.length, syms, &addr))
           GIVE_ERROR_WITH_LEXEME("undefined symbol: '%.*s'", tok);
         if (error->set) return false;

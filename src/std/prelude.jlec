@@ -318,7 +318,7 @@ var __reraise: bool
   mod
 }
 
-var __locals[__call-stack-size]: byte
+var __locals[locals-size]: byte
 var __locals-len: int
 
 {:push-local* <uid size -- ?/>

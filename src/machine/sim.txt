@@ -1,9 +1,0 @@
-locals = 2000
-heap   = 4000
-
-data = 0100 7fff
-code = 8000 ffff
-
-__ticks = 10
-abort = 11
-break = 12

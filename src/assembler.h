@@ -10,7 +10,7 @@
 #define ENTRY_POINT "__start"
 #define USER_ENTRY_POINT "main"
 
-// mandatory instructions
+// base instructions:
 
 #define OPCODE_RET   0x00
 #define OPCODE_CALL  0x01
@@ -34,17 +34,17 @@
 #define OPCODE_PUTC  0x0e
 #define OPCODE_GETS  0x0f
 
-// optional, recommended instructions:
-
-#define OPCODE_TICKS 0x10
-
-// debugger instructions:
+// options:
 
 #define OPCODE_ABORT 0x11
 #define OPCODE_BREAK 0x12
 
-// instructions besides the mandatory ones are defined in the machine
-// file, not here.
+// features:
+
+#define OPCODE_TICKS 0x10
+
+// only base instructions are always present, se we can list them all
+// here:
 
 #define INSTRUCTIONS                     \
   X("call",    OPCODE_CALL)              \
@@ -70,7 +70,8 @@
 bool verify_syntax(Tokens *toks, Error *error, Symbols *custom_opcodes);
 // make sure to verify syntax before calling!
 bool assemble(FILE *f, Symbols *syms, Symbols *vars, Tokens *toks,
-    Error *error, Symbols *custom_opcodes, bool verbose, Symbols *machine);
+    Error *error, Symbols *custom_opcodes, bool verbose,
+    Symbols *machine, Symbols *unsupported_features);
 
 extern const char *mnemonics[];
 

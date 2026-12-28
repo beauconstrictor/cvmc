@@ -1,0 +1,10 @@
+const locals-size = 8192
+const heap-size   = 16384
+
+feature time.ticks = 0x10
+
+option abort = 0x11
+option break = 0x12
+
+region data = 0x0100 0x7fff
+region code = 0x8000 0xffff

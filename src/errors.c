@@ -70,7 +70,11 @@ void highlight_line(const char *line, const char *path) {
             colour = cols.magenta;
             break;
           case TOKEN_REQUIRE:
+          case TOKEN_FEATURE:
           case TOKEN_INCLUDE:
+          case TOKEN_OPTION:
+          case TOKEN_CUSTOM:
+          case TOKEN_REGION:
           case TOKEN_IMPORT:
           case TOKEN_STRUCT:
           case TOKEN_EXTEND:

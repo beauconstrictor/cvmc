@@ -5,14 +5,12 @@
 #include <stdlib.h>
 #include <limits.h>
 
-#include "config.h"
 #include "parser.h"
+#include "machine.h"
 #include "tokeniser.h"
 #include "assembler.h"
 #include "simulator.h"
 #include "desugarer.h"
-
-#include "defs.h"
 
 /*
  * TODO:  remove duplicated subroutines (by content, not name)
@@ -121,26 +119,6 @@ void dump_symbols(Symbols *syms, FILE *f) {
   }
 }
 
-Symbols load_machine_definition(Arena *arena, const char *path, const char *binary) {
-  char *s;
-
-  if (strcmp(path, "sim") == 0) {
-    s = arena_alloc(arena, src_machine_sim_txt_len+1);
-    memcpy(s, src_machine_sim_txt, src_machine_sim_txt_len);
-    s[src_machine_sim_txt_len] = '\0';
-  } else if (strcmp(path, "s6") == 0) {
-    s = arena_alloc(arena, src_machine_s6_txt_len+1);
-    memcpy(s, src_machine_s6_txt, src_machine_s6_txt_len);
-    s[src_machine_s6_txt_len] = '\0';
-  } else {
-    s = read_file(arena, path);
-    if (s == NULL)
-      cli_error("unable to read machine definition", binary);
-  }
-
-  return read_config(arena, s);
-}
-
 int main(int argc, char **argv) {
   #define COPY_MACHINE_CONSTANT(source, target) \
     do { \
@@ -165,8 +143,7 @@ int main(int argc, char **argv) {
   int pp_stage   = 0;
   size_t call_stack_depth = DEFAULT_CALL_STACK_DEPTH;
   Symbols custom_opcodes = {0};
-  Symbols machine = {0};
-  bool machine_specified = false;
+  char *machine_path = "sim";
 
   while ((opt = getopt(argc, argv, "hvo:tp:ld:rs:m:V")) != -1) {
     switch (opt) {
@@ -211,34 +188,9 @@ int main(int argc, char **argv) {
         snprintf(symtable, sizeof(symtable), "%s", optarg);
       } break;
       case 'm': {
-        machine = load_machine_definition(&arena, optarg, argv[0]);
-        machine_specified = true;
+        machine_path = optarg;
       } break;
     }
-  }
-
-  if (!machine_specified)
-    machine = load_machine_definition(&arena, "sim", argv[0]);
-
-  if (!lookup_symbol("code", 4, &machine, NULL))
-    cli_error("machine definition missing required range: code", argv[0]);
-  if (!lookup_symbol("data", 4, &machine, NULL))
-    cli_error("machine definition missing required range: data", argv[0]);
-
-  for (size_t i = 0; i < machine.count; i++) {
-    Symbol sym = machine.items[i];
-    if ((sym.length == 4 && !memcmp(sym.name, "code", 4)) ||
-        (sym.length == 4 && !memcmp(sym.name, "data", 4)) ||
-        (sym.length == 4 && !memcmp(sym.name, "heap", 4)) ||
-        (sym.length == 6 && !memcmp(sym.name, "locals", 6)))
-      continue;
-
-    if (sym.value < 0x00 || sym.value > 0xff)
-      cli_error("opcodes for custom instructions must be in the range 0x00-0xff", argv[0]);
-    bool redefined;
-    append_symbol(sym, &custom_opcodes, &redefined);
-    if (redefined)
-      cli_error("duplicate custom instruction instruction definitions are not allowed", argv[0]);
   }
 
   if (argc - optind != 1)
@@ -259,10 +211,39 @@ int main(int argc, char **argv) {
     return 0;
   }
 
+  Tokens machine_toks = {0};
   Symbols vars = {0};
+  Symbols machine = {0};
+  Symbols features = {0};
+  Symbols unsupported_features = {0};
+  Symbols options = {0};
+  Symbols customs = {0};
 
-  COPY_MACHINE_CONSTANT("locals", "__call-stack-size")
-  COPY_MACHINE_CONSTANT("heap",   "__heap-size")
+  bool opcode_used[256] = {0};
+
+  VERBOSE("machine", "reading machine definition...");
+
+  if (!read_machine_definition(&arena, machine_path, &machine,
+        &unsupported_features, &features, &vars, &options, &customs,
+        &error))
+    check_error(&error);
+
+  #define ADD_OPCODE_TYPE(opcodes) \
+    for (size_t i = 0; i < opcodes.count; i++) { \
+      Symbol sym = opcodes.items[i]; \
+      if (opcode_used[sym.value]) \
+        cli_error("machine file contains duplicate opcodes", argv[0]); \
+      opcode_used[sym.value] = true; \
+      bool redefined = false; \
+      append_symbol(sym, &custom_opcodes, &redefined); \
+      if (redefined) cli_error("machine file contains duplicate mnemonics", argv[0]); \
+    }
+
+  ADD_OPCODE_TYPE(features)
+  ADD_OPCODE_TYPE(options)
+  ADD_OPCODE_TYPE(customs)
+
+  #undef ADD_OPCODE_TYPE
 
   if (!desugar(&arena, &toks, &vars, &error, pp_stage, verbose,
         &machine)) check_error(&error);
@@ -277,7 +258,7 @@ int main(int argc, char **argv) {
   FILE *out = get_handle(output, argv[0], false);
 
   if (!assemble(out, &syms, &vars, &toks, &error, &custom_opcodes,
-        verbose, &machine))
+        verbose, &machine, &unsupported_features))
     check_error(&error);
 
   long main_addr;
@@ -311,7 +292,12 @@ int main(int argc, char **argv) {
   free(toks.items);
   free(syms.items);
   free(vars.items);
+  free(customs.items);
   free(machine.items);
+  free(options.items);
+  free(features.items);
+  free(machine_toks.items);
+  free(unsupported_features.items);
 
   #undef COPY_MACHINE_CONSTANT
 

@@ -12,6 +12,7 @@ syntax keyword jalec_if
 syntax keyword jalec_keyword
       \ width size len
       \ var const enum extend struct type static
+      \ region feature option custom
       \ import require include as
       \ get put load store at set unset
       \ do doc
