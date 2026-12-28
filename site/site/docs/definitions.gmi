@@ -1,0 +1,82 @@
+# Machine Definitions
+
+In order to accommodate VM implementations with vastly different capabilities, Jalec uses a soft VM specification. This means that different implementations can easily support more or less of the ISA and expose different amounts of memory easily - from the VM's side, it is implementing a single, canonical VM specification that happens to perfectly match what the platform is capable of, while the compiler adapts behind the scene using pluggable _machine definitions_.
+
+These machine definitions are the core of Jalec's portability model. They tell the compiler what instructions are supported, and what memory map to use for code. It then emits tailored bytecode that adheres to that specification. `jalec` (the standard compiler) has several of these definitions built-in, and you usually don't have to write your own, unless you are targeting a custom implementation, or want your program to have special capabilities (such as graphics).
+
+These are the built-in definitions:
+
+* `sim`: Targets `jalec`'s built-in VM.
+* `s6`: Targets the Ozpex S6 (an extremely minimal single-instruction computer)
+
+In a machine definition, you specify constants, which are accessible directly by the Jalec program, memory regions for Jalec to place code and data in, and instructions. The definition language itself is a small subset of Jalec, containing only declarations. Essentially, each line contains a declaration type, a name and value, like this:
+
+```jalec
+const heap-size = 8192
+```
+
+Memory regions are specified using two values:
+
+```jalec
+region code = 0x0100 0x7fff
+```
+
+You might think instructions would then be declared with `instruction`. This isn't the case, because Jalec categorises instructions into 4 different types:
+
+* `base`: These instructions are implicitly declared by all machines, and are required by all targets. They occupy opcodes `0x00`-`0x0f`.
+* `option`: These instructions are emitted if supported by the target. If not, software implementations defined in the standard library are used instead. These are used for optimisations like hardware division.
+* `feature`: These represent special additional VM capabilities. If these are used in source, but not specified in the machine definition, the compiler will give an error.
+* `custom`: For all the other instruction types, the compiler which ones exist ahead of time so it can make sure you categorise them correctly. However, `custom` instructions are not predefined and you can declare whichever ones you want in a definition. These are used for extra target-specific features like graphics.
+
+Here are some possible instruction declarations:
+
+```jalec
+feature time.ticks = 0x10
+
+option abort = 0x11
+option break = 0x12
+
+custom set-pixel = 0x13
+```
+
+Notice that you have to specify opcodes explicitly. This is because the Jalec VM does not specify opcodes for any instructions besdies the base ISA, leaving that up to the target VM to decide.
+
+=> vm.gmi For a complete list of allowed `option` and `feature` instructions, see the VM documentation.
+
+## Required declarations
+
+There a four required declarations for a machine definition:
+
+* `const locals-size`: How much space to allocate in the `data` region for local variable storage.
+* `const heap-size`: How much space to allocate in the `data` region for the heap.
+* `region code`: Which memory addresses to use for code allocation (and string literals). Not necessarily writeable at runtime.
+* `region data`: Which memory addresses to use for data allocation (global variables, locals, heap, etc.).
+
+No other regions are allowed. Any other constants that are declared here are forwarded to the source code, as regular constants.
+
+## Examples
+
+### `s6` - Ozpex S6 machine definition
+
+```jalec
+const locals-size = 1024
+const heap-size   = 8192
+
+region code = 0x0800 0x3fff
+region data = 0x4000 0x6fff
+```
+
+### `sim` - `jalec` built-in VM machine definition
+
+```jalec
+const locals-size = 8192
+const heap-size   = 16384
+
+feature time.ticks = 0x10
+
+option abort = 0x11
+option break = 0x12
+
+region data = 0x0100 0x7fff
+region code = 0x8000 0xffff
+```

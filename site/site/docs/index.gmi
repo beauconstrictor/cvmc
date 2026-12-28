@@ -15,6 +15,10 @@ This documentation is still a work-in-progress, and, for some modules, the imple
 => limits.gmi `limits`
 => rand.gmi `rand`
 
+## `jalec` compiler features
+
+=> definitions.gmi Machine definitions
+
 ## Virtual machine
 
 => vm.gmi Jalec VM overview

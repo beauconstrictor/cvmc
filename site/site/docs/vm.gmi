@@ -37,7 +37,7 @@ T
 T
 ```
 
-This format is used for loading the program only. The VM should have a 64KiB address space and it should parse these files line-by-line, writing the data into this address space. This entire address space need not be usable, but there must be at least one contiguous readable and writable region for the compiler to place data, and one contiguous readable region for the compiler to place code.
+This format is used for loading the program only. The VM should have a 64KiB address space and it should parse these files line-by-line, writing the data into this address space. This entire address space need not be usable, but there must be at least one contiguous readable and writable region for the compiler to place data (this should be initialised to zero), and one contiguous readable region for the compiler to place code.
 
 Once the bytecode file has been fully read into memory, it should not be used again by the VM.
 
@@ -57,6 +57,8 @@ The VM can handle errors in whatever way it sees fit. This may include crashing 
 
 The `PUSH` instruction is the only instruction that is not a single byte; the two bytes following the opcode will contain an immediate 16-bit value which should be pushed onto the data stack. A `PUSH`'s bytes should not cross the end of the address space (i.e. have a starting address greater than `0xfffd`).
 
+=> https://github.com/beauconstrictor/jalec/blob/main/vm-reference.py This VM is deliberately designed to balance expressiveness and ease of implementation. To see how simple it is to implement, see this minimal Python reference implementation.
+
 ## Jalec ISA
 
 The Jalec ISA categorises its instructions into 4 categories:
@@ -68,7 +70,7 @@ The Jalec ISA categorises its instructions into 4 categories:
 
 Because different implementations support different subsets of the overall ISA, and because they use different opcodes, bytecode is not portable between implementations. Instead, programs are compiled explicitly targeting a specific implementation according to a machine definition file, which specifies which instructions are available and which opcodes they should use, as well as which memory regions to place code and data in. This system minimises the complexity of VM implementation, by shifting that complexity into the compiler.
 
-=> https://example.com See the documentation on machine definitions.
+=> definitions.gmi See the documentation on machine definitions.
 
 This notation is used to define the data stack effects of an instruction:
 
