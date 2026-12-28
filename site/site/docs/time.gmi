@@ -1,0 +1,38 @@
+# `time`
+
+=> https://github.com/beauconstrictor/jalec/blob/main/src/std/time.jlec This module is implemented in `/src/std/time.jlec`.
+
+## Globals
+
+This variable tracks the start of a `begin`-`check` pair. Because this is a single global-variable, these pairs cannot be nested.
+
+```jalec
+var start: uint
+```
+
+## Features
+
+This function is supported by these built-in targets:
+
+* `sim`: Supported
+* `s6`: Unsupported
+
+The `time.ticks` function returns the number of milliseconds elapsed since some unspecified start point, modulo 65536.
+
+```jalec
+{:ticks* < -- a> ...}
+```
+
+## Functions
+
+This function writes the current value of `time.ticks` into the `start` variable, effectively starting a `begin`-`check` pair.
+
+```jalec
+{:begin < -- > ...}
+```
+
+This function returns the number of milliseconds elapsed since the last call to the `time.begin` function.
+
+```jalec
+{:check < -- ms> ...}
+```

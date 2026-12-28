@@ -78,9 +78,11 @@ This notation is used to define the data stack effects of an instruction:
 
 The values on the left of the `--` represent the initial top values of the stack. The rightmost value is the top and the leftmost is the bottom. The values on the right of the `--` represent resulting top values of the stack.
 
+### Base instructions
+
 These base instructions are defined:
 
-### `RET` (`0x00`) `< -- >`
+#### `RET` (`0x00`) `< -- >`
 
 The `RET` instruction pops a value off the return address stack and stores it in the program counter.
 
@@ -88,17 +90,17 @@ If the return address stack is empty, this instruction exits the program.
 
 This instruction is not exposed directly in the language. Instead, an implicit `RET` is placed at the end of every subroutine.
 
-### `CALL` (`0x01`) `<a -- >`
+#### `CALL` (`0x01`) `<a -- >`
 
 The `CALL` instruction pushes the current program counter, plus one, onto the return address stack. It then pops a value off the data stack and stores it in the program counter.
 
 This instruction is not exposed directly in the language. Instead, references to subroutine names implicitly compile to a `PUSH` of the subroutine's address, followed by a `CALL`. If there is an `&` preceding this reference, the `CALL` is omitted.
 
-### `PUSH` (`0x02`) `< -- a>`
+#### `PUSH` (`0x02`) `< -- a>`
 
 The `PUSH` instruction pushes its big-endian immediate 16-bit value onto the data stack.
 
-### `IF` (`0x03`) `<a b c -- >`
+#### `IF` (`0x03`) `<a b c -- >`
 
 The `IF` instruction consumes a condition and two subroutine addresses from the data stack.
 
@@ -106,7 +108,7 @@ If the value `a` is zero, then the subroutine at address `c` is executed in the 
 
 This instruction is exposed in the language under the name `if-else`.
 
-### `WHIL` (`0x04`) `<a b -- >`
+#### `WHIL` (`0x04`) `<a b -- >`
 
 The `WHIL` instruction consumes two subroutine addresses from the data stack. The two subroutines are popped once from the data stack and then stored as persistent VM state during execution. Nested `WHIL` calls are allowed, so this state should be tied to each invocation.
 
@@ -114,7 +116,7 @@ It calls the subroutine `a`. When that subroutine returns, `WHIL` consumes its r
 
 This instruction is exposed in the language under the name `while`.
 
-### `SUB` (`0x05`) `<a b -- a-b>`
+#### `SUB` (`0x05`) `<a b -- a-b>`
 
 The `SUB` instruction consumes two values from the data stack.
 
@@ -122,7 +124,7 @@ It subtracts `b` from `a` and pushes the result to the data stack. The result sh
 
 This instruction is exposed in the language under the name `sub`.
 
-### `GT` (`0x06`) `<a b -- flag>`
+#### `GT` (`0x06`) `<a b -- flag>`
 
 The `GT` instruction consumes two values from the data stack.
 
@@ -130,25 +132,25 @@ If `a` is greater than `b`, when interpreted using 16-bit two's complement, it p
 
 This instruction is exposed in the language under the name `gt`.
 
-### `DUP` (`0x07`) `<a -- a a>`
+#### `DUP` (`0x07`) `<a -- a a>`
 
 The `DUP` instruction duplicates the top value on the data stack.
 
 This instruction is exposed in the language under the name `dup`.
 
-### `DROP` (`0x08`) `<a -- >`
+#### `DROP` (`0x08`) `<a -- >`
 
 The `DROP` instruction pops one value from the data stack.
 
 This instruction is exposed in the language under the name `drop`.
 
-### `ROT` (`0x09`) `<a b c -- b c a>`
+#### `ROT` (`0x09`) `<a b c -- b c a>`
 
 The `ROT` instruction moves the third-from-the-top stack value to the top.
 
 This instruction is exposed in the language under the name `rot`.
 
-### `GET` (`0x0a`) `<a -- b>`
+#### `GET` (`0x0a`) `<a -- b>`
 
 The `GET` instruction consumes one value from the data stack. It interprets this value as a 16-bit address and reads two bytes from memory, address `a` and address `a+1`, and combines them big-endian. The resulting value is then pushed to the data stack.
 
@@ -156,7 +158,7 @@ If this address is `0xffff` or `0x0000`, the VM should treat this as an error.
 
 This instruction is exposed in the language under the name `get`.
 
-### `PUT` (`0x0b`) `<a b -- >`
+#### `PUT` (`0x0b`) `<a b -- >`
 
 The `PUT` instruction consumes two values from the data stack. It stores the value `a`, big-endian at address `b`.
 
@@ -164,7 +166,7 @@ If this address is `0xffff` or `0x0000`, the VM should treat this as an error.
 
 This instruction is exposed in the language under the name `put`.
 
-### `LOAD` (`0x0c`) `<a -- b>`
+#### `LOAD` (`0x0c`) `<a -- b>`
 
 The `LOAD` instruction consumes one value from the data stack. It reads the byte at address `a` and pushes it to the data stack.
 
@@ -172,7 +174,7 @@ If this address is `0xffff` or `0x0000`, the VM should treat this as an error.
 
 This instruction is exposed in the language under the name `load`.
 
-### `STORE` (`0x0d`) `<a b -- >`
+#### `STORE` (`0x0d`) `<a b -- >`
 
 The `STORE` instruction consumes one value from the data stack. It stores the byte `a` (the high byte of the value should be ignored) into address `b`.
 
@@ -180,7 +182,7 @@ If this address is `0xffff` or `0x0000`, the VM should treat this as an error.
 
 This instruction is exposed in the language under the name `store`.
 
-### `PUTC` (`0x0e`) `<a -- >`
+#### `PUTC` (`0x0e`) `<a -- >`
 
 The `PUTC` instruction consumes one value from the data stack. It then writes the low byte of this value to the serial output stream.
 
@@ -188,10 +190,46 @@ This stream may be a hardware serial port, `stdout`, or a graphical display, dep
 
 This instruction should not use buffered I/O, so the implementation should not wait for a newline before sending characters.
 
-### `GETS` (`0x0f`) `<a b -- >`
+This instruction is exposed in the language under the name `putc`.
+
+#### `GETS` (`0x0f`) `<a b -- >`
 
 The `GETS` instruction consumes two values from the data stack.
 
-This instruction reads a single, null-terminated line of input from the serial input stream, without a trailing newline. It then writes the string into memory, starting at `a`. No more than `b` bytes will be written and the string will be truncated if necessary.
+This instruction reads a single, null-terminated line of input from the serial input stream, without a trailing newline. It then writes the string into memory, starting at `a`. No more than `b` bytes will be written and the string will be truncated if necessary. The size, `,`, includes the null-terminator (i.e. it is a buffer size, not a string length).
 
 This stream may be a hardware serial port, `stdin`, or whatever other input facility the VM has available.
+
+This instruction is exposed in the language under the name `gets`.
+
+### Options
+
+These options (optional instructions) are defined. Their opcodes are not specified, and are decided by each VM implementation.
+
+#### `ABORT` `<a -- >`
+
+The `ABORT` instruction displays the message `a` (a null-terminated string) to the user, usually via the serial output port and exits the program. This instruction implies that an error occured, so should not be used for a successful exit. Many VMs will display a stack trace when this instruction is encountered.
+
+Since it is not possible to exit the program arbitrarily without this instruction, software fallbacks will usually enter an infinite loop.
+
+This instruction is exposed in the language under the name `abort`.
+
+#### `BREAK` `< -- >`
+
+The `BREAK` instruction is used to trigger a breakpoint. What exactly this entails is left up to individual VMs to decide; some may pause execution and allow it to be resumed manually, some may allow single-step execution following a breakpoint, and some may allow users to inspect execution state.
+
+A reasonable software fallback usually uses the `GETS` instruction to wait for a user to press enter, before continuing execution.
+
+This instruction is exposed in the language under the name `break`.
+
+### Features
+
+These features (feature instructions) are defined. Their opcodes are left unspecified, and are decided by each VM implementation.
+
+Unlike options, these instructions cannot have a reasonable fallback using the base instructions.
+
+#### `TICKS` `< -- a>`
+
+The `TICKS` instruction returns the amount of time that has elapsed since some unspecified starting point (usually the program start), in milliseconds, modulo 65536.
+
+This instruction is exposed in the language under the name `time.ticks`.
