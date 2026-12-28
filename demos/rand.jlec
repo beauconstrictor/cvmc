@@ -16,7 +16,7 @@ you have 5 attempts to guess a random number between 1 and 10.
 
   -- variables do not have initialisers, so it is common practice
   -- to immediately assign them on the same line.
-  var n: int (put (inc (mod rand.next 10)) n)
+  var n: int (put (inc rand.next (mod 10)) n)
   -- if you don't store anything in a variable, it is automatically
   -- initialised to 0.
   var correct: bool
@@ -31,7 +31,7 @@ you have 5 attempts to guess a random number between 1 and 10.
 
     (nip (io.geti buf))
 
-    (if-else (eq dup (get n)) {
+    (if-else dup (eq (get n)) {
       (set correct)
       -- 'stop' tells times to exit the loop once this iteration 
       -- finishes. it does NOT break from the loop immediately.

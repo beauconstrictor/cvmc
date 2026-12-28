@@ -19,6 +19,8 @@ const int escapes[256] = {
   ['t'] =  '\t',
   ['v'] =  '\v',
   ['e'] =  '\033',
+  ['\''] = '"',
+  ['"'] =  '\'',
 };
 
 bool append_symbol(Symbol sym, Symbols *syms, bool *redefined) {

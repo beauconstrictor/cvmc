@@ -335,6 +335,7 @@ bool deliteralise(Arena *arena, Tokens *toks, Error *error) {
             }
             c = strtol(s+1, NULL, 16);
             s += 2;
+            in_escape = false;
           } else if (in_escape) {
             c = escapes[(unsigned char)c];
             if (c == 0) {
