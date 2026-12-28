@@ -36,7 +36,7 @@ bool consume_assign(Tokens *toks, size_t i, Symbols *syms, Tokens *sym_toks, Err
   long value = read_number(&number, error);
   if (error->set) return false;
   bool redefined;
-  append_token_symbol(syms, &name, value, &redefined);
+  if (!append_token_symbol(syms, &name, value, &redefined)) return false;
   if (redefined)
     GIVE_ERROR_WITH_LEXEME("'%.*s' is already defined", name);
 
@@ -73,6 +73,7 @@ bool read_machine_definition(Arena *arena, const char *path,
   if (!lexer(source, path, &toks, error)) return false;
 
   Tokens feature_toks = {0};
+  Tokens region_toks = {0};
   Tokens option_toks = {0};
 
   size_t i = 0;
@@ -112,11 +113,12 @@ bool read_machine_definition(Arena *arena, const char *path,
 
         bool redefined;
         uint32_t value = ((uint32_t)start << 16) | end;
-        append_token_symbol(regions, &name, value, &redefined);
+        if (!append_token_symbol(regions, &name, value, &redefined)) return false;
         if (redefined)
           GIVE_ERROR_WITH_LEXEME("'%.*s' is already defined", name);
 
-        } break;
+        if (!append_token(name, &region_toks)) return false;
+      } break;
 
       case TOKEN_OPTION: {
         if (!consume_assign(&toks, i, options, &option_toks, error)) return false;
@@ -147,6 +149,14 @@ bool read_machine_definition(Arena *arena, const char *path,
     GIVE_ERROR("machine missing required region: 'code'", error_tok);
   if (!lookup_symbol("data", sizeof("data")-1, regions, NULL))
     GIVE_ERROR("machine missing required region: 'data'", error_tok);
+
+  for (size_t i = 0; i < region_toks.count; i++) {
+    Token tok = region_toks.items[i];
+    if (tok.length != 4 ||
+        (memcmp(tok.start, "code", 4) != 0 &&
+         memcmp(tok.start, "data", 4) != 0))
+      GIVE_ERROR_WITH_LEXEME("unsupported region: '%.*s'", tok);
+  }
 
   Symbols supported_features = {0};
   if(!append_symbol((Symbol){
@@ -188,10 +198,10 @@ bool read_machine_definition(Arena *arena, const char *path,
   #define ADD_OPCODE_TYPE(opcodes) \
     for (size_t i = 0; i < opcodes->count; i++) { \
       Symbol sym = opcodes->items[i]; \
-      if (sym.value < 0x10 || sym.value > UINT8_MAX) \
-        cli_error("opcode collides with base instruction set", "jalec"); \
       if (sym.value < 0 || sym.value > UINT8_MAX) \
         cli_error("opcode out of range (0-255)", "jalec"); \
+      if (sym.value < 0x10) \
+        cli_error("opcode collides with base instruction set", "jalec"); \
       if (opcode_used[sym.value]) \
         cli_error("machine file contains duplicate opcodes", "jalec"); \
       opcode_used[sym.value] = true; \
@@ -208,6 +218,7 @@ bool read_machine_definition(Arena *arena, const char *path,
 
   free(supported_features.items);
   free(feature_toks.items);
+  free(region_toks.items);
   free(option_toks.items);
   free(toks.items);
 
