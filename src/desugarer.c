@@ -332,6 +332,7 @@ bool deliteralise(Arena *arena, Tokens *toks, Error *error) {
                 .message = "expected hexadecimal escape",
                 .set = true,
               };
+              return false;
             }
             c = strtol(s+1, NULL, 16);
             s += 2;
