@@ -37,7 +37,7 @@ T
 T
 ```
 
-This format is used for loading the program only. The VM should have a 64KiB address space and it should parse these files line-by-line, writing the data into this address space. This entire address space need not be useable, but there must be at least one contiguous readable and writable region for the compiler to place data, and one contiguous readable region for the compiler to place code.
+This format is used for loading the program only. The VM should have a 64KiB address space and it should parse these files line-by-line, writing the data into this address space. This entire address space need not be usable, but there must be at least one contiguous readable and writable region for the compiler to place data, and one contiguous readable region for the compiler to place code.
 
 Once the bytecode file has been fully read into memory, it should not be used again by the VM.
 
@@ -108,7 +108,7 @@ This instruction is exposed in the language under the name `if-else`.
 
 ### `WHIL` (`0x04`) `<a b -- >`
 
-The `WHIL` instruction consumes two subroutine addresses from the data stack.
+The `WHIL` instruction consumes two subroutine addresses from the data stack. The two subroutines are popped once from the data stack and then stored as persistent VM state during execution. Nested `WHIL` calls are allowed, so this state should be tied to each invocation.
 
 It calls the subroutine `a`. When that subroutine returns, `WHIL` consumes its result from the data stack. If the result is zero, `WHIL` finishes. Otherwise, it calls the subroutine `b` and, when the body returns, repeats from the condition subroutine.
 
@@ -156,10 +156,42 @@ If this address is `0xffff` or `0x0000`, the VM should treat this as an error.
 
 This instruction is exposed in the language under the name `get`.
 
-### `PUT` (`0x0b`) `<a -- b>`
+### `PUT` (`0x0b`) `<a b -- >`
 
-The `PUT` instruction consumes one value from the data stack. It interprets this value as a 16-bit address and reads two bytes from memory, address `a` and address `a+1`, and combines them big-endian. The resulting value is then pushed to the data stack.
+The `PUT` instruction consumes two values from the data stack. It stores the value `a`, big-endian at address `b`.
 
 If this address is `0xffff` or `0x0000`, the VM should treat this as an error.
 
-This instruction is exposed in the language under the name `get`.
+This instruction is exposed in the language under the name `put`.
+
+### `LOAD` (`0x0c`) `<a -- b>`
+
+The `LOAD` instruction consumes one value from the data stack. It reads the byte at address `a` and pushes it to the data stack.
+
+If this address is `0xffff` or `0x0000`, the VM should treat this as an error.
+
+This instruction is exposed in the language under the name `load`.
+
+### `STORE` (`0x0d`) `<a b -- >`
+
+The `STORE` instruction consumes one value from the data stack. It stores the byte `a` (the high byte of the value should be ignored) into address `b`.
+
+If this address is `0xffff` or `0x0000`, the VM should treat this as an error.
+
+This instruction is exposed in the language under the name `store`.
+
+### `PUTC` (`0x0e`) `<a -- >`
+
+The `PUTC` instruction consumes one value from the data stack. It then writes the low byte of this value to the serial output stream.
+
+This stream may be a hardware serial port, `stdout`, or a graphical display, depending on how the VM is designed.
+
+This instruction should not use buffered I/O, so the implementation should not wait for a newline before sending characters.
+
+### `GETS` (`0x0f`) `<a b -- >`
+
+The `GETS` instruction consumes two values from the data stack.
+
+This instruction reads a single, null-terminated line of input from the serial input stream, without a trailing newline. It then writes the string into memory, starting at `a`. No more than `b` bytes will be written and the string will be truncated if necessary.
+
+This stream may be a hardware serial port, `stdin`, or whatever other input facility the VM has available.
