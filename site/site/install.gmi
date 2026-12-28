@@ -1,6 +1,6 @@
 # Install Jalec
 
-The latest version of `jalec` is v0.2.2.
+The latest version of `jalec` is v0.3.0.
 
 ## Release binaries
 
@@ -36,7 +36,18 @@ Compilation has not been verified outside of POSIX systems so, if you are buildi
 
 As this project is in pre-release (versions below v1.0.0), these releases do not use semantic versioning. Expect potentially breaking changes between every release (including patch releases).
 
-### v0.2.2 - 2026-21-27
+### v0.3.0 - 2026-12-28
+
+* Machine definitions now support instructions categories: `custom`, `option` and `feature` which have semantic meaning: options have software fallbacks, features have defined behaviour but no software fallback, and custom instruction are completely target-specific.
+* The existing lexer is now used to parse machine definition, which means you can use either hexadecimal or decimal literals in them.
+* Because of the overhauled machine definition format, the compiler now validates various possible mistakes within them.
+* You can now create custom constants in machine definitions for hardware registers, etc.
+* Added the `bw` function, which checks if a value is within a certain range.
+* `io.getf` now supports small numbers, like `0.000001234`.
+* Hexadecimal escapes in strings and character literals.
+* New language keywords, as a side effect of the machine definitions reusing the existing lexer: `region`, `custom`, `option`, `feature`.
+
+### v0.2.2 - 2026-12-27
 
 * Rebranded the language from CVM to Jalec, and the compiler from CVMC to `jalec`.
 * Added the `i8` type.
@@ -51,7 +62,7 @@ As this project is in pre-release (versions below v1.0.0), these releases do not
 * Removed the `swap` instruction (it is now implemented in-language).
 * Added a software fallback for the `abort` instruction.
 * Anonymous functions now own the lifetimes of their own local variables.
-* Certain functions are now longer pseudo-instructions.
+* Certain functions are no longer pseudo-instructions.
 * Fixed a small bug in error checking.
 
 ### v0.2.0 - 2026-12-24
@@ -69,7 +80,7 @@ As this project is in pre-release (versions below v1.0.0), these releases do not
 * Introduced the `rand`, `time` and `limits` modules.
 * Added the `times` and `range` functions.
 * More reliable string utilities.
-* Syntax highlighting in error message.
+* Syntax highlighting in error messages.
 * The simulator now reports leftover stack values at program exit.
 * Fixed memory leaks on the happy path (errors still leak memory for now).
 * Innumerable bugfixes across the entire compiler and standard library.
