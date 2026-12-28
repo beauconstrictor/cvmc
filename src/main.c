@@ -142,7 +142,7 @@ int main(int argc, char **argv) {
   bool verbose    = false;
   int pp_stage   = 0;
   size_t call_stack_depth = DEFAULT_CALL_STACK_DEPTH;
-  Symbols custom_opcodes = {0};
+  Symbols extra_opcodes = {0};
   char *machine_path = "sim";
 
   while ((opt = getopt(argc, argv, "hvo:tp:ld:rs:m:V")) != -1) {
@@ -219,31 +219,12 @@ int main(int argc, char **argv) {
   Symbols options = {0};
   Symbols customs = {0};
 
-  bool opcode_used[256] = {0};
-
   VERBOSE("machine", "reading machine definition...");
 
   if (!read_machine_definition(&arena, machine_path, &machine,
         &unsupported_features, &features, &vars, &options, &customs,
-        &error))
+        &error, &extra_opcodes))
     check_error(&error);
-
-  #define ADD_OPCODE_TYPE(opcodes) \
-    for (size_t i = 0; i < opcodes.count; i++) { \
-      Symbol sym = opcodes.items[i]; \
-      if (opcode_used[sym.value]) \
-        cli_error("machine file contains duplicate opcodes", argv[0]); \
-      opcode_used[sym.value] = true; \
-      bool redefined = false; \
-      append_symbol(sym, &custom_opcodes, &redefined); \
-      if (redefined) cli_error("machine file contains duplicate mnemonics", argv[0]); \
-    }
-
-  ADD_OPCODE_TYPE(features)
-  ADD_OPCODE_TYPE(options)
-  ADD_OPCODE_TYPE(customs)
-
-  #undef ADD_OPCODE_TYPE
 
   if (!desugar(&arena, &toks, &vars, &error, pp_stage, verbose,
         &machine)) check_error(&error);
@@ -252,12 +233,12 @@ int main(int argc, char **argv) {
     return 0;
   }
 
-  if (!verify_syntax(&toks, &error, &custom_opcodes)) check_error(&error);
+  if (!verify_syntax(&toks, &error, &extra_opcodes)) check_error(&error);
 
   Symbols syms = {0};
   FILE *out = get_handle(output, argv[0], false);
 
-  if (!assemble(out, &syms, &vars, &toks, &error, &custom_opcodes,
+  if (!assemble(out, &syms, &vars, &toks, &error, &extra_opcodes,
         verbose, &machine, &unsupported_features))
     check_error(&error);
 

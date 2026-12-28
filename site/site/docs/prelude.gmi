@@ -108,7 +108,7 @@ const false = 0  <bool>
 
 ## Functions
 
-Function definitions ending with a `*` are pseudo-instructions. The character is a signal to the compiler (and reader) and is not used at call-sites. Pseudo-instructions represent functions that may be implemented as primitive VM instructions in some implementations, so should not be taken to have a valid address. No other modules include pseudo-instructions, so they are exclusively documented here.
+Function definitions ending with an `*` are pseudo-instructions. The character is a signal to the compiler (and reader) and is not used at call-sites. Pseudo-instructions represent functions that may be implemented as primitive VM instructions in some implementations, so should not be taken to have a valid address. 
 
 Note that if you chose to export a symbol table with `jalec`, it will include the `*` in pseudo-instruction names.
 

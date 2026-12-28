@@ -18,9 +18,7 @@ bool consume_tok(Tokens *toks, Token *tok, size_t i, TokenKind kind,
   if (tok->kind != kind)
     GIVE_ERROR_WITH_LEXEME("unexpected '%.*s'", *tok);
 
-  remove_token(toks, i);
-
-  return true;
+  return remove_token(toks, i);
 }
 
 bool consume_assign(Tokens *toks, size_t i, Symbols *syms, Tokens *sym_toks, Error *error) {
@@ -42,7 +40,9 @@ bool consume_assign(Tokens *toks, size_t i, Symbols *syms, Tokens *sym_toks, Err
   if (redefined)
     GIVE_ERROR_WITH_LEXEME("'%.*s' is already defined", name);
 
-  if (sym_toks != NULL) append_token(name, sym_toks);
+  if (sym_toks != NULL) {
+    if (!append_token(name, sym_toks)) return false;
+  }
 
   return true;
 
@@ -59,7 +59,8 @@ char *read_builtin_machine(Arena *arena, const char *path) {
 
 bool read_machine_definition(Arena *arena, const char *path,
     Symbols *regions, Symbols *unsupported_features, Symbols *features,
-    Symbols *consts, Symbols *options, Symbols *customs, Error *error) {
+    Symbols *consts, Symbols *options, Symbols *customs, Error *error,
+    Symbols *extra_opcodes) {
   static char buf[256];
 
   char *source = read_file(arena, path);
@@ -82,7 +83,7 @@ bool read_machine_definition(Arena *arena, const char *path,
 
     switch (tok.kind) {
       case TOKEN_CONST: {
-        consume_assign(&toks, i, consts, NULL, error);
+        if (!consume_assign(&toks, i, consts, NULL, error)) return false;
       } break;
 
       case TOKEN_REGION: {
@@ -101,6 +102,14 @@ bool read_machine_definition(Arena *arena, const char *path,
         if (error->set) return false;
         long end = read_number(&end_tok, error);
         if (error->set) return false;
+
+        if (start < 0 || start > UINT16_MAX)
+          GIVE_ERROR("region start address out of range", start_tok);
+        if (end < 0 || end > UINT16_MAX)
+          GIVE_ERROR("region end address out of range", end_tok);
+        if (start > end)
+          GIVE_ERROR("region start must not exceed end", end_tok);
+
         bool redefined;
         uint32_t value = ((uint32_t)start << 16) | end;
         append_token_symbol(regions, &name, value, &redefined);
@@ -110,15 +119,15 @@ bool read_machine_definition(Arena *arena, const char *path,
         } break;
 
       case TOKEN_OPTION: {
-        consume_assign(&toks, i, options, &option_toks, error);
+        if (!consume_assign(&toks, i, options, &option_toks, error)) return false;
       } break;
 
       case TOKEN_FEATURE: {
-        consume_assign(&toks, i, features, &feature_toks, error);
+        if (!consume_assign(&toks, i, features, &feature_toks, error)) return false;
       } break;
 
       case TOKEN_CUSTOM: {
-        consume_assign(&toks, i, customs, NULL, error);
+        if (!consume_assign(&toks, i, customs, NULL, error)) return false;
       } break;
 
       default: {
@@ -134,11 +143,16 @@ bool read_machine_definition(Arena *arena, const char *path,
   if (!lookup_symbol("heap-size", sizeof("heap-size")-1, consts, NULL))
     GIVE_ERROR("machine missing required constant: 'heap-size'", error_tok);
 
+  if (!lookup_symbol("code", sizeof("code")-1, regions, NULL))
+    GIVE_ERROR("machine missing required region: 'code'", error_tok);
+  if (!lookup_symbol("data", sizeof("data")-1, regions, NULL))
+    GIVE_ERROR("machine missing required region: 'data'", error_tok);
+
   Symbols supported_features = {0};
-  append_symbol((Symbol){
+  if(!append_symbol((Symbol){
     .name = "time.ticks",
     .length = sizeof("time.ticks")-1,
-  }, &supported_features, NULL);
+  }, &supported_features, NULL)) return false;
 
   for (size_t i = 0; i < feature_toks.count; i++) {
     Token tok = feature_toks.items[i];
@@ -148,25 +162,49 @@ bool read_machine_definition(Arena *arena, const char *path,
 
   for (size_t i = 0; i < supported_features.count; i++) {
     Symbol feat = supported_features.items[i];
-    if (!lookup_symbol(feat.name, feat.length, features, NULL))
-      append_symbol(feat, unsupported_features, NULL);
+    if (!lookup_symbol(feat.name, feat.length, features, NULL)) {
+      if (!append_symbol(feat, unsupported_features, NULL)) return false;
+    }
   }
 
   Symbols supported_options = {0};
-  append_symbol((Symbol){
+  if (!append_symbol((Symbol){
     .name = "abort",
     .length = sizeof("abort")-1,
-  }, &supported_options, NULL);
-  append_symbol((Symbol){
+  }, &supported_options, NULL)) return false;
+  if (!append_symbol((Symbol){
     .name = "break",
     .length = sizeof("break")-1,
-  }, &supported_options, NULL);
+  }, &supported_options, NULL)) return false;
 
   for (size_t i = 0; i < option_toks.count; i++) {
     Token tok = option_toks.items[i];
     if (!lookup_symbol(tok.start, tok.length, &supported_options, NULL))
       GIVE_ERROR("unknown option", tok);
   }
+
+  bool opcode_used[256] = {0};
+
+  #define ADD_OPCODE_TYPE(opcodes) \
+    for (size_t i = 0; i < opcodes->count; i++) { \
+      Symbol sym = opcodes->items[i]; \
+      if (sym.value < 0x10 || sym.value > UINT8_MAX) \
+        cli_error("opcode collides with base instruction set", "jalec"); \
+      if (sym.value < 0 || sym.value > UINT8_MAX) \
+        cli_error("opcode out of range (0-255)", "jalec"); \
+      if (opcode_used[sym.value]) \
+        cli_error("machine file contains duplicate opcodes", "jalec"); \
+      opcode_used[sym.value] = true; \
+      bool redefined = false; \
+      if (!append_symbol(sym, extra_opcodes, &redefined)) return false; \
+      if (redefined) cli_error("machine file contains duplicate mnemonics", "jalec"); \
+    }
+
+  ADD_OPCODE_TYPE(features);
+  ADD_OPCODE_TYPE(options);
+  ADD_OPCODE_TYPE(customs);
+
+  #undef ADD_OPCODE_TYPE
 
   free(supported_features.items);
   free(feature_toks.items);
