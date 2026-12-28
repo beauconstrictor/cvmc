@@ -16,7 +16,7 @@ const limit = 1000
 
   var i: int
 
-  (range i 2 (sqrt limit) {
+  (range i 2 (add (sqrt limit) 1) {
     (if (not (load (at sieve (width sieve) (get i)))) {
 
       var j: int
