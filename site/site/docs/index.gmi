@@ -10,9 +10,10 @@ This documentation is still a work-in-progress, and, for some modules, the imple
 ## Standard libary reference
 
 => prelude.gmi `prelude` (builtins)
-=> io.gmi `io`
 => time.gmi `time`
+=> io.gmi `io`
 => limits.gmi `limits`
+=> rand.gmi `rand`
 
 ## Virtual machine
 

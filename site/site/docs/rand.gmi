@@ -1,0 +1,33 @@
+# `rand`
+
+=> https://github.com/beauconstrictor/jalec/blob/main/src/std/rand.jlec This module is implemented in `/src/std/rand.jlec`.
+
+This module implements pseudo-random number generation using a linear congruential generator (LCG), so is not cryptographically secure.
+
+## Globals
+
+This variable tracks the current state of the LCG.
+
+```jalec
+var state: int
+```
+
+## Functions
+
+This function sets the LCG's state to a new value. Since the state is initialised to zero, this LCG will behave exactly the same every the the program is run, unless you pass the value of `time.ticks` into `rand.seed` before using the LCG.
+
+```jalec
+{:seed <n -- > ...}
+```
+
+This function calculates the next state of the LCG, updates the global variable, `state`, to this new value, and then returns the new state.
+
+```jalec
+{:next < -- n> ...}
+```
+
+The LCG uses this formula to advance to the next value:
+
+```
+stateₙ₊₁ = (stateₙ × 25173) + 13849 mod 65536
+```
