@@ -4,7 +4,7 @@
 
 ## Globals
 
-This variable tracks the start of a `begin`-`check` pair. Because this is a single global-variable, these pairs cannot be nested.
+This variable tracks the start of a `begin`-`check` timing pair. Because this is a single global-variable, these pairs cannot be nested.
 
 ```jalec
 var start: uint
@@ -25,7 +25,7 @@ The `time.ticks` function returns the number of milliseconds elapsed since some 
 
 ## Functions
 
-This function writes the current value of `time.ticks` into the `start` variable, effectively starting a `begin`-`check` pair.
+This function writes the current value of `time.ticks` into the `start` variable, effectively starting a `begin`-`check` timing pair.
 
 ```jalec
 {:begin < -- > ...}
