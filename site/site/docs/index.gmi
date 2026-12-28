@@ -12,6 +12,7 @@ This documentation is still a work-in-progress, and, for some modules, the imple
 => prelude.gmi `prelude` (builtins)
 => io.gmi `io`
 => time.gmi `time`
+=> limits.gmi `limits`
 
 ## Virtual machine
 
