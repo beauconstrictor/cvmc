@@ -12,22 +12,6 @@
 #include "simulator.h"
 #include "desugarer.h"
 
-/*
- * TODO:  remove duplicated subroutines (by content, not name)
- * TODO:  make float operations more precise
- * TODO:  order-independent struct definitions
- * FIXME: there is a memory leak if you get a throw in the simulator
- * TODO:  write getting started guides
- * TODO:  write syntax and language feature documentation
- *
- * before v1.0.0:
- *
- * TODO:  implement a proper first-fit allocator in heap
- * TODO:  fully document the entire stdlib
- * TODO:  have the simulator detect calls in data region and memory
- *        access in code region (what about bind?)
- */
-
 #define USAGE "Usage: %s [OPTION]... [MODE] FILE \n" \
               "Try passing '-h' for more information.\n"
 
