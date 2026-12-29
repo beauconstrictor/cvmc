@@ -1,0 +1,28 @@
+# Oh no!
+
+We couldn't find that page.
+
+```
+               .
+            \  :  / 
+             ' _ '
+         -= ( (_) ) =-
+             .   .
+            /  :  \
+        .-.    '
+        |.|
+      /)|`|(\
+     (.(|'|)`)      ...tumbleweed...
+  ~~~~`\`'./'~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  jgs   |.|           ~~
+        |`|                            ~~
+       ,|'|.      (_)          ~~
+        "'"        \"\
+             ~~     ^~^
+```
+
+Hopefully these will get you back on track:
+
+=> $(ROOT)      Homepage
+=> $(ROOT)/docs Jalec Documentation
+=> $(ROOT)/install.gmi Install Jalec
