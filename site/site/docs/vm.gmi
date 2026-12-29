@@ -57,7 +57,7 @@ The VM can handle errors in whatever way it sees fit. This may include crashing 
 
 The `PUSH` instruction is the only instruction that is not a single byte; the two bytes following the opcode will contain an immediate 16-bit value which should be pushed onto the data stack. A `PUSH`'s bytes should not cross the end of the address space (i.e. have a starting address greater than `0xfffd`).
 
-=> https://github.com/beauconstrictor/jalec/blob/main/vm-reference.py This VM is deliberately designed to balance expressiveness and ease of implementation. To see how simple it is to implement, see this minimal Python reference implementation.
+=> https://github.com/beauconstrictor/jalec/blob/main/reference-vm.py This VM is deliberately designed to balance expressiveness and ease of implementation. To see how simple it is to implement, see this minimal Python reference implementation.
 
 ## Jalec ISA
 
