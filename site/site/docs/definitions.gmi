@@ -8,6 +8,7 @@ These are the built-in definitions:
 
 * `sim`: Targets `jalec`'s built-in VM.
 * `s6`: Targets the Ozpex S6 (an extremely minimal single-instruction computer)
+* `ref`: Targets the included Python reference VM.
 
 In a machine definition, you specify constants, which are accessible directly by the Jalec program, memory regions for Jalec to place code and data in, and instructions. The definition language itself is a small subset of Jalec, containing only declarations. Essentially, each line contains a declaration type, a name and value, like this:
 

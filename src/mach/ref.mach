@@ -1,0 +1,5 @@
+const locals-size = 8192
+const heap-size   = 16384
+
+region code = 0x0002 0x7fff
+region data = 0x8000 0xffff

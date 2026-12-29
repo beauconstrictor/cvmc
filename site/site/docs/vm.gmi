@@ -204,34 +204,15 @@ This stream may be a hardware serial port, `stdin`, or whatever other input faci
 
 This instruction is exposed in the language under the name `gets`.
 
-### Options
+### Additional instructions
 
-These options (optional instructions) are defined. Their opcodes are not specified, and are decided by each VM implementation.
+These options and features are defined. Their opcodes are not specified, and are decided by each VM implementation. To reduce duplication in these docs, the semantics of these instructions is also not defined here, but in the relevant standard library documentation, which implementers and Jalec programmers alike should reference.
 
-#### `ABORT` `<a -- >`
+#### Options
 
-The `ABORT` instruction displays the message `a` (a null-terminated string) to the user, usually via the serial output port and exits the program. This instruction implies that an error occurred, so should not be used for a successful exit. Many VMs will display a stack trace when this instruction is encountered.
+* `abort`
+* `break`
 
-Since it is not possible to exit the program arbitrarily without this instruction, software fallbacks will usually enter an infinite loop.
+#### Features
 
-This instruction is exposed in the language under the name `abort`.
-
-#### `BREAK` `< -- >`
-
-The `BREAK` instruction is used to trigger a breakpoint. What exactly this entails is left up to individual VMs to decide; some may pause execution and allow it to be resumed manually, some may allow single-step execution following a breakpoint, and some may allow users to inspect execution state.
-
-A reasonable software fallback usually uses the `GETS` instruction to wait for a user to press enter, before continuing execution.
-
-This instruction is exposed in the language under the name `break`.
-
-### Features
-
-These features (feature instructions) are defined. Their opcodes are left unspecified, and are decided by each VM implementation.
-
-Unlike options, these instructions cannot have a reasonable fallback using the base instructions.
-
-#### `TICKS` `< -- a>`
-
-The `TICKS` instruction returns the amount of time that has elapsed since some unspecified starting point (usually the program start), in milliseconds, modulo 65536.
-
-This instruction is exposed in the language under the name `time.ticks`.
+* `time.ticks`

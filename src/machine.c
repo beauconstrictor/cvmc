@@ -7,6 +7,7 @@
 #include "machine.h"
 
 #include "../build/sim.h"
+#include "../build/ref.h"
 #include "../build/s6.h"
 
 bool consume_tok(Tokens *toks, Token *tok, size_t i, TokenKind kind,
@@ -53,6 +54,8 @@ char *read_builtin_machine(Arena *arena, const char *path) {
     return arena_sprintf(arena, "%.*s", src_mach_s6_mach_len, src_mach_s6_mach);
   else if (strcmp(path, "sim") == 0)
     return arena_sprintf(arena, "%.*s", src_mach_sim_mach_len, src_mach_sim_mach);
+  else if (strcmp(path, "ref") == 0)
+    return arena_sprintf(arena, "%.*s", src_mach_ref_mach_len, src_mach_ref_mach);
   else
     return NULL;
 }

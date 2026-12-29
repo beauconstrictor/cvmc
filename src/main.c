@@ -30,11 +30,12 @@
              "Modes:\n" \
              "\t-l     Stop compilation after lexing\n" \
              "\t-pX    Stop compilation after a specific desugaring stage (0 for all)\n" \
-             "\t-r     Run program after compilation\n" \
+             "\t-r     Run program after compilation, in the built-in VM\n" \
              "\n" \
              "Built-in definitions:\n" \
-             "\t'sim'  Targets the builtin VM implementation\n" \
+             "\t'sim'  Targets the built-in VM implementation\n" \
              "\t's6'   Targets the Ozpex S6's VM implementation\n" \
+             "\t'ref'  Targets the included Python reference VM\n" \
              "\n" \
              "Use '-' in place of paths to use the standard output.\n" \
 
