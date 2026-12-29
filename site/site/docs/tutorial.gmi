@@ -1,0 +1,121 @@
+# The Jalec Manual
+
+This document is a tutorial for the Jalec programming language. It assumes you are familiar with basic programming concepts like variables, types, and statements.
+
+There are several other resources to help you learn Jalec:
+
+=> 5min.gmi Jalec in 5 minutes
+=> index.gmi The Jalec documentation
+
+## The structure of a Jalec program
+
+At the highest level, a Jalec program is a series of definitions, of which there are several types:
+
+* Functions
+* Global variables
+* Types
+* Structs
+* Enums
+
+However, only one of these exists once the compiler has finished processing your code: function definitions; every other type of declaration is lowered by the _desugarer_ into more functions. For example, structs definitions are lowered into a series of functions that take a pointer to a struct and return a pointer to a specific field in that struct.
+
+There are also `import` statements, which bring the definitions from another _module_ into the program. To access these definitions, you must prefix their names with the module name, to prevent issues when multiple modules have a definition with the same name. A module is simply a single file of Jalec code. All programs consist of a single main module (the filename you pass into the compiler), which imports other modules (which may themselves import yet more modules).
+
+_Module names_ are distinct from _file names_, despite a module really just being a Jalec file, because module names do not have an extension, whereas files generally should. The compiler will automatically add the `.jlec` extension before trying to open the file. Furthermore, the compiler has a collection of modules built-in to it which implement common functionality like arithmetic and I/O. Together, these modules make up the Jalec _standard library_. This is why you can write:
+
+```jalec
+import io
+```
+
+And not:
+
+```jalec
+import jalec/src/std/io.jlec
+```
+
+WHen importing a module, the module's name is relative to the importing module. That means that, given a file tree like this:
+
+```
+.
+├── a
+│   ├── x.jlec
+│   ├── y.jlec
+└── b
+    ├── y.jlec
+    └── z.jlec
+```
+
+A `import y` within the file `a/x.jlec` would resolve to the file `a/y.jlec`, while an `import y` within the file `b/z.jlec` would resolve to the file `b/y.jlec`.
+
+### Function definitions
+
+Returning to the structure of Jalec programs, there is one last missing piece: what exactly goes in a function definition?
+
+Well first, they must, of course, contain a name:
+
+```jalec
+{:my-function
+...
+}
+```
+
+Here, `my-function` is the name of the function that this definition creates. The ellipsis represents the function _body_, which is where the actual code goes.
+
+This is where Jalec differs from most conventional programming languages that exist today, which usually fit comfortably into one of two categories:
+
+* Statement-oriented: A function body consists of a series of _statements_, which perform some action. 
+* Expression-oriented: A function body consists of a series of _expressions_, which perform some calculation, which may have side effects.
+
+Jalec, on the other hand, has neither expressions nor statements. It  is a _word-oriented_ language, meaning function bodies consist entirely of words. A word can be one of a few things:
+
+* A call to a function, like this: `io.puts`, which is executed immediately.
+* A _literal_ push (`23`, `'x'`, `"Hi!"`, `3.4`, etc.), whose value is pushed onto the stack when it is encountered.
+* An anonymous function - a function which is used once, at this point in the program. Instead of being called, it is pushed onto the stack as a value, making it a special type of literal push: `{add}` would push a function containing the single word, `add`, onto the stack. This is one of the most powerful features of Jalec.
+
+This works because Jalec is a stack-based language, so all functions operate on an implicit stack. Some functions add new things to the stack, and other functions consume values from the top of the stack. Literals are used to _push_ (add) a specific hardcoded value to the top of the stack.
+
+### Your first program
+
+Let's break down a simple program:
+
+```jalec
+import io            -- this imports the module 'io', giving us
+                     -- access to the 'io.puts' function.
+
+{:main               -- this is a function declaration. the function
+                     -- called 'main' is required in every program,
+                     -- and is automatically called when your program
+                     -- starts. it is often referred to as the entry 
+                     -- point.
+
+  "Hello, world!\n"  -- this is a string literal push.
+  io.puts            -- this is a call to a function.
+}
+```
+
+To compile that program using `jalec`, the Jalec compiler (assuming it is saved as `hello.jlec`), you would run this command in your terminal:
+
+```
+$ jalec hello.jlec
+```
+
+The compiled program will then be saved as `a.out` for you to pass into a VM. Alternatively, you can run the program immediately upon compiling it, like this:
+
+```
+$ jalec -r hello.jlec
+Hello, world!
+```
+
+The Jalec compiler is very powerful, so there are many helpful features like this to help you.
+
+Returning to our program above, while you _can_ write it that way, it is more idiomatic to write it like this:
+
+```jalec
+import io
+
+{:main
+  (io.puts "Hello, world!\n")
+}
+```
+
+Just like with definitions, these parentheses are removed by the desugarer in a process known as _deparenthesisation_.

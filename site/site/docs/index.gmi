@@ -2,10 +2,11 @@
 
 This documentation is still a work-in-progress, and, for some modules, the implementation is still the best reference.
 
-## Getting started with Jalec
+## Learning Jalec
 
 => 5min.gmi Learn Jalec in 5 minutes - A source-code only tour through Jalec.
 => demos.gmi Demo Programs - A suite of simple demos exercising various language features.
+=> tutorial.gmi The Jalec Manual - A comprehensive guide to the Jalec language.
 
 ## Standard library reference
 
