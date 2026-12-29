@@ -91,7 +91,7 @@ struct person: (
 
 -- import module-name
 
--- to access the types, variables and functions from another modlue,
+-- to access the types, variables and functions from another module,
 -- prefix them with the module's name. for example, if module-name
 -- had a function called 'double', you could access it with the name:
 

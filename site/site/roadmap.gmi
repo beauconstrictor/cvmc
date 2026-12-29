@@ -1,0 +1,20 @@
+# Jalec Development Roadmap
+
+Jalec is still in its pre-release stage, so development is fast-moving, and compatibility is unlikely between releases.
+
+## oadmap to `v1.0.0`
+
+These features are not listed in any particular order.
+
+* Implement `heap.free` (i.e. use a first-fit allocator, not a bump allocator).
+* Allow structs to forward-reference each other.
+* Thorougly document the standard library, compiler, and language semantics.
+* Crash on nil-pointer dereferences in the built-in simulator.
+* Create new `feature` instructions for file I/O and keyboard input.
+
+## And beyond...
+
+* Remove calls to empty subroutines.
+* Remove duplicated subroutines (binaries often include lots of subroutines that just push `true` or `false`, for example).
+* Overhaul the `float` library (IEEE 754? custom binary format?)
+* Fix miscellaneous memory leaks on error paths.

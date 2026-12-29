@@ -2,12 +2,12 @@
 
 This documentation is still a work-in-progress, and, for some modules, the implementation is still the best reference.
 
-## Geting started with Jalec
+## Getting started with Jalec
 
 => 5min.gmi Learn Jalec in 5 minutes - A source-code only tour through Jalec.
 => demos.gmi Demo Programs - A suite of simple demos exercising various language features.
 
-## Standard libary reference
+## Standard library reference
 
 => prelude.gmi `prelude` (builtins)
 => time.gmi `time`

@@ -1,6 +1,6 @@
 # Demo Programs
 
-These progams roughly increase in complexity, from top to bottom, so you can read until you feel you understand enough to get started.
+These programs roughly increase in complexity, from top to bottom, so you can read until you feel you understand enough to get started.
 
 ## Hello, world!
 

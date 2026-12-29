@@ -210,7 +210,7 @@ These options (optional instructions) are defined. Their opcodes are not specifi
 
 #### `ABORT` `<a -- >`
 
-The `ABORT` instruction displays the message `a` (a null-terminated string) to the user, usually via the serial output port and exits the program. This instruction implies that an error occured, so should not be used for a successful exit. Many VMs will display a stack trace when this instruction is encountered.
+The `ABORT` instruction displays the message `a` (a null-terminated string) to the user, usually via the serial output port and exits the program. This instruction implies that an error occurred, so should not be used for a successful exit. Many VMs will display a stack trace when this instruction is encountered.
 
 Since it is not possible to exit the program arbitrarily without this instruction, software fallbacks will usually enter an infinite loop.
 
