@@ -69,7 +69,7 @@ This is a calculator that uses _reverse polish notation_, where both operands co
 5 / (5 + 2) -> 5 5 2 + /
 ```
 
-RPN is popular because it doesn't require parentheses, and is easier to parse than normal, _infix_, notation. However, it is usually harder to understsand than infix. Jalec itself allows both RPN and a middle-ground syntax, called prefix notation.
+RPN is popular because it doesn't require parentheses, and is easier to parse than normal, _infix_, notation. However, it is usually harder to understand than infix. Jalec itself allows both RPN and a middle-ground syntax, called prefix notation.
 
 The program evaluates postfix (RPN) syntax using a stack: the calculator reads your input from left to right and pushes numbers once it finds them. When it finds an operator, it consumes the top two numbers and pushes the result of the operation, applied to those two values.
 

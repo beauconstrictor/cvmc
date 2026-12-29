@@ -39,7 +39,7 @@ option break = 0x12
 custom set-pixel = 0x13
 ```
 
-Notice that you have to specify opcodes explicitly. This is because the Jalec VM does not specify opcodes for any instructions besdies the base ISA, leaving that up to the target VM to decide.
+Notice that you have to specify opcodes explicitly. This is because the Jalec VM does not specify opcodes for any instructions besides the base ISA, leaving that up to the target VM to decide.
 
 => vm.gmi For a complete list of allowed `option` and `feature` instructions, see the VM documentation.
 

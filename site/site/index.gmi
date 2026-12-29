@@ -46,6 +46,6 @@ As is all too common in software, it depends. Jalec is not a general-purpose pro
 
 ## License
 
-`jalec` and the Jalec project are licensed under the open-source MIT license. As a result, you may use any compatible license (essentially any license) for your own programs develoepd with Jalec. You are explicitly permitted to develop commercial applications using Jalec.
+`jalec` and the Jalec project are licensed under the open-source MIT license. As a result, you may use any compatible license (essentially any license) for your own programs developed with Jalec. You are explicitly permitted to develop commercial applications using Jalec.
 
 => https://beauconstrictor.com Copyright (C) 2026 Beau Constrictor.

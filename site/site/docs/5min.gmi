@@ -238,7 +238,7 @@ import io -- (this module lets your program output data, and read
   -- use the 'get' and 'put' functions instead. these operate on
   -- 16-bit values which are stored big-endian in memory.
 
-  (put "Linux Torvalds" linus person.name)
+  (put "Linus Torvalds" linus person.name)
   (put 56 linus person.age)
   (put fruits.apple linus person.favourite-fruits)
   (put fruits.pear (add linus person.favourite-fruits fruits))
