@@ -162,7 +162,7 @@ Enumerations, marked with the `enum` keyword, are one of the simplest types of d
 enum fruits: (apple, banana, orange)
 ```
 
-Conceptually, this definition is simply transformed into this:
+Note the commas here. In Jalec, commas are a whitespace character which is effectively ignored by the compiler. Conceptually, this definition is simply transformed into this:
 
 ```jalec
 const fruits.apple = 0
@@ -212,4 +212,4 @@ Since exceptions in Jalec are registered in the `exceptions` enum, it is possibl
 
 #### Structs
 
-
+Structs are a deceptively simple type of definition. They allow you to create complex data structures in Jalec, beyond simple arrays (although they can contain arrays, if you wish).
