@@ -390,7 +390,7 @@ var __locals-len: int
   (ref-local locals.alloc)
 }
 
-{:bind <[a b c .. * n] n f -- f'>
+{:bind <[a b c .. * n] n f -- f'> <!no-mem>
   require heap
  
   var n: int (put swap inc n)
