@@ -6,6 +6,9 @@ There are several other resources to help you learn Jalec:
 
 => 5min.gmi Jalec in 5 minutes
 => index.gmi The Jalec documentation
+=> demos.gmi Jalec demo programs
+
+This manual is not a complete guide to the entirety of the language. In particular, it should be supplemented with the Jalec demo programs, which show how to build more complete programs in the language, and the module documentation (particularly the `prelude` module), which explain all of the functions, types and other definitions at your disposal.
 
 ## The structure of a Jalec program
 
@@ -17,7 +20,7 @@ At the highest level, a Jalec program is a series of definitions, of which there
 * Structs
 * Enums
 
-However, only one of these exists once the compiler has finished processing your code: function definitions; every other type of declaration is lowered by the _desugarer_ into more functions. For example, structs definitions are lowered into a series of functions that take a pointer to a struct and return a pointer to a specific field in that struct. From here on, the terms _definition_ and _declarations_ are used interchangably.
+However, only one of these exists once the compiler has finished processing your code: function definitions; every other type of declaration is lowered by the _desugarer_ into more functions. For example, structs definitions are lowered into a series of functions that take a pointer to a struct and return a pointer to a specific field in that struct. From here on, the terms _definition_ and _declarations_ are used interchangeably.
 
 There are also `import` statements, which bring the definitions from another _module_ into the program. To access these definitions, you must prefix their names with the module name, to prevent issues when multiple modules have a definition with the same name. A module is simply a single file of Jalec code. All programs consist of a single main module (the filename you pass into the compiler), which imports other modules (which may themselves import yet more modules).
 
@@ -47,11 +50,35 @@ WHen importing a module, the module's name is relative to the importing module. 
 
 A `import y` within the file `a/x.jlec` would resolve to the file `a/y.jlec`, while an `import y` within the file `b/z.jlec` would resolve to the file `b/y.jlec`.
 
+### Annotations
+
+As with all programming languages, Jalec also has comments. Single lines comments use `--`, like this:
+
+```jalec
+-- this is a comment!
+```
+
+You can create multiline comments using angled brackets. These can be nested. Usually, multiline comments are used to create _annotations_, which are essentially comments that you will find in agreed-upon places in the source code, and contain structured information.
+
+For example, you mark the inputs and outputs of a function using an annotation, like this:
+
+```jalec
+{:add <a b -- a+b ...}
+```
+
+You can also use annotations to signify which exceptions a function may raise:
+
+```jalec
+{:div <!div-zero> ...}
+```
+
+=> prelude.gmi Exception annotations are documented more thoroughly in the `exceptions` section of the prelude documentation.
+
 ### Function definitions
 
 Returning to the structure of Jalec programs, there is one last missing piece: what exactly goes in a function definition?
 
-Well first, they must, of course, contain a name:
+Well, first, they must, of course, contain a name:
 
 ```jalec
 {:my-function
@@ -140,7 +167,7 @@ The desugarer makes several other transformations to your program, and their ord
 * 4. Deenumeration; enum definitions are transformed into constants and a special `nameof` function definition.
 * 5. Detypification; type definitions are converted into single-member struct definitions.
 * 6. Destruction; struct definitions become accessor functions and size constants.
-* 7. Deparenthesisation; parentheses are entirely removed from the token stream, as decribed above.
+* 7. Deparenthesisation; parentheses are entirely removed from the token stream, as described above.
 * 8. Deinclusion; function definitions are created containing the inline bytes of included files.
 * 9. Deliteralisation; wide literals like strings and floats are converted into function definitions of inline bytes.
 * 10. Dereflectification; `size`, `const` and `len` calls are evaluated at compile time. 
@@ -148,9 +175,9 @@ The desugarer makes several other transformations to your program, and their ord
 * 12. Deanonymification; anonymous functions are extracted into placeholder-named functions.
 * 13. Delocalisation; Non-static local variables are transformed into calls to the `prelude`'s local-variable suite.
  
- By the end of this process, your program has been transformed into what is effectively an assembly language for the Jalec VM, which happens to still be valid perfectly valid (if unusal) source code.
+ By the end of this process, your program has been transformed into what is effectively an assembly language for the Jalec VM, which happens to still be valid perfectly valid (if unusual) source code.
 
- ### Other definitions
+### Other definitions
 
 Now that we understand how Jalec processes your code, the time has come to see the other types of definition available to you.
 
@@ -162,7 +189,7 @@ Enumerations, marked with the `enum` keyword, are one of the simplest types of d
 enum fruits: (apple, banana, orange)
 ```
 
-Note the commas here. In Jalec, commas are a whitespace character which is effectively ignored by the compiler. Conceptually, this definition is simply transformed into this:
+Note the commas here. In Jalec, commas are a whitespace character which are effectively ignored by the compiler. Conceptually, this definition is simply transformed into this:
 
 ```jalec
 const fruits.apple = 0
@@ -172,7 +199,7 @@ const fruits.orange = 2
 
 It will also create another constant:
 
-```
+```jalec
 const fruits = 2
 ```
 
@@ -184,11 +211,12 @@ As you can see, the compiler simply transformed the enum into a series of named 
 $ jalec hello.jlec -s-
 ```
 
-The accumulated symbol table is enormous, but extremely helpful for debugging; it shows the compiled addresses of functions, the sizes of variables and types, the IDs of local variables, and more. It is a TSV file, split into 3 sections:
+The accumulated symbol table is enormous, and even small programs will have hundreds of symbols. However, it is extremely helpful for debugging; it shows the compiled addresses of functions, the sizes of variables and types, the IDs of local variables, and more. It is a TSV file, split into 4 sections:
 
-* Miscellaneous - sizes, variables, enums, machine constants, etc.
-* Functions - the compiled addresses of functions.
-* Machine - the memory regions defined in the symbol table.
+* Miscellaneous - sizes, variables, enums, constants defined in the machine definitions, etc.
+* Functions - the compiled addresses of functions. Functions which are not actually used in the program do not end up here. 
+* Machine - the memory regions defined in the active machine definition file.
+* Instructions - any extra instructions supported by the target VM, besides the base ISA.
 
 Throughout the symbol table, you will see various symbols prefixed with `#`, `@` and `$`. These represent, respectively, the size (total size), width (size of the underlying type) and length (array length) of a variable or struct member. Since types are ultimately transformed into structs, you will find that they have prefixed symbols too. You will also see the size prefix for memory regions, which represent how much of that region is in use by the compiled program - a very useful statistic, as the actual bytecode file is generally much larger due to its format.
 
@@ -212,4 +240,58 @@ Since exceptions in Jalec are registered in the `exceptions` enum, it is possibl
 
 #### Structs
 
-Structs are a deceptively simple type of definition. They allow you to create complex data structures in Jalec, beyond simple arrays (although they can contain arrays, if you wish).
+Structs are a deceptively simple type of definition. They allow you to create complex data structures in Jalec, beyond simple arrays (although they can contain arrays, if you wish). Here is an example struct:
+
+```jalec
+struct person: (
+  name: str
+  age: int
+  favourite-fruits[2]: fruits
+)
+```
+
+As you can see, enums and structs share a similar syntax. However, structs additionally encode a type for each of their members, as well as an optional array length, which multiplies the size of the base type (the _width_), creating the final size.
+
+However, unlike with enums, which compile into a series of symbols and a single function, structs compile into a series of functions, and a single symbol. The symbol contains the struct's size, allowing you to use it as a type. For the above enum, its size would be 8, meaning a declaration like this:
+
+```jalec
+var me: person
+```
+
+Would effectively be transformed into this:
+
+```jalec
+var me: 8
+```
+
+The struct's functions simply take a pointer and add a constant. Because structs are stored contiguously in memory, this allows you to turn a pointer to a struct into a pointer to an individual member of the struct. The above struct would generate these _accessor_ functions (as a small optimisation, the first member's function is empty, instead of adding 0):
+
+```jalec
+{:person.name}
+{:person.age 2 add}
+{:person.favourite-fruits 4 add}
+```
+
+Structs can contain other structs as members, but a struct definition has to be placed _after_ any structs that it contains. This is limitation of the current compiler, and will eventually be lifted.
+
+### Globals
+
+Finally, there are global variables. These allocate a fixed section of memory in the program's `data` section.
+
+To create a global variable:
+
+```jalec
+var test[100]: int 
+```
+
+The contents of all globals are initialised to zero at program start. 
+
+Since the size of an `int` is 2 bytes, this global will allocate a total of 200 bytes. You can also define a global variable within a function. Normally, the `var` keyword inside a function will create a _local_ variable, so you use `static var` instead, to make it global.
+
+The compiler creates a symbol containing the address of each global. Conceptually, you can think of this as a function that pushes the address of the variable when executed.
+
+This, of course, begs one question: what is a local variable?
+
+Locals are similar to globals in, that they represent storage available to your program at runtime, but they achieve this in a very different way. The storage for locals is created at runtime, when the function that contains them is called, and this storage is destroyed when the function exits. This means that locals are re-initialised to zero on every function call, and recursive functions can be written much more easily using them too.
+
+=> prelude.gmi Local variables are documented more thoroughly in the `Local variable suite` section of the prelude documentation.
