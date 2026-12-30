@@ -6,7 +6,6 @@ Jalec is still in its pre-release stage, so development is fast-moving, and comp
 
 These features are not listed in any particular order.
 
-* Implement `heap.free` (i.e. use a first-fit allocator, not a bump allocator).
 * Allow structs to forward-reference each other.
 * Thoroughly document the standard library, compiler, and language semantics.
 * Create new `feature` instructions for file I/O and keyboard input.
@@ -18,3 +17,4 @@ These features are not listed in any particular order.
 * Omit calls to empty subroutines.
 * Overhaul the `float` library (IEEE 754? custom binary format?)
 * Fix miscellaneous memory leaks on error paths.
+* Redesign the heap to use smaller blocks and best-fit allocation.

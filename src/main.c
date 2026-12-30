@@ -196,13 +196,12 @@ int main(int argc, char **argv) {
     return 0;
   }
 
-  Tokens machine_toks = {0};
-  Symbols vars = {0};
-  Symbols machine = {0};
-  Symbols features = {0};
   Symbols unsupported_features = {0};
+  Symbols features = {0};
+  Symbols machine = {0};
   Symbols options = {0};
   Symbols customs = {0};
+  Symbols vars = {0};
 
   VERBOSE("machine", "reading machine definition...");
 
@@ -210,6 +209,14 @@ int main(int argc, char **argv) {
         &unsupported_features, &features, &vars, &options, &customs,
         &error, &extra_opcodes))
     check_error(&error);
+
+  long heap_size;
+  lookup_symbol("heap-size", sizeof("heap-size")-1, &vars, &heap_size);
+
+  if (heap_size < 0)
+    cli_error("negative heap sizes are not allowed", argv[0]);
+  if (heap_size > 65280)
+    cli_error("heap sizes greater than 65280 are not allowed", argv[0]);
 
   if (!desugar(&arena, &toks, &vars, &error, pp_stage, verbose,
         &machine)) check_error(&error);
@@ -262,7 +269,6 @@ int main(int argc, char **argv) {
   free(machine.items);
   free(options.items);
   free(features.items);
-  free(machine_toks.items);
   free(unsupported_features.items);
 
   #undef COPY_MACHINE_CONSTANT

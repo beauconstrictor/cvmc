@@ -1,16 +1,55 @@
-var heap[__heap-size]: byte
-var heap-ptr: size-t
-
 extend exceptions: (no-mem)
 
-{:heap.alloc <size -- ptr> <!no-mem>
-  (add (get heap-ptr) heap) swap
-  (put (add (get heap-ptr)) heap-ptr)
+const block-size = 256
+var heap[heap-size]: byte
+var occupied[255]: bool
 
-  (if (ge (get heap-ptr) (size heap)) {
-    (raise exceptions.no-mem)
-    drop nil
+{:alloc <size -- ptr> <!no-mem> 
+  var siz: size-t (put siz)
+
+  (if-else (get siz) (bw 1 (size heap)) {
+    var count: int (put (inc (get siz) (div block-size)) count)
+
+    var i: int
+    var found: int
+    var start: int
+
+    (while {(get i) (lt (size heap) (div block-size))
+            (and (get found) (lt (get count)))} {
+      (if-else (load occupied (add (get i))) {
+        (put 0 found)
+        (put (inc (get i)) start)
+      } {
+        (do {inc} found)
+      })
+      (do {inc} i)
+    })
+
+    (if-else (get found) (ne (get count)) {
+      (raise exceptions.no-mem)
+      nil
+    } {
+      (range i (get start) dup (add (get count)) {
+        (set occupied (add (get i)))
+      })
+      (store (get count) heap (add (get start) (mul block-size)))
+      (inc heap (add (get start) (mul block-size)))
+    })
+  } {
+    nil
   })
 }
 
-{:free <ptr -- > drop}
+{:free <ptr -- >
+  var p: ptr (put p)
+
+  (if (get p) {
+    var count: int (put (load (dec heap (add (get p)))) count)
+    var idx: int (put (dec (get p)) (div block-size) idx)
+    var i: int
+
+    (range i (get idx) dup (add count) {
+      (unset occupied (add (get i)))
+    })
+  })
+}
