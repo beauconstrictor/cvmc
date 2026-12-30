@@ -145,7 +145,7 @@ I won't go over every instruction here individually, as they are mostly self-exp
                                  ((stack.pop() + 32768) % 65536)))
 ```
 
-This is the `GT` instruction. It compares the top two values of the stack to see which is greater. However, it compares the _signed_ values of the numbers. In our earlier `PUSH` instruction, we pushed the unsigned values, so we need to compensate for that here: we add 32768 and then take the modulo 65536, which produces a value with the same ordering as the signed equivalent.
+This is the `GT` instruction. It compares the top two stack values to see which is greater. However, it compares the _signed_ values of the numbers. In our earlier `PUSH` instruction, we pushed the unsigned values, so we need to compensate for that here: we add 32768 and then take the modulo 65536, which produces a value with the same ordering as the signed equivalent.
 
 Finally, there is the `GETS` instruction. This is how we read input in Jalec programs. It reads an address and a size from the stack, reads a line of input and copies its characters into memory, starting at address. It writes no more than the size number of characters, to ensure you can't accidentally (or intentionally) corrupt memory by typing too many characters:
 
@@ -170,7 +170,7 @@ Here are the remainder of the instructions we need to implement:
                 call(c if a == 0 else b)
             # while - takes two subroutines and calls them
                       until first one returns 0 on the stack.
-            case 0x04:  # while
+            case 0x04:
                 b = stack.pop()
                 a = stack.pop()
                 call(a)
@@ -339,7 +339,7 @@ First, let's import `random` in our VM:
 import random
 ```
 
-Then we need to its opcode handler to our `match` statement:
+Then we need to add its opcode handler to our `match` statement:
 
 ```python
         case 0x43:
@@ -371,7 +371,7 @@ Now, compile and run!
 $ jalec -m vm.mach -o random random.jlec
 $ python3 vm.py randomg
 923
--31124
+31124
 2331
 ...
 $
