@@ -251,6 +251,8 @@ int main(int argc, char **argv) {
     dump_symbols(&syms, syms_out);
     fprintf(syms_out, "\n");
     dump_symbols(&machine, syms_out);
+    fprintf(syms_out, "\n");
+    dump_symbols(&extra_opcodes, syms_out);
   }
   
   if (out != stdout) fclose(out);
