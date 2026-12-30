@@ -1,0 +1,55 @@
+# `heap`
+
+=> https://github.com/beauconstrictor/jalec/blob/main/src/std/heap.jlec This module is implemented in `/src/std/heap.jlec`.
+
+This module implements a simple first-fit allocator for a fixed-size heap with 256-byte blocks. It is prone to internal fragmentation, so its use should generally be limited to only a few allocations at any time in a program.
+
+The size of the heap is controlled by the constant, `heap-size`, which is defined in the machine definition file. The actual available size is rounded down to the nearest 256 (as per the block size).
+
+## Types
+
+### Enumerations
+
+#### `exceptions`
+
+This exception is raised the if heap is exhausted. Allocations return `nil` on failure, so this can be used to distinguish an out-of-memory error from an invalid allocation request (i.e. an allocation of 0 size).
+
+```jalec
+extend exceptions: (no-mem)
+```
+
+## Constants
+
+Currently, this constant is always 256, but may be configurable in the future.
+
+```jalec
+const block-size = 256
+```
+
+## Globals
+
+Since this heap is only allocated if this module is imported, the heap size specified in the machine definition is not a fixed cost that applies to all programs, as many do not use the heap at all.
+
+```jalec
+var heap[heap-size]: byte
+```
+
+This is a boolean array that indicates whether each block of the heap is currently occupied by some data. While the size of this array is fixed at 255 bytes, the heap will only ever contain `heap-size / block-size` blocks.
+
+```jalec
+var occupied[255]: bool
+```
+
+## Functions
+
+Allocates `size` bytes on the heap. Since the heap uses fixed 256-byte blocks, the actual allocated size is rounded up to the nearest full block. Also, since this size is a signed integer, you cannot allocate more than 32767 bytes in a single allocation, even if the total heap size is larger. Non-positive sizes return `nil`. If the requested size cannot be allocated, `no-mem` is raised, `nil` is returned, and the heap is left untouched.
+
+```jalec
+{:alloc <size|int| -- ptr/nil> <!no-mem>
+```
+
+Frees a heap allocation. The pointer must be a value returned from `alloc`, as arbitrary pointers may corrupt the heap. Attempting to free `nil` has no effect.
+
+```jalec
+{:free <ptr/nil -- > <!no-mem>
+```

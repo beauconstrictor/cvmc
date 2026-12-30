@@ -18,3 +18,4 @@ These features are not listed in any particular order.
 * Overhaul the `float` library (IEEE 754? custom binary format?)
 * Fix miscellaneous memory leaks on error paths.
 * Redesign the heap to use smaller blocks and best-fit allocation.
+* Compile-time evaluation of constants for storage sizes.

@@ -5,7 +5,7 @@ var heap[heap-size]: byte
 var occupied[255]: bool
 
 {:alloc <size -- ptr> <!no-mem> 
-  var siz: size-t (put siz)
+  var siz: int (put siz)
 
   (if-else (get siz) (bw 1 (size heap)) {
     var count: int (put (inc (get siz) (div block-size)) count)
