@@ -180,7 +180,8 @@
           top: 100px;
         }
 
-        pre[data-caption="jalec"] {
+        pre[data-caption="jalec"],
+        pre[data-caption="python"] {
           padding: 20px;
           border-radius: 4px;
         }
@@ -417,6 +418,12 @@
               hljs.highlightElement(pre);
             });
 
+          document
+            .querySelectorAll('pre[data-caption="python"]')
+            .forEach((pre) => {
+              pre.classList.add("language-python");
+              hljs.highlightElement(pre);
+            });
 
           // we track visited links manually so that we can change
           // the font weight.

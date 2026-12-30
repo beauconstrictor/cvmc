@@ -136,7 +136,7 @@ def tohtml(gem: str) -> tuple[str, str]:
         elif l.startswith("## "):
             html_parts.append(f"<h2>{inline_text(l[3:])}</h2>")
         elif l.startswith("# "):
-            if title == None: title = escape(l[2:])
+            if title == None: title = l[2:]
             html_parts.append(f"<h1>{inline_text(l[2:])}</h1>")
 
         elif l.startswith("=> "):

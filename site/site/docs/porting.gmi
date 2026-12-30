@@ -1,0 +1,387 @@
+# Implementer's Guide
+
+Jalec is designed with the express goal of being quick and easy to port to custom hardware, without hindering performance in the long-run - you can implement a fully compatible VM in under 100 lines of code, and continue to implement subsets of Jalec's optional instruction set until performance is no longer an issue.
+
+=> definitions.gmi To facilitate this, Jalec uses pluggable _machine definitions_. See their documentation page for more details.
+
+In this guide, we will learn how to write our own VM in Python, how to get `jalec`, the Jalec compiler to target it, and how to implement optional instructions. We will also touch on custom instructions, allowing you to expose your hardware's unique functionality.
+
+## Building our first VM
+
+We will write this VM in Python. Make sure you have at least Python 3.10 installed.
+
+=> https://github.com/beauconstrictor/jalec/blob/main/reference-vm.py You can see what our final program will look like here. There are some minor differences.
+
+The Jalec VM uses a 16-bit address space, which we can represent in Python using a `bytearray`, like this:
+
+```python
+memory = bytearray(65536)
+```
+
+Since Jalec is a stack-based language, we will also need a stack. More on this later:
+
+```python
+stack: list[int] = []
+```
+
+### Loading the bytecode
+
+Next, we will need to load our bytecode program into this array. The file isn't simply a raw binary dump; it is a plaintext format, so we will need to parse it. Luckily, the format is extremely simple. It has a few specific structural guarantees to make it easier to parse without sophisticated string-handling, but we don't need to worry about any of that in Python. For the most part, we can just treat it as a series of whitespace-separated commands to interpret:
+
+* We can ignore the commands, `T` and `;`.
+* Commands starting with `:` will move to a new address
+* Commands starting with `!` will execute a function at an address.
+* Other commands are 2-digit hex bytes to write into memory.
+
+So, we will first read a file from the command line into a string:
+
+```python
+import sys
+
+path = sys.argv[1]
+
+with open(path, "r") as f:
+    bytecode = f.read()
+```
+
+We will also need a variable pointing to where we currently are in memory:
+
+```python
+address = 0
+```
+
+Next, we will iterate over all the lines and 'words':
+
+```python
+for line in bytecode.splitlines():
+    for word in line.strip().split():
+        pass
+```
+
+Now, we have the structure we need to start interpreting the commands. Let's begin by ignoring `T` and `;`. Replace the `pass` with this:
+
+```python
+        if word in ("T", ";"):
+            continue
+```
+
+Next, let's use `:` to change our `address`. We can use the `int(... ,16)` function to parse hexadecimal text. Note that we won't be handling many errors in this implementation. Our VM will correctly load compliant bytecode files, and will simply crash on broken files:
+
+```python
+        elif word.startswith(":"):
+            address = int(word[1:], 16)
+```
+
+Next, we can use `!` to execute a subroutine, using the `call` function. We haven't implemented this yet, but it's where most of our VM design will take place:
+
+```python
+        elif word.startswith("!"):
+            call(int(word[1:], 16))
+```
+
+The spec guarantees that this call command will come after the bytecode has already been loaded, so we can execute it right away.
+
+Finally, we need to load actual bytes. To do this, we will read a number as hex, write it at our current address, and move to the next address:
+
+```python
+        else:
+            memory[address] = int(word, 16)
+            address += 1
+```
+
+That's all it takes to load our bytecode!
+
+### Calling a function
+
+Now we're on to the real meat of the VM: executing the bytecode. To do this, we need a `call` function that accepts an address to start executing from. Conventionally, this address is referred to as `pc`, or _program counter_. Make sure to place this function above our loader from before:
+
+```python
+def call(pc: int) -> None:
+    pass
+```
+
+Jalec bytecode is very simple. All we need to do is read the byte in memory at `pc`'s address and perform a specific action based on it. We call this byte an _opcode_. Replace the `pass` with this:
+
+```python
+    while True:
+        opcode = memory[pc]
+```
+
+Next, we will use python's `match` statement to perform an action based on the opcode. To start, opcode `0x00` returns from the function:
+
+```python
+        match opcode:
+            case 0x00:
+                return
+```
+
+For our next instructions, we will need to use the stack, which is how Jalec passes data _between_ instructions; some add things to the stack, and others take things off. The opcode `0x01` is the `CALL` instruction. It calls the function at the address at the top of the stack, like this:
+
+```python
+            case 0x01:
+                call(stack.pop())
+```
+
+So far, our bytecode doesn't actually have a way to _put_ anything on the stack. The `PUSH` instruction changes that. It reads the two bytes following the opcode as a 16-bit big endian _word_, and pushes it onto the stack:
+
+```python
+            case 0x02:
+                value  = memory[pc+1] << 8
+                value |= memory[pc+2]
+                stack.append(value)
+```
+
+We then need to skip over those extra two bytes so we don't try to read them as instructions (we will move past the actual opcode later):
+
+```python
+                pc += 2
+```
+
+I won't go over every instruction here individually, as they are mostly self-explanatory. However, there are some highlights:
+
+```python
+            case 0x06:
+                stack.append(int(((stack.pop() + 32768) % 65536) <
+                                 ((stack.pop() + 32768) % 65536)))
+```
+
+This is the `GT` instruction. It compares the top two values of the stack to see which is greater. However, it compares the _signed_ values of the numbers. In our earlier `PUSH` instruction, we pushed the unsigned values, so we need to compensate for that here: we add 32768 and then take the modulo 65536, which produces a value with the same ordering as the signed equivalent.
+
+Finally, there is the `GETS` instruction. This is how we read input in Jalec programs. It reads an address and a size from the stack, reads a line of input and copies its characters into memory, starting at address. It writes no more than the size number of characters, to ensure you can't accidentally (or intentionally) corrupt memory by typing too many characters:
+
+```python
+            case 0x0f:
+                size = stack.pop()
+                buf = stack.pop()
+                size = max(0, min(size, len(memory) - buf))
+                s = (input() + '\0')[:size].encode("ascii")
+                memory[buf:buf + len(s)] = s
+```
+
+Here are the remainder of the instructions we need to implement:
+
+```python
+            # if - takes a condition and two functions, and calls
+                   one of them based on the condition.
+            case 0x03:
+                c = stack.pop()
+                b = stack.pop()
+                a = stack.pop()
+                call(c if a == 0 else b)
+            # while - takes two subroutines and calls them
+                      until first one returns 0 on the stack.
+            case 0x04:  # while
+                b = stack.pop()
+                a = stack.pop()
+                call(a)
+                while stack.pop():
+                    call(b)
+                    call(a)
+            # sub - subtracts two values and pushes the result.
+            case 0x05:
+                a = stack.pop()
+                stack.append((stack.pop() - a) & 0xffff)
+            # dup - duplicates the top stack value.
+            case 0x07:
+                stack.append(stack[-1])
+            # drop - removes the top stack value.
+            case 0x08:
+                _ = stack.pop()
+            # rot - brings the 3rd-top stack value to the top.
+            case 0x09:
+                stack.append(stack.pop(-3))
+            # get - reads a 16-bit word from an address.
+            case 0x0a:
+                addr = stack.pop()
+                stack.append((memory[addr] << 8) | memory[addr+1])
+            # put - writes a 16-bit word into a memory address.
+            case 0x0b:
+                addr = stack.pop()
+                word = stack.pop()
+                memory[addr] = word >> 8
+                memory[addr+1] = word & 0xff
+            # load - read a byte from memory.
+            case 0x0c:
+                stack.append(memory[stack.pop()])
+            # store - write a byte into a memory address.
+            case 0x0d:
+                addr = stack.pop()
+                memory[addr] = stack.pop() & 0xff
+            # putc - outputs a single character.
+            case 0x0e:
+                print(chr(stack.pop() & 0xff), end="", flush=True)
+```
+
+Before we forget, we also need to remember to move to the next instruction after each instruction is done:
+
+```python
+        pc += 1
+```
+
+Together, these instructions implement the _base_ instruction set: essentially the minimum set of instructions that you are allowed to implement - any fewer than this, and programs will fail.
+
+## Compiling for a custom target
+
+Now that we've created our own VM, we need to tell `jalec` how to compile for it. To do this, we write a _machine definition file_, which essentially tells the compiler everything that is unique about our implementation.
+
+First we need to specify two memory regions for the compiler to place code and data. Since our VM doesn't treat either of these specially, we can use a 50/50 split. However, it's important not to include address 0x0000 or 0x0001, since they are invalid addresses for code to access, according to the spec.
+
+Create a file named `vm.mach`, and add these lines:
+
+```jalec
+region code = 0x0002 0x7fff
+region data = 0x8000 0xffff
+```
+
+Next, we need to tell the compiler how much space to allocate for locals and the heap. These are some sensible defaults:
+
+```jalec
+const locals-size = 8192
+const heap-size   = 16384
+```
+
+Later, when we add extra instructions, we will also register those here, so that the compiler knows it can use them.
+
+For now, save our VM implementation as `vm.py`, and save this Jalec program as `hello.jlec`:
+
+```jalec
+import io
+
+{:main
+  (io.puts "Hello, world!\n")
+}
+```
+
+=> 5min.gmi For a quick walkthrough of actually programming in Jalec, read 'Jalec in 5 minutes'.
+
+Now, we can tell `jalec` to compile our program using the `vm.mach` machine definition as its target like this:
+
+```
+$ jalec -m vm.mach -o hello hello.jlec
+$
+```
+
+This will create the file `hello`, for us to execute. Now for the main event! Assuming everything has gone smoothly, you should see this when you pass that file into our vm:
+
+```
+$ python3 vm.py hello
+Hello, world!
+$
+```
+
+If you do, then congratulations, you have implemented your first Jalec VM!
+
+## Expanding our VM
+
+Now, let's see what happens when a program fails. This time, save this program as `fail.jlec`:
+
+```jalec
+{:main
+  (div 3 0)
+}
+```
+
+Since division by zero is undefined, this program will raise an exception. Internally, exceptions call the `abort` function when an exception is left unhandled. If we compile it and run it again, this is how `abort` will behave:
+
+```
+$ jalec -m vm.mach -o fail fail.jlec
+$ python3 vm.py fail
+ABORT: div-zero
+```
+
+Notice that the process is still running, so there is no prompt in our shell; that's because the abort function here is a _software fallback_, which is only used when a VM doesn't implement the optional instruction with the same name. Without the instruction, there is no way to arbitrarily exit the program, so it just enters an infinite loop, which you have to press `^C` to exit.
+
+Luckily, we can fix that! All we need to do is implement the instruction in our VM. We can really make it behave however we want, as long as it has the right contract: it needs to accept a pointer to a null-terminated string to print, and it should never return to the program. We can add this opcode handler to our `match` statement to do just that:
+
+```python
+        case 0x42: # any opcode will work
+            ptr = stack.pop()
+            s   = memory[ptr:memory.index(0, ptr)].decode("ascii")
+            print(f"Uh oh! Abort: {s}")
+            sys.exit(1)
+```
+
+However, if you were to compile the program and run it again, we would get the same output as before. That's because the compiler doesn't actually know this instruction is implemented, let alone which opcode we chose for it, so it still uses the software fallback. We need to explicitly tell it about any extra instructions we support in the machine definition. Add this line to `vm.mach`:
+
+```jalec
+option abort = 0x42
+```
+
+There are 3 parts to this line:
+
+* 1. The category: `option` tells the compiler what type of instruction we are adding. An `option` is any instruction that has a software fallback.
+* 2. The instruction name: this just tells the compiler which instruction we've implemented
+* 3. The opcode: this is how the compiler knows which opcode to put in the bytecode that we execute.
+
+_Now_, when you run the program from before, you will see this:
+
+```
+$ jalec -m vm.mach -o fail fail.jlec
+$ python3 vm.py fail
+Uh oh! Abort: div-zero
+$
+```
+
+It worked! The program successfully printed our custom message and exited, meaning we've implemented our first extra instruction.
+
+There are two more types of instruction:
+
+* `feature`: These are essentially the same as `option`s, but the compiler will crash if you use one of these and your VM doesn't support it, instead of simply falling back to an instruction.
+* `custom`: The compiler lets you create whichever custom instructions you want, and use them freely in your programs.
+
+### Custom instructions
+
+To conclude this guide, we will implement a small custom instruction that generates a random number.
+
+First, let's import `random` in our VM:
+
+```python
+import random
+```
+
+Then we need to its opcode handler to our `match` statement:
+
+```python
+        case 0x43:
+            stack.append(random.randint(0, 65535))
+```
+
+Then, save this program as `random.jlec`:
+
+```jalec
+import io
+
+{:main
+  (times nil 10 {
+    (io.puti randint) io.putl
+  })
+}
+```
+
+By this point, it's probably obvious what we need to do next - add this line to `vm.mach`:
+
+```
+custom randint = 0x43
+```
+
+Now, compile and run!
+
+
+```
+$ jalec -m vm.mach -o random random.jlec
+$ python3 vm.py randomg
+923
+-31124
+2331
+...
+$
+```
+
+## Conclusion
+
+As you can see, it really is easy to implement a Jalec VM and add your own custom behaviour to it. To that end, you can port Jalec to a new platform (a custom-built computer, a microcontroller, scripts in a text editor, etc.) in minutes, once you've got the hang of it.
+
+=> definitions.gmi For a full list of the `option` and `feature` instructions you can implement, see the machine definition documentation.
+=> vm.gmi And for more thorough details on how VMs should be implemented, read the specification.
+
+Otherwise, happy hacking!

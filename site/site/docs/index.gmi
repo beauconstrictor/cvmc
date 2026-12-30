@@ -7,6 +7,7 @@ This documentation is still a work-in-progress, and, for some modules, the imple
 => 5min.gmi Learn Jalec in 5 minutes - A source-code only tour through Jalec.
 => demos.gmi Demo Programs - A suite of simple demos exercising various language features.
 => tutorial.gmi The Jalec Manual - A comprehensive guide to the Jalec language.
+=> porting.gmi Implementer's Guide - An implementer's guide to porting Jalec.
 
 ## Standard library reference
 
