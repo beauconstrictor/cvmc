@@ -369,7 +369,7 @@ Now, compile and run!
 
 ```
 $ jalec -m vm.mach -o random random.jlec
-$ python3 vm.py randomg
+$ python3 vm.py random
 923
 31124
 2331
