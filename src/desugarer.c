@@ -2,18 +2,18 @@
  * desugaring steps:
  *
  * 1.        deimportation: insert the contents of imported files
- * 3.      descopification: give all variables global names from their positions
- * 4.      desymbolisation: remove constants (resolve to their values)
- * 5.        deenumeration: replace all enum statements with consts
- * 6.       detypification: replace all type declarations with structs
- * 7.          destruction: replace all struct statements with consts and definitions
- * 8.   deparenthesisation: convert prefix expressions to postfix
- * 9.          deinclusion: create definitions for all included fuiles
- * 10.     deliteralisation: convert wide literals to blocks containing immediate bytes
- * 11.  dereflectification: evaluate compile-time reflection expressions
- * 12.     deglobalisation: statically allocate spaces for global variables
- * 13.   deanonymification:  extract nested anonymous blocks into the global scope
- * 14.      delocalisation: introduce stack frames for local variables
+ * 2.      descopification: give all variables global names from their positions
+ * 3.      desymbolisation: remove constants (resolve to their values)
+ * 4.        deenumeration: replace all enum statements with consts
+ * 5.       detypification: replace all type declarations with structs
+ * 6.          destruction: replace all struct statements with consts and definitions
+ * 7.   deparenthesisation: convert prefix expressions to postfix
+ * 8.          deinclusion: create definitions for all included fuiles
+ * 9.     deliteralisation: convert wide literals to blocks containing immediate bytes
+ * 10.  dereflectification: evaluate compile-time reflection expressions
+ * 11.     deglobalisation: statically allocate spaces for global variables
+ * 12.   deanonymification:  extract nested anonymous blocks into the global scope
+ * 13.      delocalisation: introduce stack frames for local variables
  */
 
 #include <stdio.h>
