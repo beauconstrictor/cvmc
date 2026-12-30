@@ -48,8 +48,23 @@ var occupied[255]: bool
     var idx: int (put (dec (get p)) (div block-size) idx)
     var i: int
 
-    (range i (get idx) dup (add count) {
+    (range i (get idx) dup (add (get count)) {
       (unset occupied (add (get i)))
     })
   })
+}
+
+{:getalloc < -- size>
+  var i: int
+
+  0
+  (times i (len occupied) {
+    (add (load occupied (add (get i))))
+  })
+  
+  (mul block-size)
+}
+
+{:getfree < -- size>
+  (sub heap-size getalloc)
 }

@@ -2,11 +2,10 @@ import heap
 import io
 
 {:big-alloc
-  (io.puti (heap.alloc 2559)) io.putl
+  (heap.alloc 2559) drop
 }
 
 {:main
   (times nil 6 {big-alloc})
-  (heap.free 1)
-  big-alloc
+  (io.puti heap.getfree)
 }
