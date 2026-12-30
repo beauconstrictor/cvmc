@@ -36,7 +36,7 @@ And not:
 import jalec/src/std/io.jlec
 ```
 
-WHen importing a module, the module's name is relative to the importing module. That means that, given a file tree like this:
+When importing a module, the module's name is relative to the importing module. That means that, given a file tree like this:
 
 ```
 .
@@ -145,7 +145,7 @@ import io
 }
 ```
 
-As with enum, variable and struct definitions, these parentheses are removed by the desugarer; they are _syntactic sugar_ designed to make the code easier to read. Specifically, they are removed in a process called _deparenthesisation_, where the word immediately preceding an opening parentheis is moved to its respective closing parenthesis, and they are then removed. Here are some examples of the transformation:
+As with enum, variable and struct definitions, these parentheses are removed by the desugarer; they are _syntactic sugar_ designed to make the code easier to read. Specifically, they are removed in a process called _deparenthesisation_, where the word immediately preceding an opening parenthesis is moved to its respective closing parenthesis, and they are then removed. Here are some examples of the transformation:
 
 ```jalec
 -- before:
@@ -272,7 +272,7 @@ The struct's functions simply take a pointer and add a constant. Because structs
 {:person.favourite-fruits 4 add}
 ```
 
-Structs can contain other structs as members, but a struct definition has to be placed _after_ any structs that it contains. This is limitation of the current compiler, and will eventually be lifted.
+Structs can contain other structs as members, but a struct definition has to be placed _after_ any structs that it contains. This is a limitation of the current compiler, and will eventually be lifted.
 
 ### Globals
 
@@ -292,7 +292,7 @@ The compiler creates a symbol containing the address of each global. Conceptuall
 
 This, of course, begs one question: what is a local variable?
 
-Locals are similar to globals in, that they represent storage available to your program at runtime, but they achieve this in a very different way. The storage for locals is created at runtime, when the function that contains them is called, and this storage is destroyed when the function exits. This means that locals are re-initialised to zero on every function call, and recursive functions can be written much more easily using them too.
+Locals are similar to globals, in that they represent storage available to your program at runtime, but they achieve this in a very different way. The storage for locals is created at runtime, when the function that contains them is called, and this storage is destroyed when the function exits. This means that locals are re-initialised to zero on every function call, and recursive functions can be written much more easily using them too.
 
 => prelude.gmi Local variables are documented more thoroughly in the `Local variable suite` section of the prelude documentation.
 
@@ -325,7 +325,7 @@ This example simply prints from 0 to 4. It also introduces another higher-order 
 (put (inc (get i)) i)
 ```
 
-Instead, `do` accepts an anyonymous function, passes it the value of a variable, and stores its return value back into that variable.
+Instead, `do` accepts an anonymous function, passes it the value of a variable, and stores its return value back into that variable.
 
 ## Anonymous functions
 
@@ -349,7 +349,7 @@ var f: func
 3 4 (icall f)
 ```
 
-Anonymous functions can reference variables declared in an outer function, which necessary in the `while` example above, repeated here:
+Anonymous functions can reference variables declared in an outer function, which is necessary everywhere, such as in the `while` example above, repeated here:
 
 ```jalec
 var i: int
@@ -395,7 +395,7 @@ import heap
 
 ## Conclusion
 
-That concludes the Jalec manual. Hopefully, you know have a deep enough understanding of the language that you can read through the documentation and demo programs, and start writing your own.
+That concludes the Jalec manual. Hopefully, you now have a deep enough understanding of the language that you can read through the documentation and demo programs, and start writing your own.
 
 If you would like to run Jalec code on your own platform (this is the intended purpose of Jalec, after all: to be a language that is easy to get running), you will need to implement the VM. Jalec is deliberately designed to make the VM simple, so this isn't too hard of a task, and you can continue to extend your VM after you've implemented it, to increase its performance and functionality.
 
