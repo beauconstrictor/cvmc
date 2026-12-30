@@ -1,4 +1,10 @@
 import io
 
 {:main
+  var c: char (store 'A' c)
+
+  (while {(load c) (le 'Z')} {
+    (__putc (load c))
+    (do8 {inc} c)
+  })
 }

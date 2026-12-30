@@ -15,7 +15,7 @@ syntax keyword jalec_keyword
       \ region feature option custom
       \ import require include as
       \ get put load store at set unset
-      \ do doc
+      \ do do8
       \ break abort assert
       \ exception exceptions.nameof
       \ drop-exception raised exception-was exception-name

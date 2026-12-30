@@ -296,7 +296,7 @@ import io -- (this module lets your program output data, and read
     -- calls it, passing the value at a variable. it then stores its
     -- return value back into that variable.
     (do {inc} i)
-    -- if you wanted to use do on a single-byte variable, use doc
+    -- if you wanted to use do on a single-byte variable, use do8
     -- instead.
   })
 

@@ -128,11 +128,11 @@ Where functions are marked as having no return values, this is only true if the 
 {:forever* <body|func| -- /> ...>
 ```
 
-These two functions are essentially Jalec's equivalent of the compound assignment operators in imperative languages. To increment a variable _x_, you could write `(put (inc (get x)) x)`, but `(do {inc} x)` is clearer, for example. Unlike most of these higher-order functions, `do` and `doc` are not tolerant of different stack effects. The operation that is passed in must have exactly the stack effect specified in the signatures below.
+These two functions are essentially Jalec's equivalent of the compound assignment operators in imperative languages. To increment a variable _x_, you could write `(put (inc (get x)) x)`, but `(do {inc} x)` is clearer, for example. Unlike most of these higher-order functions, `do` and `do8` are not tolerant of different stack effects. The operation that is passed in must have exactly the stack effect specified in the signatures below.
 
 ```jalec
 {:do* <op|func<before|word| -- after|word|>| v|*word|> ...}
-{:doc* <op|func<before|byte| -- after|byte|>| v|*byte|> ...}
+{:do8* <op|func<before|byte| -- after|byte|>| v|*byte|> ...}
 ```
 
 These two functions use exclusive endpoints. `range` uses an inclusive start and `times` implicitly starts at 0. The nillable index pointer is written at the start of each iteration, and its value is not restored at the end of the loop.

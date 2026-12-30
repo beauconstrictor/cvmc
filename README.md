@@ -89,8 +89,8 @@ As is all too common in software, it depends. Jalec is not a general-purpose pro
 
 ## Getting started
 
-Visit the [Jalec website](https://jalec.beauconstrictor.com) to learn more.
-Or, [Install Jalec](https://jalec.beauconstrictor.com/install.html) today.
+Visit the [Jalec website](https://beauconstrictor.com/jalec) to learn more.
+Or, [Install Jalec](https://beauconstrictor.com/jalec/install.html) today.
 
 ## License
 

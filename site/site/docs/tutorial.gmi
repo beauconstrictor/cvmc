@@ -20,7 +20,7 @@ At the highest level, a Jalec program is a series of definitions, of which there
 * Structs
 * Enums
 
-However, only one of these exists once the compiler has finished processing your code: function definitions; every other type of declaration is lowered by the _desugarer_ into more functions. For example, structs definitions are lowered into a series of functions that take a pointer to a struct and return a pointer to a specific field in that struct. From here on, the terms _definition_ and _declarations_ are used interchangeably.
+However, only one of these exists once the compiler has finished processing your code: function definitions; every other type of declaration is lowered by the _desugarer_ into more functions. For example, struct definitions are lowered into a series of functions that take a pointer to a struct and return a pointer to a specific field in that struct. From here on, the terms _definition_ and _declarations_ are used interchangeably.
 
 There are also `import` statements, which bring the definitions from another _module_ into the program. To access these definitions, you must prefix their names with the module name, to prevent issues when multiple modules have a definition with the same name. A module is simply a single file of Jalec code. All programs consist of a single main module (the filename you pass into the compiler), which imports other modules (which may themselves import yet more modules).
 
@@ -52,7 +52,7 @@ A `import y` within the file `a/x.jlec` would resolve to the file `a/y.jlec`, wh
 
 ### Annotations
 
-As with all programming languages, Jalec also has comments. Single lines comments use `--`, like this:
+As with all programming languages, Jalec also has comments. Single line comments use `--`, like this:
 
 ```jalec
 -- this is a comment!
