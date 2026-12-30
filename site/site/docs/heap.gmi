@@ -45,11 +45,18 @@ var occupied[255]: bool
 Allocates `size` bytes on the heap. Since the heap uses fixed 256-byte blocks, the actual allocated size is rounded up to the nearest full block. Also, since this size is a signed integer, you cannot allocate more than 32767 bytes in a single allocation, even if the total heap size is larger. Non-positive sizes return `nil`. If the requested size cannot be allocated, `no-mem` is raised, `nil` is returned, and the heap is left untouched.
 
 ```jalec
-{:alloc <size|int| -- ptr/nil> <!no-mem>
+{:alloc <size|int| -- ptr/nil> <!no-mem> ...}
 ```
 
 Frees a heap allocation. The pointer must be a value returned from `alloc`, as arbitrary pointers may corrupt the heap. Attempting to free `nil` has no effect.
 
 ```jalec
-{:free <ptr/nil -- > <!no-mem>
+{:free <ptr/nil -- > <!no-mem> ...}
+```
+
+These return the total number of allocated and unallocated bytes on the heap, respectively. The returned value will always be a multiple of the block size.
+
+```jalec
+{:getalloc < -- n|uint|> ...}
+{:getfree < -- n|uint|> ...}
 ```
