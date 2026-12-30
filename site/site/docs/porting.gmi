@@ -162,14 +162,14 @@ Here are the remainder of the instructions we need to implement:
 
 ```python
             # if - takes a condition and two functions, and calls
-                   one of them based on the condition.
+            #      one of them based on the condition.
             case 0x03:
                 c = stack.pop()
                 b = stack.pop()
                 a = stack.pop()
                 call(c if a == 0 else b)
             # while - takes two subroutines and calls them
-                      until first one returns 0 on the stack.
+            #         until first one returns 0 on the stack.
             case 0x04:
                 b = stack.pop()
                 a = stack.pop()
