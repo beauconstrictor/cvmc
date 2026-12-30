@@ -502,6 +502,11 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
           PUSH(0);
         else
           PUSH((uint64_t)ts.tv_sec * 1000 + (uint64_t)ts.tv_nsec / 1000000);
+
+        inst = (Instruction){
+          .mnemonic = "time.ticks",
+          .op_count = 0,
+        };
       } break;
 
       case OPCODE_ABORT: {
