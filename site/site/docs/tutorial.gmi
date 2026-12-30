@@ -17,7 +17,7 @@ At the highest level, a Jalec program is a series of definitions, of which there
 * Structs
 * Enums
 
-However, only one of these exists once the compiler has finished processing your code: function definitions; every other type of declaration is lowered by the _desugarer_ into more functions. For example, structs definitions are lowered into a series of functions that take a pointer to a struct and return a pointer to a specific field in that struct.
+However, only one of these exists once the compiler has finished processing your code: function definitions; every other type of declaration is lowered by the _desugarer_ into more functions. For example, structs definitions are lowered into a series of functions that take a pointer to a struct and return a pointer to a specific field in that struct. From here on, the terms _definition_ and _declarations_ are used interchangably.
 
 There are also `import` statements, which bring the definitions from another _module_ into the program. To access these definitions, you must prefix their names with the module name, to prevent issues when multiple modules have a definition with the same name. A module is simply a single file of Jalec code. All programs consist of a single main module (the filename you pass into the compiler), which imports other modules (which may themselves import yet more modules).
 
@@ -118,4 +118,98 @@ import io
 }
 ```
 
-Just like with definitions, these parentheses are removed by the desugarer in a process known as _deparenthesisation_.
+As with enum, variable and struct definitions, these parentheses are removed by the desugarer; they are _syntactic sugar_ designed to make the code easier to read. Specifically, they are removed in a process called _deparenthesisation_, where the word immediately preceding an opening parentheis is moved to its respective closing parenthesis, and they are then removed. Here are some examples of the transformation:
+
+```jalec
+-- before:
+(get i) (mod 5) (add 1)
+-- after:
+i get 5 mod 1 add
+
+-- before:
+(sqrt (get a) (pow 2) (add (get b) (pow 2)))
+-- after:
+a get 2 pow b get 2 pow add sqrt
+```
+
+The desugarer makes several other transformations to your program, and their order is extremely deliberate. Desugaring is found in most modern programming languages, but Jalec takes it to its extreme, removing the need for a conventional parser that builds an AST entirely:
+
+* 1. Deimportation; all modules are inserted into a single stream of tokens, with module-qualified names for definitions.
+* 2. Descopification; variables are renamed to indicate their lexical scope. Shadowing is handled here.
+* 3. Desymbolisation; constants are collected and substituted everywhere they are used.
+* 4. Deenumeration; enum definitions are transformed into constants and a special `nameof` function definition.
+* 5. Detypification; type definitions are converted into single-member struct definitions.
+* 6. Destruction; struct definitions become accessor functions and size constants.
+* 7. Deparenthesisation; parentheses are entirely removed from the token stream, as decribed above.
+* 8. Deinclusion; function definitions are created containing the inline bytes of included files.
+* 9. Deliteralisation; wide literals like strings and floats are converted into function definitions of inline bytes.
+* 10. Dereflectification; `size`, `const` and `len` calls are evaluated at compile time. 
+* 11. Deglobalisation; Space is statically allocated for global and static local variables, and their addresses are substituted in.
+* 12. Deanonymification; anonymous functions are extracted into placeholder-named functions.
+* 13. Delocalisation; Non-static local variables are transformed into calls to the `prelude`'s local-variable suite.
+ 
+ By the end of this process, your program has been transformed into what is effectively an assembly language for the Jalec VM, which happens to still be valid perfectly valid (if unusal) source code.
+
+ ### Other definitions
+
+Now that we understand how Jalec processes your code, the time has come to see the other types of definition available to you.
+
+#### Enums
+
+Enumerations, marked with the `enum` keyword, are one of the simplest types of definition. They look like this:
+
+```jalec
+enum fruits: (apple, banana, orange)
+```
+
+Conceptually, this definition is simply transformed into this:
+
+```jalec
+const fruits.apple = 0
+const fruits.banana = 1
+const fruits.orange = 2
+```
+
+It will also create another constant:
+
+```
+const fruits = 2
+```
+
+This allows you to use the enum as a type, as 2 is the size of an integer.
+
+As you can see, the compiler simply transformed the enum into a series of named constants. In reality, the _desymbolisation_ process has already taken place by the time enums are parsed, so the compiler can't simply create syntactic constants. Instead, it creates _symbols_, which are what constants are ultimately transformed into anyway. As the compiler runs, it collects the symbols that are created into a set of symbol tables. These can be combined and viewed using the `-s` flag, like this (`-s-` means to output the symbol table to the screen, rather than a file):
+
+```
+$ jalec hello.jlec -s-
+```
+
+The accumulated symbol table is enormous, but extremely helpful for debugging; it shows the compiled addresses of functions, the sizes of variables and types, the IDs of local variables, and more. It is a TSV file, split into 3 sections:
+
+* Miscellaneous - sizes, variables, enums, machine constants, etc.
+* Functions - the compiled addresses of functions.
+* Machine - the memory regions defined in the symbol table.
+
+Throughout the symbol table, you will see various symbols prefixed with `#`, `@` and `$`. These represent, respectively, the size (total size), width (size of the underlying type) and length (array length) of a variable or struct member. Since types are ultimately transformed into structs, you will find that they have prefixed symbols too. You will also see the size prefix for memory regions, which represent how much of that region is in use by the compiled program - a very useful statistic, as the actual bytecode file is generally much larger due to its format.
+
+Returning to enums, one of their most distinctive features in Jalec is that they are extensible. This means that multiple modules can contribute members into the same enum, like this:
+
+```jalec
+extend fruits: (pear)
+```
+
+This will continue the numbering, creating a new symbol equivalent to this:
+
+```jalec
+const fruits.pear = 3
+```
+
+There must be exactly one `enum` definition for a given enum, and zero or more `extend` definitions.
+
+There is one final feature of enums, the `nameof` function. For each enum, the compiler will create a function definition that accepts a value for the enum and returns a string literal. This function will also handle any extended members, which is why you can't create a function like this through normal source code. If the value if not a valid member of the enum, it will return `"unknown"`. Since the compiler only allocates functions that are actually used in the program, this function does not consume space in your binary unless you explicitly use it.
+
+Since exceptions in Jalec are registered in the `exceptions` enum, it is possible to print the currently active exception. This is exposed through the function `exception-name`, which is used internally when an exception causes the program to crash and the error is printed.
+
+#### Structs
+
+
