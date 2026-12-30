@@ -135,8 +135,14 @@ bool deparenthesise(Tokens *toks, Error *error) {
   
   size_t i = 0;
 
+  int nesting = 0;
+
   while (i < toks->count) {
     Token tok = toks->items[i];
+
+    if (tok.kind == TOKEN_LBRACE) nesting++;
+    if (tok.kind == TOKEN_RBRACE) nesting--;
+    if (nesting == 0) continue;;
 
     if (tok.kind == TOKEN_LPARA) {
       if (i + 1 >= toks->count)
@@ -234,8 +240,14 @@ const char *parse_float(const char *s, int *mantissa, int *exponent) {
 }
 
 bool deliteralise(Arena *arena, Tokens *toks, Error *error) {
+  int nesting = 0;
+
   for (size_t i = 0; i < toks->count; i++) {
     Token tok = toks->items[i];
+
+    if (tok.kind == TOKEN_LBRACE) nesting++;
+    if (tok.kind == TOKEN_RBRACE) nesting--;
+    if (nesting == 0) continue;;
 
     switch (tok.kind) {
       case TOKEN_FLOAT: {
@@ -987,21 +999,26 @@ bool deenumerate(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
   return substitute(arena, toks, syms);
 }
 
-bool detypify(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
+bool detypify(Tokens *toks, Error *error) {
   char buf[256];
 
   size_t i = 0;
 
-  (void)arena;
-  (void)syms;
+  int nesting = 0;
 
   while (i < toks->count) {
     Token tok = toks->items[i];
+
+    if (tok.kind == TOKEN_LBRACE) nesting++;
+    if (tok.kind == TOKEN_RBRACE) nesting--;
 
     if (tok.kind != TOKEN_TYPE) {
       i++;
       continue;
     }
+
+    if (nesting > 0)
+      GIVE_ERROR("type definitions are not allowed within functions", tok);
 
     if (!remove_token(toks, i)) return false;
     if (!insert_token(toks, i++, (Token) {
@@ -1340,8 +1357,13 @@ bool dereflectify(Arena *arena, Symbols *syms, Tokens *toks, Error *error) {
           (int)lval.length, lval.start), width, size, length);
   }
 
+  int nesting = 0;
+
   for (size_t i = 0; i < toks->count; i++) {
     Token *tok = toks->items + i;
+
+    if (tok->kind == TOKEN_LBRACE) nesting++;
+    if (tok->kind == TOKEN_RBRACE) nesting--;
 
     bool has_next = toks->count > i+1;
     Token *next;
@@ -1360,6 +1382,9 @@ bool dereflectify(Arena *arena, Symbols *syms, Tokens *toks, Error *error) {
 
     char *name = arena_sprintf(arena, "%c%.*s", prefix, (int)tok->length, tok->start);
     if (name == NULL) return false;
+
+    if (nesting == 0)
+      GIVE_ERROR_WITH_LEXEME("%.*s not allowed outside of functions", *next);
 
     if (!lookup_symbol(name, strlen(name), syms, NULL)) {
       snprintf(buf, sizeof(buf), "cannot take %.*s of: '%.*s'",
@@ -1473,6 +1498,23 @@ static bool deanonymify_inner(Arena *arena, Tokens *toks,
 }
 
 bool deanonymify(Arena *arena, Tokens *toks, Error *error) {
+  int nesting = 0;
+
+  for (size_t i = 0; i < toks->count; i++) {
+    Token tok = toks->items[i];
+
+    bool has_next = toks->count > i+1;
+    Token *next;
+    if (has_next) next = toks->items + i+1;
+
+    if (nesting == 0 && tok.kind == TOKEN_LBRACE
+        && has_next && next->kind != TOKEN_DEFINITION)
+      GIVE_ERROR("anonymous functions are not allowed outside of named functions", tok);
+
+    if (tok.kind == TOKEN_LBRACE) nesting++;
+    if (tok.kind == TOKEN_RBRACE) nesting--;
+  }
+
   struct Blocks blocks = {0};
   size_t anon_count = 0;
 
@@ -1566,16 +1608,23 @@ bool deinclude(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
   static char buf[256];
 
   size_t i = 0;
+  int nesting = 0;
 
   Symbols included = {0};
 
   while (i < toks->count) {
     Token tok = toks->items[i];
 
+    if (tok.kind == TOKEN_LBRACE) nesting++;
+    if (tok.kind == TOKEN_RBRACE) nesting--;
+
     if (tok.kind != TOKEN_INCLUDE) {
       i++;
       continue;
     }
+  
+    if (nesting > 0)
+      GIVE_ERROR("include statements are not allowed within functions", tok);
 
     if (toks->count - i < 4)
       GIVE_ERROR("expected filename, 'as', and alias after " INCLUDE_WORD, toks->items[i]);
@@ -1938,7 +1987,7 @@ bool desugar(Arena *arena, Tokens *toks, Symbols *syms,
   if (stage == i++)                            return true;
 
   VERBOSE("desugarer", "desugaring types...");
-  if (!detypify(arena, toks, syms, error))     return false;
+  if (!detypify(toks, error))                  return false;
   if (stage == i++)                            return true;
 
   VERBOSE("desugarer", "desugaring structs...");

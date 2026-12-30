@@ -1,11 +1,4 @@
-import heap
 import io
 
-{:big-alloc
-  (heap.alloc 2559) drop
-}
-
 {:main
-  (times nil 6 {big-alloc})
-  (io.puti heap.getfree)
 }
