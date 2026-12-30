@@ -265,9 +265,10 @@ bool arrange_definitions(Symbols *syms, Symbols *vars, Tokens *toks,
   return true;
 }
 
-bool assemble(FILE *f, Symbols *syms, Symbols *vars, Tokens *toks,
-    Error *error, Symbols *custom_opcodes, bool verbose,
-    Symbols *machine, Symbols *unsupported_features) {
+bool assemble(Arena *arena, FILE *f, Symbols *syms, Symbols *vars,
+    Tokens *toks, Error *error, Symbols *custom_opcodes, bool verbose,
+    Symbols *machine, Symbols *unsupported_features,
+    Symbols *imported) {
   #define EMIT_BYTE(byte) fprintf(f,"%02x ", byte &   0xff);
   #define EMIT_WORD(word) fprintf(f,"%02x %02x ", (word & 0xff00) >> 8, word & 0xff);
 
@@ -339,6 +340,20 @@ bool assemble(FILE *f, Symbols *syms, Symbols *vars, Tokens *toks,
       case TOKEN_WORD: {
         int opcode = get_opcode_tok(&tok, custom_opcodes);
         if (opcode >= 0) {
+          char *short_name = memchr(tok.start, '.', tok.length);
+
+          if (short_name != NULL) {
+            const char *module = arena_sprintf(arena, "%.*s",
+                short_name - tok.start, tok.start);
+
+            if (!lookup_symbol(module, strlen(module), imported, NULL)) {
+              static char msg[256];
+              snprintf(msg, sizeof(msg), "missing import: instruction '%.*s' requires module '%s'",
+                  (int)tok.length, tok.start, module);
+              GIVE_ERROR(msg, tok);
+            }
+          }
+
           EMIT_BYTE(opcode);
           break;
         }

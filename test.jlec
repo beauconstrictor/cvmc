@@ -1,10 +1,16 @@
+import time
 import io
 
 {:main
-  var c: char (store 'A' c)
+  var last: int (put -1 last)
 
-  (while {(load c) (le 'Z')} {
-    (__putc (load c))
-    (do8 {inc} c)
+  time.begin
+
+  (forever {
+    time.check (div 1000)
+    (if dup (gt (get last)) {
+      (io.puti dup) io.putl
+    })
+    (put last)
   })
 }

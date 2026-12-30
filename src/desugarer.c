@@ -1839,17 +1839,17 @@ static Symbols find_referenced(Tokens *toks) {
   return referenced;
 }
 
-bool deimport(Arena *arena, Tokens *toks, Error *error) {
+bool deimport(Arena *arena, Tokens *toks, Error *error,
+    Symbols *imported) {
   static char buf[256];
 
-  Symbols imported = {0};
   Tokens globally_required = {0};
 
   struct Blocks per_func_required = {0};
   bool block_created = false;
   Token definition = (Token) { .kind = TOKEN_EOF };
 
-  if (!import(arena, toks, &imported, "prelude", 7, 0, error, false, NULL)) return false;
+  if (!import(arena, toks, imported, "prelude", 7, 0, error, false, NULL)) return false;
 
   size_t i = 0;
   size_t nesting = 0;
@@ -1906,14 +1906,14 @@ bool deimport(Arena *arena, Tokens *toks, Error *error) {
     if (!remove_token(toks, i)) return false;
     if (!remove_token(toks, i)) return false;
 
-    if (!import(arena, toks, &imported, next.start, next.length, i,
+    if (!import(arena, toks, imported, next.start, next.length, i,
           error, true, tok.location.path)) 
       GIVE_ERROR_WITH_LEXEME("failed to import '%.*s'", next);
   }
 
   for (size_t i = 0; i < globally_required.count; i++) {
       Token tok = globally_required.items[i];
-      if (!lookup_symbol(tok.start, tok.length, &imported, NULL)) {
+      if (!lookup_symbol(tok.start, tok.length, imported, NULL)) {
         const char *module = tok.location.path;
 
         for (const char *p = module; *p != '\0'; ++p) {
@@ -1944,7 +1944,7 @@ bool deimport(Arena *arena, Tokens *toks, Error *error) {
 
     for (size_t y = 1; y < toks.count; y++) {
       Token tok = toks.items[y];
-      if (!lookup_symbol(tok.start, tok.length, &imported, NULL)) {
+      if (!lookup_symbol(tok.start, tok.length, imported, NULL)) {
         snprintf(buf, sizeof(buf),
             "function '%.*s' requires module '%.*s', but it was never imported",
             (int)definition.length, definition.start, (int)tok.length,
@@ -1957,7 +1957,6 @@ bool deimport(Arena *arena, Tokens *toks, Error *error) {
   }
 
   free(referenced.items);
-  free(imported.items);
   free(globally_required.items);
   free(per_func_required.items);
 
@@ -1965,12 +1964,13 @@ bool deimport(Arena *arena, Tokens *toks, Error *error) {
 }
 
 bool desugar(Arena *arena, Tokens *toks, Symbols *syms,
-    Error *error, int stage, bool verbose, Symbols *machine) {
+    Error *error, int stage, bool verbose, Symbols *machine,
+    Symbols *imported) {
 
   int i = 1;
 
   VERBOSE("desugarer", "desugaring imports...");
-  if (!deimport(arena, toks, error))           return false;
+  if (!deimport(arena, toks, error, imported)) return false;
   if (stage == i++)                            return true;
 
   VERBOSE("desugarer", "desugaring lexical scopes...");

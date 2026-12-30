@@ -218,8 +218,10 @@ int main(int argc, char **argv) {
   if (heap_size > 65280)
     cli_error("heap sizes greater than 65280 are not allowed", argv[0]);
 
+  Symbols imported = {0};
+
   if (!desugar(&arena, &toks, &vars, &error, pp_stage, verbose,
-        &machine)) check_error(&error);
+        &machine, &imported)) check_error(&error);
   if (mode == MODE_PREPROCESS) {
     show_ir(&toks, mode, raw_tokens, dump_syms, argv[0], verbose);
     return 0;
@@ -230,8 +232,8 @@ int main(int argc, char **argv) {
   Symbols syms = {0};
   FILE *out = get_handle(output, argv[0], false);
 
-  if (!assemble(out, &syms, &vars, &toks, &error, &extra_opcodes,
-        verbose, &machine, &unsupported_features))
+  if (!assemble(&arena, out, &syms, &vars, &toks, &error, &extra_opcodes,
+        verbose, &machine, &unsupported_features, &imported))
     check_error(&error);
 
   long main_addr;
@@ -271,6 +273,7 @@ int main(int argc, char **argv) {
   free(machine.items);
   free(options.items);
   free(features.items);
+  free(imported.items);
   free(unsupported_features.items);
 
   #undef COPY_MACHINE_CONSTANT

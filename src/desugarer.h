@@ -9,6 +9,7 @@
 #define SCOPE_PREFIX "__scope_"
 
 bool desugar(Arena *arena, Tokens *toks, Symbols *syms,
-    Error *error, int stage, bool verbose, Symbols *machine);
+    Error *error, int stage, bool verbose, Symbols *machine,
+    Symbols *imported);
 
 #endif // DESUGARER_H

@@ -9,6 +9,7 @@ These features are not listed in any particular order.
 * Allow structs to forward-reference each other.
 * Thoroughly document the standard library, compiler, and language semantics.
 * Create new `feature` instructions for file I/O and keyboard input.
+* Require modules to be imported for option and feature instructions.
 
 ## And beyond...
 

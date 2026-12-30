@@ -36,12 +36,12 @@
 
 // options:
 
-#define OPCODE_ABORT 0x11
-#define OPCODE_BREAK 0x12
+#define OPCODE_ABORT 0x10
+#define OPCODE_BREAK 0x11
 
 // features:
 
-#define OPCODE_TICKS 0x10
+#define OPCODE_TICKS 0x12
 
 // only base instructions are always present, se we can list them all
 // here:
@@ -69,9 +69,9 @@
 
 bool verify_syntax(Tokens *toks, Error *error, Symbols *custom_opcodes);
 // make sure to verify syntax before calling!
-bool assemble(FILE *f, Symbols *syms, Symbols *vars, Tokens *toks,
-    Error *error, Symbols *custom_opcodes, bool verbose,
-    Symbols *machine, Symbols *unsupported_features);
+bool assemble(Arena *arena, FILE *f, Symbols *syms, Symbols *vars,
+    Tokens *toks, Error *error, Symbols *custom_opcodes, bool verbose,
+    Symbols *machine, Symbols *unsupported_features, Symbols *imported);
 
 extern const char *mnemonics[];
 

@@ -252,7 +252,7 @@ import io
 }
 ```
 
-=> 5min.gmi For a quick walkthrough of actually programming in Jalec, read 'Jalec in 5 minutes'.
+=> 5min.gmi For a quick walkthrough of actually programming in Jalec, read _Jalec in 5 minutes_.
 
 Now, we can tell `jalec` to compile our program using the `vm.mach` machine definition as its target like this:
 
