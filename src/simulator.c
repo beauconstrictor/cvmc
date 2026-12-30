@@ -185,6 +185,9 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
           return err_msg; \
         } while (false)
 
+  #define CHECK_NIL(ptr) \
+    if (ptr <= 1) THROW("nil pointer dereference");
+
   #define POP(var) \
         do { \
           if (!dstack_pop(dstack, &var)) \
@@ -386,6 +389,8 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
         POP(a);
         PUSH(memory[a]);
 
+        CHECK_NIL(a);
+
         inst = (Instruction){
           .mnemonic = "load",
           .a = a,
@@ -399,6 +404,8 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
         uint16_t val;
         POP(val);
         memory[a] = val & 0xff;
+
+        CHECK_NIL(a);
         
         inst = (Instruction){
           .mnemonic = "store",
@@ -414,6 +421,8 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
 
         if (a == 65535)
           return "memory read out of bounds";
+
+        CHECK_NIL(a);
 
         PUSH((memory[a] << 8) | memory[a+1]);
 
@@ -432,6 +441,8 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
 
         if (a == 65535)
           return "memory write out of bounds";
+
+        CHECK_NIL(a);
 
         memory[a] = val >> 8;
         memory[a+1] = val & 0xff;
@@ -462,8 +473,12 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
         POP(size);
         uint16_t addr;
         POP(addr);
+
         if (addr+size > 65536)
           return "gets buffer too large";
+
+        CHECK_NIL(addr);
+
         assert(sizeof(char) == sizeof(uint8_t));
         char *buf = (char *)(memory + addr);
         if (fgets(buf, size, stdin) == NULL && size > 0)
