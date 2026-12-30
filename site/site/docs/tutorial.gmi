@@ -295,3 +295,108 @@ This, of course, begs one question: what is a local variable?
 Locals are similar to globals in, that they represent storage available to your program at runtime, but they achieve this in a very different way. The storage for locals is created at runtime, when the function that contains them is called, and this storage is destroyed when the function exits. This means that locals are re-initialised to zero on every function call, and recursive functions can be written much more easily using them too.
 
 => prelude.gmi Local variables are documented more thoroughly in the `Local variable suite` section of the prelude documentation.
+
+## Control flow
+
+One of Jalec's most unique features is that control flow is expressed using ordinary functions. For instance, there is no `if` keyword in the language's grammar. Instead, `if` is a function, defined using regular Jalec code.
+
+To write an if statement in Jalec, you call the `if` function, and pass it a condition and two anonymous functions, like this:
+
+```jalec
+(if 5 (gt 3) {
+  (io.puts "5 is greater than 3.\n")
+})
+```
+
+In `if` and `if-else`, the condition is a normal value, interpreted as a boolean. However, in a `while` loop, it is another anonymous function, since it needs to be evaluated more than once:
+
+```jalec
+var i: int
+
+(while {(get i) (lt 5)} {
+    (io.puti (get i))
+    (do {inc} i)
+})
+```
+
+This example simply prints from 0 to 4. It also introduces another higher-order function, `do`. Unlike the control flow functions, do always executes the same function, so it is primarily a convenience. The same line could have been written like this:
+
+```jalec
+(put (inc (get i)) i)
+```
+
+Instead, `do` accepts an anyonymous function, passes it the value of a variable, and stores its return value back into that variable.
+
+## Anonymous functions
+
+As we saw in the above section, Jalec supports anonymous functions. Unlike regular functions, these push their _address_ when encountered, instead of being called. This means they can be passed around as values, stored in variables and conditionally executed. To execute a function value, pass its value into `call`, like this:
+
+```jalec
+3 4 {add} call
+```
+
+This is simply an indirect way of writing this:
+
+```jalec
+3 4 add
+```
+
+Because a function is usually stored in a variable, there is a convenience function for indirectly calling a function, `icall`:
+
+```jalec
+var f: func
+(put {add} f)
+3 4 (icall f)
+```
+
+Anonymous functions can reference variables declared in an outer function, which necessary in the `while` example above, repeated here:
+
+```jalec
+var i: int
+
+(while {(get i) (lt 5)} {
+    (io.puti (get i))
+    (do {inc} i)
+})
+```
+
+However, Jalec does _not_ support closures. This means that an anonymous function will not remember the value of outer variables when the function those variables belong to returns. Effectively, you cannot do this:
+
+```jalec
+{:make-multiplier <n -- f>
+  var n: int (put n)
+  {(mul (get n))}
+}
+
+{:test
+  var double: func
+  (put (make-multiplier 2) double)
+  5 (icall double)
+}
+```
+
+Doing so will not produce a compiler error, as it is impossible to check this at runtime, but it _will_ break your program. Patterns like this need to be expressed explicitly, using the `bind` function:
+
+```jalec
+import heap 
+
+{:make-multiplier <n -- f>
+    (bind 1 {mul})
+}
+
+{:test
+    var double: func
+    (put (make-multiplier 2) double)
+    5 (icall double)
+}
+```
+
+=> prelude.gmi For more information on `bind`, as well as the other higher-order functions available, see the prelude.
+
+## Conclusion
+
+That concludes the Jalec manual. Hopefully, you know have a deep enough understanding of the language that you can read through the documentation and demo programs, and start writing your own.
+
+If you would like to run Jalec code on your own platform (this is the intended purpose of Jalec, after all: to be a language that is easy to get running), you will need to implement the VM. Jalec is deliberately designed to make the VM simple, so this isn't too hard of a task, and you can continue to extend your VM after you've implemented it, to increase its performance and functionality.
+
+=> vm.gmi See the VM overview for more information.
