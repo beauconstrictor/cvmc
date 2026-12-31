@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
+from datetime import datetime, timezone
+import xml.etree.ElementTree as ET
 from pathlib import Path
-import shutil
 import subprocess
+import shutil
 
 IN_DIR = Path("site")
 OUT_DIR = Path("build")
@@ -42,6 +44,8 @@ def main():
     with open(str(OUT_DIR / "gopher" / "gophermap"), "w") as f:
         f.write(gophermap_msg)
 
+    sitemap_urls = []
+
     for path in IN_DIR.rglob("*"):
         rel = path.relative_to(IN_DIR)
 
@@ -53,7 +57,6 @@ def main():
                 f.write(gophermap_msg)
             continue
 
-        # Compute output paths
         out_rel = rel.as_posix()
 
         # .gmi to .html
@@ -72,6 +75,24 @@ def main():
         print(f"{path} -> {html_rel}")
 
         run_chef("html", html_out, path, ROOT / rel)
+
+        if html_rel.endswith(".html"):
+            clean_path = html_rel.removesuffix("index.html")
+            url = f"https://{HOSTNAME}{ROOT.as_posix()}/{clean_path}"
+            lastmod = datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc).strftime("%Y-%m-%d")
+            sitemap_urls.append((url, lastmod))
+
+    urlset = ET.Element("urlset", xmlns="http://sitemaps.org")
+    for loc, lastmod in sorted(sitemap_urls):
+        url_el = ET.SubElement(urlset, "url")
+        ET.SubElement(url_el, "loc").text = loc
+        ET.SubElement(url_el, "lastmod").text = lastmod
+
+    tree = ET.ElementTree(urlset)
+    ET.indent(tree)
+    sitemap = OUT_DIR / "html" / "sitemap.xml"
+    tree.write(sitemap, encoding="utf-8", xml_declaration=True)
+    print(f"... -> {sitemap}")
 
 if __name__ == "__main__":
     main()
