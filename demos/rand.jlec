@@ -16,7 +16,7 @@ you have 5 attempts to guess a random number between 1 and 10.
 
   -- variables do not have initialisers, so it is common practice
   -- to immediately assign them on the same line.
-  var n: int (put (inc rand.next (mod 10)) n)
+  var n: int (put (rand.range 1 11) n)
   -- if you don't store anything in a variable, it is automatically
   -- initialised to 0.
   var correct: bool

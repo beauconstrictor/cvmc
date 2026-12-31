@@ -83,7 +83,7 @@ const char *token_colour(const char *text, size_t length,
 
     "time.ticks", "time.begin", "time.check",
 
-    "rand.seed", "rand.next", "rand.state",
+    "rand.seed", "rand.next", "rand.state", "rand.range", "rand.float",
 
     "heap.alloc", "heap.free",
 

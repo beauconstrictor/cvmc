@@ -1,3 +1,16 @@
+import time
+import float
+import rand
+import io
+
 {:main
-  (div 3 0)
+  var f: float
+
+  (rand.seed time.ticks)
+
+  (forever {
+    (rand.float f)
+    (io.putf f)
+    io.putl
+  })
 }

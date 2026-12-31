@@ -49,7 +49,7 @@ syntax keyword jalec_builtin
       \
       \ time.ticks time.begin time.check
       \
-      \ rand.seed rand.next rand.state
+      \ rand.seed rand.next rand.state rand.range rand.float
       \
       \ float.neg float.mul float.div float.add float.sub float.put
       \ float.repr float.from-int

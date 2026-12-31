@@ -159,6 +159,13 @@ The bound arguments will be passed to the original function in the same order th
 }
 ```
 
+The `call` function simply executes a function pointer. `icall` is equivalent to `(call get)`, and is usually used when a function pointer is stored in a variable (which is most of the time), saving the extra `get`.
+
+```jalec
+{:call* <f|func| -- > ...}
+{:icall* <f|*func| -- > ...}
+```
+
 ### Exceptions
 
 Exceptions in Jalec are more powerful than in C, because they use structured exception-handling, through higher-order functions. However, they are arguably less powerful than in languages like Python. This is because, as with the `times` and `range` loops, the body will NEVER return prematurely. If an exception is raised in the middle of a try block (referred to as a _protected_ block from here on), this will be recorded and execution will continue normally. Any subsequent exceptions raised in the protected block will simply overwrite the first. Once execution reaches the end of the protected block, the function will check whether an exception was raised. If so, it will execute the catch block. If not, it will execute the else block. If that block itself raises an exception, it will propagate to an outer protected block and, if there is no outer protected block, `abort` will be called, which does immediately terminate execution. Exceptions within the protected block do not propagate to outer protected blocks.
