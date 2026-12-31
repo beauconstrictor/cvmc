@@ -10,7 +10,7 @@ In this guide, we will learn how to write our own VM in Python, how to get `jale
 
 We will write this VM in Python. Make sure you have at least Python 3.10 installed.
 
-=> https://github.com/beauconstrictor/jalec/blob/main/reference-vm.py You can see what our final program will look like here. There are some minor differences.
+=> https://github.com/beauconstrictor/jalec/blob/main/vms/python.py You can see what our final program will look like here. There are some minor differences.
 
 The Jalec VM uses a 16-bit address space, which we can represent in Python using a `bytearray`, like this:
 

@@ -3,7 +3,7 @@ SANITIZER_FLAGS = # -fno-omit-frame-pointer
 
 CC = clang
 WINCC = /ucrt64/bin/x86_64-w64-mingw32-gcc.exe
-CFLAGS = -Wall -Wextra -Werror -g $(SANITIZERS) $(SANITIZER_FLAGS)
+CFLAGS = -Wall -Wextra -Werror $(SANITIZERS) $(SANITIZER_FLAGS)
 LDFLAGS = 
 DEPFLAGS = -MMD -MP
 TARGET = build/jalec
