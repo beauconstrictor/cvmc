@@ -1,16 +1,18 @@
 import time
+import float
+import rand
 import io
 
-{:main
-  var last: int (put -1 last)
+var f: float
 
-  time.begin
+{:main
+
+  (rand.seed time.ticks)
 
   (forever {
-    time.check (div 1000)
-    (if dup (gt (get last)) {
-      (io.puti dup) io.putl
-    })
-    (put last)
+    (put (rand.range 1000 10000) f float.mantissa)
+    (put -4 f float.exponent)
+    (io.putf f)
+    io.putl
   })
 }

@@ -14,7 +14,7 @@ var state: int
 
 ## Functions
 
-This function sets the LCG's state to a new value. Since the state is initialised to zero, this LCG will behave exactly the same every the the program is run, unless you pass the value of `time.ticks` into `rand.seed` before using the LCG.
+This function sets the LCG's state to a new value. Since the state is initialised to zero, this LCG will behave exactly the same every time the program is run, unless you pass the value of `time.ticks` into `rand.seed` before using the LCG.
 
 ```jalec
 {:seed <n -- > ...}
@@ -29,5 +29,17 @@ This function calculates the next state of the LCG, updates the global variable,
 The LCG uses this formula to advance to the next value:
 
 ```
-stateₙ₊₁ = (stateₙ × 25173) + 13849 mod 65536
+stateₙ₊₁ = ((stateₙ × 25173) + 13849) mod 65536
+```
+
+This function returns a random number in the range [lo, hi). Certain ranges may introduce a small bias, so the distribution of values returned from this function is not perfectly uniform.
+
+```jalec
+{:range <lo hi -- n> ...}
+```
+
+This function puts a random floating point value in the range [0, 1) in `f`. The value will have 4 decimal places of precision and, as with `range`, the distribution of values created by this function is not prefectly uniform.
+
+```jalec
+{:float <*f -- > require float ...}
 ```

@@ -10,6 +10,7 @@ These features are not listed in any particular order.
 * Thoroughly document the standard library, compiler, and language semantics.
 * Create new `feature` instructions for file I/O and keyboard input.
 * Require modules to be imported for option and feature instructions.
+* Add an `fmt` module that supports simple `printf`-like formatting into strings or serial output.
 
 ## And beyond...
 

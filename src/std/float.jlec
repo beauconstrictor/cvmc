@@ -34,13 +34,16 @@ const __zero = 0
 
 {:norm <*float -- > <!invalid-float>
   var f: ptr<float> (put f)
-  var m: int (put (get (get f) float.mantissa) m)
+  var m: int (put (abs (get (get f) float.mantissa)) m)
 
-  (if (and (or (gt (abs (get m)) 9999)
-               (lt (abs (get m)) 1000))
-           (not __is-zero (get f))) {
-    (raise exceptions.invalid-float)
+  (if-else (__is-zero (get f)) {
+    (put 0 (get f) float.mantissa)
+  } {
+    (if (get m) (not (bw 1000 10000)) {
+      (raise exceptions.invalid-float)
+    })
   })
+
 }
 
 {:__shift-mantissa <*float -- >
