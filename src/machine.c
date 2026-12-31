@@ -161,16 +161,24 @@ bool read_machine_definition(Arena *arena, const char *path,
       GIVE_ERROR_WITH_LEXEME("unsupported region: '%.*s'", tok);
   }
 
+  #define REGISTER_SUPPORTED(inst_name, kind) \
+    if(!append_symbol((Symbol){ \
+      .name = inst_name, \
+      .length = sizeof(inst_name)-1, \
+    }, &supported_##kind##s, NULL)) return false;
+
   Symbols supported_features = {0};
-  if(!append_symbol((Symbol){
-    .name = "time.ticks",
-    .length = sizeof("time.ticks")-1,
-  }, &supported_features, NULL)) return false;
+  Symbols supported_options = {0};
+
+  REGISTER_SUPPORTED("time.ticks", feature)
+
+  REGISTER_SUPPORTED("abort", option)
+  REGISTER_SUPPORTED("break", option)
 
   for (size_t i = 0; i < feature_toks.count; i++) {
     Token tok = feature_toks.items[i];
     if (!lookup_symbol(tok.start, tok.length, &supported_features, NULL))
-      GIVE_ERROR("unknown feature", tok);
+      GIVE_ERROR_WITH_LEXEME("unknown feature: '%.*s'", tok);
   }
 
   for (size_t i = 0; i < supported_features.count; i++) {
@@ -180,7 +188,6 @@ bool read_machine_definition(Arena *arena, const char *path,
     }
   }
 
-  Symbols supported_options = {0};
   if (!append_symbol((Symbol){
     .name = "abort",
     .length = sizeof("abort")-1,
@@ -193,7 +200,7 @@ bool read_machine_definition(Arena *arena, const char *path,
   for (size_t i = 0; i < option_toks.count; i++) {
     Token tok = option_toks.items[i];
     if (!lookup_symbol(tok.start, tok.length, &supported_options, NULL))
-      GIVE_ERROR("unknown option", tok);
+      GIVE_ERROR_WITH_LEXEME("unknown option: '%.*s'", tok);
   }
 
   bool opcode_used[256] = {0};

@@ -12,6 +12,7 @@ These features are not listed in any particular order.
 * Require modules to be imported for option and feature instructions.
 * Add an `fmt` module that supports simple `printf`-like formatting into strings or serial output.
 * Implement wide 32-bit arithmetic through a `long` module.
+* Add far more `option` instructions to assist with optimisation.
 
 ## And beyond...
 
