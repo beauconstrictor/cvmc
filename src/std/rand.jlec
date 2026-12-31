@@ -23,6 +23,7 @@ var state: int
 {:rand.float <*f -- >
   require float
 
-  (put (rand.range 0 1000) over float.mantissa)
-  (put -4 swap float.exponent)
+  (put (rand.range 0 10000) over float.mantissa)
+  (put -4 over float.exponent)
+  (float.__shift-mantissa)
 }

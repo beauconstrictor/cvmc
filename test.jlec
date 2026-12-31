@@ -3,15 +3,13 @@ import float
 import rand
 import io
 
-var f: float
-
 {:main
+  var f: float
 
   (rand.seed time.ticks)
 
   (forever {
-    (put (rand.range 1000 10000) f float.mantissa)
-    (put -4 f float.exponent)
+    (rand.float f)
     (io.putf f)
     io.putl
   })
