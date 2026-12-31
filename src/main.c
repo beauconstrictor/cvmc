@@ -128,7 +128,7 @@ int main(int argc, char **argv) {
   int pp_stage   = 0;
   size_t call_stack_depth = DEFAULT_CALL_STACK_DEPTH;
   Symbols extra_opcodes = {0};
-  char *machine_path = "sim";
+  char *machine_path = NULL;
 
   while ((opt = getopt(argc, argv, "hvo:tp:ld:rs:m:V")) != -1) {
     switch (opt) {
@@ -204,6 +204,12 @@ int main(int argc, char **argv) {
   Symbols vars = {0};
 
   VERBOSE("machine", "reading machine definition...");
+
+  if (mode == MODE_INTERPRET && machine_path != NULL)
+    cli_error("cannot specify a machine definition with '-m' when '-r' is set", argv[0]);
+
+  if (machine_path == NULL)
+    machine_path = "sim";
 
   if (!read_machine_definition(&arena, machine_path, &machine,
         &unsupported_features, &features, &vars, &options, &customs,
