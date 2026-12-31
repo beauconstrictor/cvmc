@@ -23,9 +23,9 @@ for path in Path("../demos").iterdir():
         if path.stem == "tests": continue
         vars += ["-d", f"DEMO_{path.stem.upper().replace("-", "_")}", path.read_text()]
 
-HOSTNAME = "tilde.team"
+HOSTNAME = "beauconstrictor.com"
 
-ROOT = Path("/~beauconstrictor")
+ROOT = Path("/jalec")
 
 def run_chef(fmt: str, out: Path, src: Path, online_path: Path):
     out.parent.mkdir(parents=True, exist_ok=True)
