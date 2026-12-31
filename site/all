@@ -76,13 +76,13 @@ def main():
 
         run_chef("html", html_out, path, ROOT / rel)
 
-        if html_rel.endswith(".html"):
+        if html_rel.endswith(".html") and "404" not in html_rel:
             clean_path = html_rel.removesuffix("index.html")
             url = f"https://{HOSTNAME}{ROOT.as_posix()}/{clean_path}"
             lastmod = datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc).strftime("%Y-%m-%d")
             sitemap_urls.append((url, lastmod))
 
-    urlset = ET.Element("urlset", xmlns="http://sitemaps.org")
+    urlset = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
     for loc, lastmod in sorted(sitemap_urls):
         url_el = ET.SubElement(urlset, "url")
         ET.SubElement(url_el, "loc").text = loc
