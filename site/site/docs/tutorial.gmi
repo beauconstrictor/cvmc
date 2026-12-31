@@ -418,6 +418,27 @@ include "test.txt" as text-file
 
 As you can see, this array is prepopulated at compile-time with the file's contents, and is null-terminated, allowing you to treat it as a regular string. In addition, you can use the `len` and `size` operators to get the size of this array, including the null-terminator. Note that you cannot use `width`, as it doesn't really make conceptual sense here. Unlike with imports, arbitrary paths are allowed here.
 
+### Namespacing
+
+Previously, we mentioned that an imported module's definitions are accessed using _qualified names_. That essentially means that you have to include the module name in the definition name, like this:
+
+```jalec
+io.puts
+rand.range
+heap.alloc
+float.add
+```
+
+Within the module that creates these definitions however, it can still access them normally. So, in the `io` module, it simply defines a function called `puts`, which it can use under that name. However, if that was true, then the `float` module, after defining its own `add` function, would be unable to use the built-in `add` function which is surely essential for implementing arithmetic. The solution is that the name is _explicitly qualified_ at the definition site, like this:
+
+```jalec
+{:float.add
+  ...
+}
+```
+
+Then, that function can be accessed under the name `float.add` within the module, as well as outside, and the normal `add` function is still accessible within the module. This is a common technique which the Jalec standard library uses a lot, as it generally uses short single-word definition names which can easily collide. Note that this is only a problem when colliding with built-in definitions however - if module `a` and module `b` both defined a function `c`, they would not have to worry about collisions, as they access the original name is itself qualified.
+
 ## Conclusion
 
 That concludes the Jalec manual. Hopefully, you now have a deep enough understanding of the language that you can read through the documentation and demo programs, and start writing your own.

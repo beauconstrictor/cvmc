@@ -67,17 +67,17 @@ region code = 0x0800 0x3fff
 region data = 0x4000 0x6fff
 ```
 
-### `sim` - `jalec` built-in VM machine definition
+### `sim` - jalec`'s built-in VM machine definition
 
 ```jalec
+region data = 0x0002 0x7fff
+region code = 0x8000 0xffff
+
 const locals-size = 8192
 const heap-size   = 16384
 
-feature time.ticks = 0x10
+option abort = 0x10
+option break = 0x11
 
-option abort = 0x11
-option break = 0x12
-
-region data = 0x0100 0x7fff
-region code = 0x8000 0xffff
+feature time.ticks = 0x12
 ```
