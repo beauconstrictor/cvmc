@@ -62,7 +62,7 @@ struct float: (mantissa: int, exponent: int)
 
 Exceptions are rarely used outside of the built-in structured exception-handling system. A function that may raise an exception should be annotated with an `<!exception-name>` annotation for each possible exception. This includes functions that call other functions that may raise. If there are too many to list, then `<!*>` may be used instead.
 
-* `exceptions.success` - This is a sentinel exception, so it is never raised and is only used internally to indicate that nothing has been raised.
+* `exceptions.success` - This is a sentinel exception, so it is never raised and is only used internally to indicate that there is no currently active exception.
 
 ```jalec
 enum exceptions: (success, div-zero, root-neg, pow-neg,

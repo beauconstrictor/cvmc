@@ -1,0 +1,38 @@
+# `str`
+
+=> https://github.com/beauconstrictor/jalec/blob/main/src/std/str.jlec This module is implemented in `/src/std/str.jlec`.
+
+This function implements string-handling utilities for null-terminated (C-style) strings.
+
+## Types
+
+### Enumerations
+
+#### `exceptions`
+
+* `small-buf` - Raised when a buffer is too small to contain a string.
+
+```jalec
+extend exceptions: (small-buf)
+```
+
+## Functions
+
+The `end` function returns a pointer to the null-terminator of a string. The `len` function returns the number of characters in the string, so is effectively equivalent to `s - end(s)`.
+
+```jalec
+{:end <s|str| -- s'|str|> ...}
+{:len <s|str| -- n|int|> ...}
+```
+
+This function raises `exceptions.small-buf` when the length of `src`, plus one, is greater than the size of the destination buffer. In that case, nothing will be written into `dst`.
+
+```jalec
+{:cpy <src|str| dst|str| dst-size|size-t|> <!small-buf> ...}
+```
+
+The `cmp` function checks if two strings are equal. It returns a boolean, so it does not allow you to sort strings lexicographically, as with C's `strcmp`.
+
+```jalec
+{:cmp <a|str| b|str| -- eq|bool|> ...}
+```

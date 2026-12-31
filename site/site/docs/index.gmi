@@ -16,8 +16,10 @@ This documentation is still a work-in-progress, and, for some modules, the imple
 => io.gmi `io`
 => limits.gmi `limits`
 => rand.gmi `rand`
-=> heap.gmi `heap`
 => bit.gmi `bit`
+=> is.gmi `is`
+=> heap.gmi `heap`
+=> str.gmi `str`
 
 ## `jalec` compiler features
 

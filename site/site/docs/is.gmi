@@ -1,0 +1,23 @@
+# `is`
+
+=> https://github.com/beauconstrictor/jalec/blob/main/src/std/is.jlec This module is implemented in `/src/std/is.jlec`.
+
+This module implements a variety of character classification routines.
+
+
+## Functions
+
+```jalec
+{:digit <c|char| -- is|bool|> ...}
+{:lower <c|char| -- is|bool|> ...}
+{:upper <c|char| -- is|bool|> ...}
+
+{:alpha <c|char| -- is|bool|> ...}
+{:alnum <c|char| -- is|bool|> ...}
+```
+
+This function uses the same list of whitespace characters as C's `isspace`.
+
+```jalec
+{:space <c|char| -- is|bool|> ...}
+```
