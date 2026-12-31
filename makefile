@@ -39,9 +39,11 @@ clean:
 
 .PHONY: run
 run: $(TARGET)
-	ASAN_SYMBOLIZER_PATH=/usr/bin/llvm-symbolizer \
-	ASAN_OPTIONS=symbolize=1:fast_unwind_on_malloc=0 \
-	$(TARGET) -r demos/primes.jlec
+	#ASAN_SYMBOLIZER_PATH=/usr/bin/llvm-symbolizer \
+	#ASAN_OPTIONS=symbolize=1:fast_unwind_on_malloc=0 \
+	#$(TARGET) -r demos/primes.jlec
+	$(CC) $(CFLAGS) vms/c.c -o build/vm
+	build/vm a.out
 
 .PHONY: msys2
 msys2: clean

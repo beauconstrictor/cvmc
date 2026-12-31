@@ -1,6 +1,6 @@
 # Jalec Documentation
 
-This documentation is still a work-in-progress, and, for some modules, the implementation is still the best reference.
+The Jalec documentation is still very new, so you may not be able to find what you're looking for here. If not, you may need to take a look in the compiler's source code, or at the `-h` help text.
 
 ## Learning Jalec
 

@@ -36,7 +36,7 @@
              "Built-in definitions:\n" \
              "\t'sim'  Targets the built-in VM implementation\n" \
              "\t's6'   Targets the Ozpex S6's VM implementation\n" \
-             "\t'ref'  Targets the included Python reference VM\n" \
+             "\t'ref'  Targets any of the included reference VMs.\n" \
              "\n" \
              "Use '-' in place of paths to use the standard output.\n" \
 
