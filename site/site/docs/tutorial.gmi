@@ -393,6 +393,31 @@ import heap
 
 => prelude.gmi For more information on `bind`, as well as the other higher-order functions available, see the prelude.
 
+## Import and Include
+
+As we saw before, you can import modules using the `import` keyword, which makes their definitions available in your program using qualified names. Currently, you should not use imports for modules in a different directory to the importing module, like this, although this restriction will be lifted in a future version of the compiler:
+
+```jalec
+-- do NOT do this:
+
+import ../a
+import dir/a
+```
+
+There is also another type of statement, conceptually similar to an import: the `include ... as` statement. This is another type of sugar that is removed the desugarer, and it allows you to create static arrays containing the contents of another file, like this:
+
+```jalec
+import io
+
+include "test.txt" as text-file
+
+{:main
+  (io.puts text-file)
+}
+```
+
+As you can see, this array is prepopulated at compile-time with the file's contents, and is null-terminated, allowing you to treat it as a regular string. In addition, you can use the `len` and `size` operators to get the size of this array, including the null-terminator. Note that you cannot use `width`, as it doesn't really make conceptual sense here. Unlike with imports, arbitrary paths are allowed here.
+
 ## Conclusion
 
 That concludes the Jalec manual. Hopefully, you now have a deep enough understanding of the language that you can read through the documentation and demo programs, and start writing your own.
