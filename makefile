@@ -43,7 +43,7 @@ run: $(TARGET)
 	#ASAN_OPTIONS=symbolize=1:fast_unwind_on_malloc=0 \
 	#$(TARGET) -r demos/primes.jlec
 	$(CC) $(CFLAGS) vms/c.c -o build/vm
-	build/vm a.out
+	./vms/javscript.js a.out
 
 .PHONY: msys2
 msys2: clean
