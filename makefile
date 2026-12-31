@@ -3,7 +3,7 @@ SANITIZER_FLAGS = # -fno-omit-frame-pointer
 
 CC = clang
 WINCC = /ucrt64/bin/x86_64-w64-mingw32-gcc.exe
-CFLAGS = -Wall -Wextra -Werror $(SANITIZERS) $(SANITIZER_FLAGS)
+CFLAGS = -Wall -Wextra -Werror -O3 $(SANITIZERS) $(SANITIZER_FLAGS)
 LDFLAGS = 
 DEPFLAGS = -MMD -MP
 TARGET = build/jalec
@@ -39,11 +39,9 @@ clean:
 
 .PHONY: run
 run: $(TARGET)
-	#ASAN_SYMBOLIZER_PATH=/usr/bin/llvm-symbolizer \
-	#ASAN_OPTIONS=symbolize=1:fast_unwind_on_malloc=0 \
-	#$(TARGET) -r demos/primes.jlec
-	$(CC) $(CFLAGS) vms/c.c -o build/vm
-	./vms/javscript.js a.out
+	ASAN_SYMBOLIZER_PATH=/usr/bin/llvm-symbolizer \
+	ASAN_OPTIONS=symbolize=1:fast_unwind_on_malloc=0 \
+	$(TARGET) -r demos/primes.jlec
 
 .PHONY: msys2
 msys2: clean

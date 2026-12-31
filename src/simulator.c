@@ -167,16 +167,13 @@ DebuggerMode debugger(Arena *arena, Instruction inst, DStack *dstack,
 
 const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
     uint8_t *memory, int memsize, Symbols *syms, Symbols *vars,
-    size_t stack_depth, size_t max_depth) {
+    size_t stack_depth, size_t max_depth, Colours cols) {
   char buf[256];
-
-  int name_len;
-  const char *name = get_name(arena, addr, &name_len, syms);
-
-  Colours cols = get_colours();
 
   #define THROW(msg) \
         do { \
+          int name_len; \
+          const char *name = get_name(arena, addr, &name_len, syms); \
           const char *err_msg = arena_sprintf(arena, \
               "   %sat%s '%s%.*s%s'\n\n%s%sjalec: %s%s in '%s%.*s%s'", \
               cols.dim, cols.reset, cols.yellow, (int)name_len, name, \
@@ -220,8 +217,10 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
   #define CALL(addr) \
     do { \
         const char *error = execute(arena, dstack, addr, memory, \
-            memsize, syms, vars, stack_depth+1, max_depth); \
+            memsize, syms, vars, stack_depth+1, max_depth, cols); \
         if (error != NULL) { \
+          int name_len; \
+          const char *name = get_name(arena, addr, &name_len, syms); \
           size_t size = snprintf(NULL, 0, "  %sat%s '%s%.*s%s'\n%s", \
               cols.dim, cols.reset, cols.yellow, (int)name_len, \
               name, cols.reset, error) + 1; \
@@ -574,6 +573,8 @@ bool simulate(Arena *arena, const char *s, Symbols *syms,
 
   DStack dstack = {0};
 
+  Colours cols = get_colours();
+
   while (*s) {
     char c = *s++;
 
@@ -589,9 +590,8 @@ bool simulate(Arena *arena, const char *s, Symbols *syms,
       s += 4;
     } else if (c == '!') {
       const char *error = execute(arena, &dstack, read_hex_addr(s), memory,
-          sizeof(memory), syms, vars, 0, depth);
+          sizeof(memory), syms, vars, 0, depth, cols);
       if (error) {
-        Colours cols = get_colours();
         fprintf(stderr, "%straceback (most recent call last): %s\n", cols.magenta, cols.reset);
         fprintf(stderr, "%s\n", error);
         return false;
