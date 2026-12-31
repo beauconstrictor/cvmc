@@ -1,16 +1,4 @@
-import time
-import float
-import rand
-import io
-
-{:main
-  var f: float
-
-  (rand.seed time.ticks)
-
-  (forever {
-    (rand.float f)
-    (io.putf f)
-    io.putl
-  })
+{:__start
+  (__putc 'A')
+  (__putc '\n')
 }

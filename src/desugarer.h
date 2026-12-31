@@ -10,6 +10,6 @@
 
 bool desugar(Arena *arena, Tokens *toks, Symbols *syms,
     Error *error, int stage, bool verbose, Symbols *machine,
-    Symbols *imported);
+    Symbols *imported, bool nostdlib);
 
 #endif // DESUGARER_H

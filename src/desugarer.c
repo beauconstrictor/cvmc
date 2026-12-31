@@ -807,22 +807,33 @@ static bool delocalise_inner(Arena *arena, Tokens *toks, Symbols *syms,
   return result;
 }
 
-bool delocalise(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
+bool delocalise(Arena *arena, Tokens *toks, Symbols *syms,
+    Error *error, bool nostdlib) {
   size_t i = 0;
   long uid;
 
-  if (!lookup_symbol("$locals", sizeof("$locals")-1, syms, &uid))
-    GIVE_ERROR("missing required enum: locals", toks->items[0]);
+  if (nostdlib) {
+    for (size_t i = 0; i < toks->count; i++) {
+      Token tok = toks->items[i];
 
-  while (i < toks->count) {
-    Token tok = toks->items[i];
-
-    if (tok.kind == TOKEN_DEFINITION) {
-      if (!delocalise_inner(arena, toks, syms, error, &i, &uid)) return false;
-    } else {
-      i++;
+      if (tok.kind == TOKEN_VAR) {
+        GIVE_ERROR("all local variables must be marked with 'static' when the '-n' option is set", tok);
+      }
     }
+  } else {
+    if (!lookup_symbol("$locals", sizeof("$locals")-1, syms, &uid))
+      GIVE_ERROR("missing required enum: locals", toks->items[0]);
 
+    while (i < toks->count) {
+      Token tok = toks->items[i];
+
+      if (tok.kind == TOKEN_DEFINITION) {
+        if (!delocalise_inner(arena, toks, syms, error, &i, &uid)) return false;
+      } else {
+        i++;
+      }
+
+    }
   }
 
   return true;
@@ -1557,7 +1568,8 @@ bool deanonymify(Arena *arena, Tokens *toks, Error *error) {
   return true;
 }
 
-char *read_module(Arena *arena, const char *name, const char *from) {
+char *read_module(Arena *arena, const char *name, const char *from,
+    bool nostdlib, Token *tok, Error *error) {
   bool is_std = false;
   char *buf;
   size_t len;
@@ -1565,6 +1577,10 @@ char *read_module(Arena *arena, const char *name, const char *from) {
   #define CONCAT3(a, b, c) a##b##c
   #define STD_MODULE(module) \
       if (!is_std && strcmp(name, #module ".jlec") == 0) { \
+        if (nostdlib) { \
+          static char buf[256]; \
+          GIVE_ERROR_WITH_LEXEME("cannot import module '%.*s' with the '-n' option set", *tok); \
+        } \
         buf = (char *)CONCAT3(src_std_, module, _jlec); \
         len = CONCAT3(src_std_, module, _jlec_len); \
         is_std = true; \
@@ -1769,7 +1785,7 @@ bool deinclude(Arena *arena, Tokens *toks, Symbols *syms, Error *error) {
 
 bool import(Arena *arena, Tokens *toks, Symbols *imported,
     const char *name, size_t len, size_t position, Error *error,
-    bool perform_namespacing, const char *from) {
+    bool perform_namespacing, const char *from, bool nostdlib, Token *tok) {
   char *path = arena_alloc(arena, PATH_MAX);
   if (path == NULL) return false;
   Tokens new_toks = {0};
@@ -1786,7 +1802,7 @@ bool import(Arena *arena, Tokens *toks, Symbols *imported,
 
   if (reimported) return true;
 
-  char *source = read_module(arena, path, from);
+  char *source = read_module(arena, path, from, nostdlib, tok, error);
   if (source == NULL) return false;
 
   if (!lexer(source, path, &new_toks, error)) return false;
@@ -1840,7 +1856,7 @@ static Symbols find_referenced(Tokens *toks) {
 }
 
 bool deimport(Arena *arena, Tokens *toks, Error *error,
-    Symbols *imported) {
+    Symbols *imported, bool nostdlib) {
   static char buf[256];
 
   Tokens globally_required = {0};
@@ -1849,7 +1865,10 @@ bool deimport(Arena *arena, Tokens *toks, Error *error,
   bool block_created = false;
   Token definition = (Token) { .kind = TOKEN_EOF };
 
-  if (!import(arena, toks, imported, "prelude", 7, 0, error, false, NULL)) return false;
+  if (!nostdlib) {
+    if (!import(arena, toks, imported, "prelude", 7, 0, error, false,
+          NULL, nostdlib, &((Token){0}))) return false;
+  }
 
   size_t i = 0;
   size_t nesting = 0;
@@ -1907,8 +1926,10 @@ bool deimport(Arena *arena, Tokens *toks, Error *error,
     if (!remove_token(toks, i)) return false;
 
     if (!import(arena, toks, imported, next.start, next.length, i,
-          error, true, tok.location.path)) 
+          error, true, tok.location.path, nostdlib, &next))  {
+      if (error->set) return false;
       GIVE_ERROR_WITH_LEXEME("failed to import '%.*s'", next);
+    }
   }
 
   for (size_t i = 0; i < globally_required.count; i++) {
@@ -1965,12 +1986,12 @@ bool deimport(Arena *arena, Tokens *toks, Error *error,
 
 bool desugar(Arena *arena, Tokens *toks, Symbols *syms,
     Error *error, int stage, bool verbose, Symbols *machine,
-    Symbols *imported) {
+    Symbols *imported, bool nostdlib) {
 
   int i = 1;
 
   VERBOSE("desugarer", "desugaring imports...");
-  if (!deimport(arena, toks, error, imported)) return false;
+  if (!deimport(arena, toks, error, imported, nostdlib)) return false;
   if (stage == i++)                            return true;
 
   VERBOSE("desugarer", "desugaring lexical scopes...");
@@ -2019,7 +2040,7 @@ bool desugar(Arena *arena, Tokens *toks, Symbols *syms,
   if (stage == i++)                            return true;
 
   VERBOSE("desugarer", "desugaring local variables...");
-  if (!delocalise(arena, toks, syms, error))   return false;
+  if (!delocalise(arena, toks, syms, error, nostdlib)) return false;
   if (stage == i++)                            return true;
 
   return true;

@@ -31,6 +31,7 @@
              "\t-l     Stop compilation after lexing\n" \
              "\t-pX    Stop compilation after a specific desugaring stage (0 for all)\n" \
              "\t-r     Run program after compilation, in the built-in VM\n" \
+             "\t-n     Compile without the stdlib. You must use '__start' instead of 'main'.\n" \
              "\n" \
              "Built-in definitions:\n" \
              "\t'sim'  Targets the built-in VM implementation\n" \
@@ -125,12 +126,13 @@ int main(int argc, char **argv) {
   bool raw_tokens = false;
   bool dump_syms  = false;
   bool verbose    = false;
+  bool nostdlib   = false;
   int pp_stage   = 0;
   size_t call_stack_depth = DEFAULT_CALL_STACK_DEPTH;
   Symbols extra_opcodes = {0};
   char *machine_path = NULL;
 
-  while ((opt = getopt(argc, argv, "hvo:tp:ld:rs:m:V")) != -1) {
+  while ((opt = getopt(argc, argv, "hvo:tp:ld:rs:m:Vn")) != -1) {
     switch (opt) {
       case 'h': {
         show_help(argv[0]);
@@ -174,6 +176,9 @@ int main(int argc, char **argv) {
       } break;
       case 'm': {
         machine_path = optarg;
+      } break;
+      case 'n': {
+        nostdlib = true;
       } break;
     }
   }
@@ -227,7 +232,7 @@ int main(int argc, char **argv) {
   Symbols imported = {0};
 
   if (!desugar(&arena, &toks, &vars, &error, pp_stage, verbose,
-        &machine, &imported)) check_error(&error);
+        &machine, &imported, nostdlib)) check_error(&error);
   if (mode == MODE_PREPROCESS) {
     show_ir(&toks, mode, raw_tokens, dump_syms, argv[0], verbose);
     return 0;
@@ -239,7 +244,7 @@ int main(int argc, char **argv) {
   FILE *out = get_handle(output, argv[0], false);
 
   if (!assemble(&arena, out, &syms, &vars, &toks, &error, &extra_opcodes,
-        verbose, &machine, &unsupported_features, &imported))
+        verbose, &machine, &unsupported_features, &imported, nostdlib))
     check_error(&error);
 
   long main_addr;

@@ -268,7 +268,7 @@ bool arrange_definitions(Symbols *syms, Symbols *vars, Tokens *toks,
 bool assemble(Arena *arena, FILE *f, Symbols *syms, Symbols *vars,
     Tokens *toks, Error *error, Symbols *custom_opcodes, bool verbose,
     Symbols *machine, Symbols *unsupported_features,
-    Symbols *imported) {
+    Symbols *imported, bool nostdlib) {
   #define EMIT_BYTE(byte) fprintf(f,"%02x ", byte &   0xff);
   #define EMIT_WORD(word) fprintf(f,"%02x %02x ", (word & 0xff00) >> 8, word & 0xff);
 
@@ -277,8 +277,13 @@ bool assemble(Arena *arena, FILE *f, Symbols *syms, Symbols *vars,
         verbose, machine))
     return false;
 
-  if (!lookup_symbol(USER_ENTRY_POINT, sizeof(USER_ENTRY_POINT)-1, syms, NULL))
-    cli_error("missing required function: '" USER_ENTRY_POINT "'", "jalec");
+  if (!lookup_symbol(ENTRY_POINT, sizeof(ENTRY_POINT)-1, syms, NULL))
+    cli_error("missing entry point: '" ENTRY_POINT "'", "jalec");
+
+  if (!nostdlib) {
+    if (!lookup_symbol(USER_ENTRY_POINT, sizeof(USER_ENTRY_POINT)-1, syms, NULL))
+      cli_error("missing function: '" USER_ENTRY_POINT "'", "jalec");
+  }
 
   static char buf[256];
   long pc;
@@ -346,7 +351,7 @@ bool assemble(Arena *arena, FILE *f, Symbols *syms, Symbols *vars,
             const char *module = arena_sprintf(arena, "%.*s",
                 short_name - tok.start, tok.start);
 
-            if (!lookup_symbol(module, strlen(module), imported, NULL)) {
+            if (!nostdlib && !lookup_symbol(module, strlen(module), imported, NULL)) {
               static char msg[256];
               snprintf(msg, sizeof(msg), "missing import: instruction '%.*s' requires module '%s'",
                   (int)tok.length, tok.start, module);

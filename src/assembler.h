@@ -71,7 +71,8 @@ bool verify_syntax(Tokens *toks, Error *error, Symbols *custom_opcodes);
 // make sure to verify syntax before calling!
 bool assemble(Arena *arena, FILE *f, Symbols *syms, Symbols *vars,
     Tokens *toks, Error *error, Symbols *custom_opcodes, bool verbose,
-    Symbols *machine, Symbols *unsupported_features, Symbols *imported);
+    Symbols *machine, Symbols *unsupported_features,
+    Symbols *imported, bool nostdlib);
 
 extern const char *mnemonics[];
 

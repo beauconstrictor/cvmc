@@ -167,7 +167,7 @@ DebuggerMode debugger(Arena *arena, Instruction inst, DStack *dstack,
 
 const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
     uint8_t *memory, int memsize, Symbols *syms, Symbols *vars,
-    size_t stack_depth, size_t max_depth, uint16_t sentinel) {
+    size_t stack_depth, size_t max_depth) {
   char buf[256];
 
   int name_len;
@@ -220,7 +220,7 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
   #define CALL(addr) \
     do { \
         const char *error = execute(arena, dstack, addr, memory, \
-            memsize, syms, vars, stack_depth+1, max_depth, sentinel); \
+            memsize, syms, vars, stack_depth+1, max_depth); \
         if (error != NULL) { \
           size_t size = snprintf(NULL, 0, "  %sat%s '%s%.*s%s'\n%s", \
               cols.dim, cols.reset, cols.yellow, (int)name_len, \
@@ -574,11 +574,6 @@ bool simulate(Arena *arena, const char *s, Symbols *syms,
 
   DStack dstack = {0};
 
-  long sentinel;
-  if (!lookup_symbol("locals.sentinel", sizeof("locals.sentinel")-1,
-        vars, &sentinel))
-    cli_error("locals.sentinel is undefined", "jalec");
-
   while (*s) {
     char c = *s++;
 
@@ -594,7 +589,7 @@ bool simulate(Arena *arena, const char *s, Symbols *syms,
       s += 4;
     } else if (c == '!') {
       const char *error = execute(arena, &dstack, read_hex_addr(s), memory,
-          sizeof(memory), syms, vars, 0, depth, sentinel);
+          sizeof(memory), syms, vars, 0, depth);
       if (error) {
         Colours cols = get_colours();
         fprintf(stderr, "%straceback (most recent call last): %s\n", cols.magenta, cols.reset);
