@@ -47,7 +47,7 @@ syntax keyword jalec_builtin
       \
       \ heap.alloc heap.free
       \
-      \ time.ticks time.begin time.check
+      \ time.ticks time.measure time.check
       \
       \ rand.seed rand.next rand.state rand.range rand.float
       \
@@ -57,7 +57,7 @@ syntax keyword jalec_builtin
 syntax keyword jalec_type
       \ byte char bool i8 u8
       \ word int uint i16 u16 ptr func str exceptions locals size-t
-      \ float
+      \ float time-t
 
 syntax keyword jalec_enum
       \ exceptions.success exceptions.div-zero exceptions.root-neg
@@ -68,7 +68,7 @@ syntax keyword jalec_enum
       \
       \ exceptions.invalid-float
       \
-      \ locals.sentinel locals.alloc locals.stop
+      \ locals.sentinel locals.alloc locals.stop locals.timestamp
 
 syntax keyword jalec_std_module
       \ float heap time rand bit str io is

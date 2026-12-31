@@ -37,6 +37,12 @@ type func: word
 type size-t: word
 ```
 
+This represents a duration in miilliseconds. If the duration is guaranteed to be below 32768, then signed operations are fine to use here.
+
+```jalec
+type time-t: uint
+```
+
 ### Structs
 
 #### `float`

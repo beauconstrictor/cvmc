@@ -1,4 +1,12 @@
-var start: uint
+extend locals: (timestamp)
 
-{:begin < -- >   (put time.ticks start)}
-{:check < -- ms> (abs (sub time.ticks (get start)))}
+{:check < -- ms> (sub time.ticks (get (ref-local locals.timestamp)))}
+
+{:measure <f -- ms>
+  (push-frame)
+  (push-local locals.timestamp time-t)
+  (put time.ticks (ref-local locals.timestamp))
+  call
+  time.check
+  (drop-frame)
+}

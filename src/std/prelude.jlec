@@ -13,6 +13,7 @@ type ptr: word
 type str: word
 type func: word
 type size-t: word
+type time-t: uint
 
 struct float: (mantissa: int, exponent: int)
 

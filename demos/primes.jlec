@@ -12,32 +12,34 @@ const limit = 1000
 
   (io.puts "jalec/demos - Sieve of Eratosthenes")
 
-  time.begin
-
   var i: int
 
-  (range i 2 (add (sqrt limit) 1) {
-    (if (not (load (at sieve (width sieve) (get i)))) {
+  (time.measure {
 
-      var j: int
-      (put (pow (get i) 2) j)
+    (range i 2 (add (sqrt limit) 1) {
+      (if (not (load (at sieve (width sieve) (get i)))) {
 
-      (while {(get j) (lt limit)} {
-        (set (at sieve (width sieve) (get j)))
-        -- do applies a function to the value in a variable, and
-        -- stores the result back in that variable
-        (do {(add (get i))} j)
+        var j: int
+        (put (pow (get i) 2) j)
+
+        (while {(get j) (lt limit)} {
+          (set (at sieve (width sieve) (get j)))
+          -- do applies a function to the value in a variable, and
+          -- stores the result back in that variable
+          (do {(add (get i))} j)
+        })
+
       })
 
+      (io.putc '.')
     })
 
-    (io.putc '.')
   })
 
   (io.puts "\n\ncalculated all primes less than ")
   (io.puti limit)
   (io.puts " in ")
-  (io.puti time.check)
+  io.putu
   (io.puts " ms:\n")
 
   var n: int

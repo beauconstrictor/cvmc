@@ -2,12 +2,16 @@
 
 => https://github.com/beauconstrictor/jalec/blob/main/src/std/time.jlec This module is implemented in `/src/std/time.jlec`.
 
-## Globals
+## Types
 
-This variable tracks the start of a `begin`-`check` timing pair. Because this is a single global-variable, these pairs cannot be nested.
+### Enumerations
+
+#### `locals`
+
+* `timestamp` - Holds the initial timestamp when `measure` is called.
 
 ```jalec
-var start: uint
+extend locals: (timestamp)
 ```
 
 ## Features
@@ -15,23 +19,24 @@ var start: uint
 This function is supported by these built-in targets:
 
 * `sim`: Supported
+* `ref`: Unsupported
 * `s6`: Unsupported
 
-The `time.ticks` function returns the number of milliseconds elapsed since some unspecified start point, modulo 65536.
+The `time.ticks` function returns the number of milliseconds elapsed since some unspecified start point, modulo 65536. Since the start point of this function's value is undefined, it is only really useful as a seed for randomness, or when finding durations, by taking the difference between two calls to `ticks`.
 
 ```jalec
-{:ticks* < -- a> ...}
+{:ticks* < -- ms|time-t|> ...}
 ```
 
 ## Functions
 
-This function writes the current value of `time.ticks` into the `start` variable, effectively starting a `begin`-`check` timing pair.
+Returns the number of milliseconds that `f` takes to execute.
 
 ```jalec
-{:begin < -- > ...}
+{:measure <f|func| -- ms|time-t|> ...}
 ```
 
-This function returns the number of milliseconds elapsed since the last call to the `time.begin` function.
+Returns the number of milliseconds elapsed since the start of the innermost `measure` call. Will crash your program if used outside of a `measure`'s body.
 
 ```jalec
 {:check < -- ms> ...}

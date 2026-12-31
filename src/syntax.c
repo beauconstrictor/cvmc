@@ -81,7 +81,7 @@ const char *token_colour(const char *text, size_t length,
     "is.digit", "is.lower", "is.upper",
     "is.alpha", "is.alnum", "is.space",
 
-    "time.ticks", "time.begin", "time.check",
+    "time.ticks", "time.measure", "time.check",
 
     "rand.seed", "rand.next", "rand.state", "rand.range", "rand.float",
 
@@ -96,7 +96,7 @@ const char *token_colour(const char *text, size_t length,
     "byte", "char", "bool", "i8", "u8",
     "word", "int", "uint", "i16", "u16",
     "ptr", "func", "str", "exceptions", "locals",
-    "size-t", "float"
+    "size-t", "float", "time-t",
   };
 
   static const char *const enums_and_constants[] = {
@@ -112,6 +112,7 @@ const char *token_colour(const char *text, size_t length,
     "locals.sentinel",
     "locals.alloc",
     "locals.stop",
+    "locals.timestamp",
 
     "float.pi",
     "float.e"
