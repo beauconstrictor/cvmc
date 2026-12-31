@@ -3,7 +3,7 @@
 
 {:__getc <buf -- after c> (load dup) swap inc swap}
 
-{:cpy <src dst dst-size -- >
+{:cpy <src dst dst-size -- > <!small-buf>
   var siz: size-t (put siz)
   var dst: str (put dst)
 
