@@ -12,7 +12,7 @@ The size of the heap is controlled by the constant, `heap-size`, which is define
 
 #### `exceptions`
 
-This exception is raised the if heap is exhausted. Allocations return `nil` on failure, so this can be used to distinguish an out-of-memory error from an invalid allocation request (i.e. an allocation of 0 size).
+* `no-mem` - Raised the if heap is exhausted. Allocations return `nil` on failure, so this can be used to distinguish an out-of-memory error from an invalid allocation request (i.e. an allocation of 0 size).
 
 ```jalec
 extend exceptions: (no-mem)

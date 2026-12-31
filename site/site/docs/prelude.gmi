@@ -47,8 +47,8 @@ Floats in Jalec are base-10. This means that the value of a float is given by th
 m × 10ᵉ
 ```
 
-* `float.mantissa` - always either 0 or has an absolute value within the range 1000..9999, giving floats 4 s.f. of precision.
-* `float.exponent` - any signed value is allowed.
+* `float.mantissa` - Always either 0 or has an absolute value within the range 1000..9999, giving floats 4 s.f. of precision.
+* `float.exponent` - Any signed value is allowed.
 
 For more details on the floating-point format itself, see the `float` module.
 
