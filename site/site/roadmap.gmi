@@ -11,13 +11,13 @@ These features are not listed in any particular order.
 * Create new `feature` instructions for file I/O and keyboard input.
 * Require modules to be imported for option and feature instructions.
 * Add an `fmt` module that supports simple `printf`-like formatting into strings or serial output.
+* Implement wide 32-bit arithmetic through a `long` module.
 
 ## And beyond...
 
 * Remove calls to empty subroutines.
 * Remove duplicated subroutines (binaries often include lots of subroutines that just push `true` or `false`, for example).
 * Omit calls to empty subroutines.
-* Overhaul the `float` library (IEEE 754? custom binary format?)
 * Fix miscellaneous memory leaks on error paths.
 * Redesign the heap to use smaller blocks and best-fit allocation.
 * Compile-time evaluation of constants for storage sizes.

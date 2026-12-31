@@ -1,0 +1,31 @@
+# `bit`
+
+=> https://github.com/beauconstrictor/jalec/blob/main/src/std/bit.jlec This module is implemented in `/src/std/bit.jlec`.
+
+This module implements bitwise operations. It is currently very slow, as the software implementations (currently the only implementations, as `option` instructions are not supported for this module) process each bit iteratively using logical operations.
+
+## Functions
+
+These functions implement logical bitshifts.
+
+```jalec
+{:shl <a n -- a'> ...}
+{:shr <a n -- a'> ...}
+```
+
+These functions implement bitwise boolean operators.
+
+```jalec
+{:not <n -- ~n> ...}
+{:and <a b -- a & b> ...}
+{:nand <a b -- ~(a & b)> ...}
+{:or <a b -- a | b> ...}
+{:nor <a b -- ~(a | b)> ...}
+{:xor <a b -- a ^ b> ...}
+```
+
+This function applies a logical operator to corresponding bits of two values to produce a third value (i.e. `(bit.wise {and})` is equivalent to `bit.and`).
+
+```jalec
+{:wise <a b op|func<a|bool| b|bool| -- c|bool|>| -- c|word|> ...}
+```
