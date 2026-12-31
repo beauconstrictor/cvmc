@@ -6,6 +6,10 @@ Jalec is designed with the express goal of being quick and easy to port to custo
 
 In this guide, we will learn how to write our own VM in Python, how to get `jalec`, the Jalec compiler to target it, and how to implement optional instructions. We will also touch on custom instructions, allowing you to expose your hardware's unique functionality.
 
+_Note_: You might not need to implement a VM! There are ready-made implementations in Python and C so, if your a platform that can run either of those langunages, you can just use those. However, they are intentionally small reference implementations that don't support any `option` instructions for optimisation; don't expect stellar performance. To compile for these VMs, use the built-in machine definition `ref`. You can find them here:
+
+=> https://github.com/beauconstrictor/jalec/tree/main/vms Jalec's reference VMs on GitHub.
+
 ## Building our first VM
 
 We will write this VM in Python. Make sure you have at least Python 3.10 installed.
