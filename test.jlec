@@ -1,4 +1,3 @@
-import float
 import heap
 import io
 
@@ -8,7 +7,7 @@ import io
   var w: writer (put (io.buffer buf (dec (size buf)) i) w)
 
   (ignore {
-    (io.writef float.pi (get w))
+    (io.writes "the quick brown fox jumps over the lazy dog.\n" (get w))
   })
 
   (heap.free (get w))

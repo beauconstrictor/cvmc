@@ -128,13 +128,12 @@
   require heap
 
   (bind 3 {
-    break
-    var i: ptr<int>
-    var s: size-t
-    var b: ptr<char>
+    var i: ptr<int>  (put i)
+    var s: size-t    (put s)
+    var b: ptr<char> (put b)
 
     (if-else (get (get i)) (lt (get s)) {
-      (store b (add (get (get i))))
+      (store (get b) (add (get (get i))))
       (do {inc} (get i))
     } {
       drop
