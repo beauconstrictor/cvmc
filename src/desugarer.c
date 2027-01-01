@@ -1594,6 +1594,7 @@ char *read_module(Arena *arena, const char *name, const char *from,
   STD_MODULE(heap)
   STD_MODULE(bit)
   STD_MODULE(str)
+  STD_MODULE(fmt)
   STD_MODULE(is)
   STD_MODULE(io)
 

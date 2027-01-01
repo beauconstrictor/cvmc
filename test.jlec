@@ -1,4 +1,6 @@
+import float
 import heap
+import fmt
 import io
 
 {:main
@@ -7,10 +9,16 @@ import io
   var w: writer (put (io.buffer buf (dec (size buf)) i) w)
 
   (ignore {
-    (io.writes "the quick brown fox jumps over the lazy dog.\n" (get w))
-  })
+    (fmt.write "test" false 5 "
 
-  (heap.free (get w))
+here are some {{types}}:
+
+int: {i}
+bool: {b}
+string: {s}
+
+    " (get w))
+  })
 
   (io.puts buf)
 }

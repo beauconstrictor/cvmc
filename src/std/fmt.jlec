@@ -1,1 +1,43 @@
+require float
 require io
+
+{:write <[a b c ...] format|str| w|writer| -- >
+  var w: writer (put w)
+  var s: str    (put s)
+  var c: char
+
+  (while {(store (load (get s)) dup c)} {
+    (if-else (load c) (eq '{') {
+      (do {inc} s)
+      (store (load (get s)) c)
+     
+      nil
+
+      (if (load c) (eq 'c') { drop {io.writec} })
+      (if (load c) (eq 's') { drop {io.writes} })
+      (if (load c) (eq 'b') { drop {io.writeb} })
+      (if (load c) (eq 'i') { drop {io.writei} })
+      (if (load c) (eq 'u') { drop {io.writeu} })
+      (if (load c) (eq 'f') { drop {io.writef} })
+
+      (if-else dup {
+        (call (get w) swap)
+        (do {inc} s)
+      } {
+        drop
+        (if (load c) (eq '{') {
+          (io.writec '{' (get w))
+        })
+      })
+    } {
+      (if (load c) (eq '}') {
+        (do {inc} s)
+      })
+      (io.writec (load c) (get w))
+    })
+
+    (do {inc} s)
+  })
+}
+
+{:print <[a b c ...] format|str| -- > (write io.serial)}
