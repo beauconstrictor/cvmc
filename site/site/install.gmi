@@ -28,7 +28,7 @@ $ cd jalec/
 $ make
 ```
 
-Note that this will use the latest version of Jalec available on github, which may contain experimental and in-development features which have not made it into a release yet. If you like to build a specific release, switch to that release's tag after cloning.
+Note that this will use the latest version of Jalec available on GitHub, which may contain experimental and in-development features which have not made it into a release yet. If you would like to build a specific release, switch to that release's tag after cloning.
 
 If you use Vim, there is also a syntax highlighter included in the repo, called `jalec.vim`.
 
@@ -53,8 +53,8 @@ As this project is in pre-release (versions below v1.0.0), these releases do not
 
 ### v0.3.0 - 2026-12-28
 
-* Machine definitions now support instructions categories: `custom`, `option` and `feature` which have semantic meaning: options have software fallbacks, features have defined behaviour but no software fallback, and custom instruction are completely target-specific.
-* The existing lexer is now used to parse machine definition, which means you can use either hexadecimal or decimal literals in them.
+* Machine definitions now support instruction categories: `custom`, `option` and `feature` which have semantic meaning: options have software fallbacks, features have defined behaviour but no software fallback, and custom instruction are completely target-specific.
+* The existing lexer is now used to parse machine definitions, which means you can use either hexadecimal or decimal literals in them.
 * Because of the overhauled machine definition format, the compiler now validates various possible mistakes within them.
 * You can now create custom constants in machine definitions for hardware registers, etc.
 * Added the `bw` function, which checks if a value is within a certain range.

@@ -37,7 +37,7 @@ T
 T
 ```
 
-This format is used for loading the program only. The VM should have a 64KiB address space and it should parse these files line-by-line, writing the data into this address space. This entire address space need not be usable, but there must be at least one contiguous readable and writable region for the compiler to place data (this should be initialised to zero), and one contiguous readable region for the compiler to place code.
+This format is used for loading the program only. The VM should have a 64KiB address space and it should parse these files line-by-line, writing the data into this address space. This entire address space need not be usable, but there must be at least one contiguous readable and writable region for the compiler to place data (this should be zero-initialised), and one contiguous readable region for the compiler to place code.
 
 Once the bytecode file has been fully read into memory, it should not be used again by the VM.
 
@@ -63,7 +63,7 @@ The `PUSH` instruction is the only instruction that is not a single byte; the tw
 
 The Jalec ISA categorises its instructions into 4 categories:
 
-* _Base_ instructions: These occupy opcodes `0x0-0xf`. The opcode of each base instruction is explicitly defined, along with their names and behaviour.
+* _Base_ instructions: These occupy opcodes `0x00-0x0f`. The opcode of each base instruction is explicitly defined, along with their names and behaviour.
 * _Options_: These have unspecified opcodes, but explicitly defined behaviour and names. These instructions can be implemented in software using the base instructions, so only need to be implemented by VMs seeking better performance.
 * _Features_: These have unspecified opcodes, but explicitly defined behaviour and names. They expose hardware features that are not strictly required for Turing completeness, such as timing.
 * _Custom_ instructions: These instructions are left up to individual implementations to define, and are used for exposing additional, unique hardware or debugging features.
@@ -96,7 +96,7 @@ This instruction is not exposed directly in the language. Instead, an implicit `
 
 The `CALL` instruction pushes the current program counter, plus one, onto the return address stack. It then pops a value off the data stack and stores it in the program counter.
 
-This instruction is not exposed directly in the language. Instead, references to subroutine names implicitly compile to a `PUSH` of the subroutine's address, followed by a `CALL`. If there is an `&` preceding this reference, the `CALL` is omitted.
+This function is exposed in the language as `call`. In addition, references to subroutine names implicitly compile to a `PUSH` of the subroutine's address, followed by a `CALL`. If there is an `&` preceding this reference, the `CALL` is omitted.
 
 #### `PUSH` (`0x02`) `< -- a>`
 
@@ -172,7 +172,7 @@ This instruction is exposed in the language under the name `put`.
 
 The `LOAD` instruction consumes one value from the data stack. It reads the byte at address `a` and pushes it to the data stack.
 
-If this address is or `0x0000`, the VM should treat this as an error.
+If this address is `0x0000`, the VM should treat this as an error.
 
 This instruction is exposed in the language under the name `load`.
 

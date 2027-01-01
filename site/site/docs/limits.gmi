@@ -6,7 +6,7 @@ This module documents the upper and lower bounds of the various numeric types.
 
 ## Constants
 
-```jalac
+```jalcc
 const i8-max = 127
 const i8-min = -128
 
