@@ -2,10 +2,6 @@ import time
 import fmt
 import io
 
--- we don't use float, but the fmt module depends on it, so that it
--- can print floats
-import float
-
 const limit = 1000
 
 {:main

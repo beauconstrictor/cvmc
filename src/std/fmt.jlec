@@ -1,5 +1,6 @@
-require float
 require io
+
+import float
 
 {:write <[a b c ...] format|str| w|writer| -- >
   var w: writer (put w)
