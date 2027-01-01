@@ -16,20 +16,14 @@ const i16-min = -32768
 const u16-max = 65535
 const u16-min = 0
 
-const ptr-max = 65535
-const ptr-min = 0
-
-const str-max = 65535
-const str-min = 0
-
 const int-max = 32767
 const int-min = -32768
 
 const uint-max = 65535
 const uint-min = 0
 
-const func-max = 65535
-const func-min = 0
-
 const size-t-max = 65535
 const size-t-min = 0
+
+{:float-max "\x27\x0f\x7f\xff"} -- 9999 * 10^32767
+{:float-min "\xd8\xf1\x7f\xff"} -- -9999 * 10^32767
