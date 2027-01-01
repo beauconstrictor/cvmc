@@ -70,7 +70,7 @@ Exceptions are rarely used outside of the built-in structured exception-handling
 
 * `exceptions.success` - This is a sentinel exception, so it is never raised and is only used internally to indicate that there is no currently active exception.
 * `exceptions.not-implemented` - Not used by the standard library. Available as a helpful placeholder for user code.
-* `exceptions.small-buf` - Raised when the buffer is too small to contain something (such as the source string in in `str.cpy`).
+* `exceptions.small-buf` - Raised when the buffer is too small to contain something (such as the source string in `str.cpy`).
 
 ```jalec
 enum exceptions: (success, div-zero, root-neg, pow-neg,
@@ -97,6 +97,12 @@ enum locals: (sentinel, alloc, stop)
 ```jalec
 type char: byte
 type bool: byte
+```
+
+A writer is a function that accepts a character and _writes_ it somewhere. This is the core abstraction behind the `io` module, so you can read its documentation for more information.
+
+```jalec
+type writer: func<c -- >
 ```
 
 ## Constants
@@ -337,7 +343,7 @@ These functions are primarily used internally by the compiler to allocate local 
 
 For instance, the `stop` function needs to access a local variable that is inside the `range` function's frame. Since it cannot access `range`'s lexical scope, it is impossible to reference this variable using regular `var` syntax. Instead, `range` explicitly reserves a UID in the `locals` enum, which `stop` references directly.
 
-These functions operate on a stack (the _locals stack_), separate to the return address stack, meaning you can allocate frames here, independent of the lifetime of specific functions. This stack is allocated in normal memory, within the machine definition's `data` region. Its size is controlled by the machine definition's `locals` field. The builtin definitions use these sizes:
+These functions operate on a stack (the _locals stack_), separate to the return address stack, meaning you can allocate frames here, independent of the lifetime of specific functions. This stack is allocated in normal memory, within the machine definition's `data` region. Its size is controlled by the machine definition's `locals-size` field. The builtin definitions use these sizes:
 
 * `sim` (the default machine target): 8KiB
 * `s6` (the Ozpex S6): 1KiB

@@ -12,7 +12,7 @@
   var w: writer (put w)
 
   (if (lt dup 0) {
-    (icall (w '-'))
+    (writec '-' (get w))
   })
 
   (if-else (eq dup -32768) {
@@ -23,7 +23,7 @@
     (if (gt dup 9) {
       (writei (div dup 10) (get w))
     })
-    (icall (w (add (mod 10) '0')))
+    (writec (add (mod 10) '0') (get w))
   })
 }
 
@@ -34,7 +34,7 @@
     (writeu (udiv dup 10) (get w))
   })
 
-  (icall (w (add (umod 10) '0')))
+  (writec (add (umod 10) '0') (get w))
 }
 
 {:writef <*f w -- >
