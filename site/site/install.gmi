@@ -1,6 +1,6 @@
 # Install Jalec
 
-The latest version of `jalec` is v0.4.0.
+The latest version of `jalec` is v0.5.0.
 
 ## Release binaries
 
@@ -38,6 +38,14 @@ Compilation has not been verified outside of POSIX systems so, if you are buildi
 
 As this project is in pre-release (versions below v1.0.0), these releases do not use semantic versioning. Expect potentially breaking changes between every release (including patch releases).
 
+### v0.5.0 - 2027-01-01
+
+* Relative imports are no longer allowed (while they weren't blocked before, they didn't exactly _work_).
+* Usage message no longer prints two newlines.
+* Added `float-min` and `float-max` to `limits`.
+* Completely overhauled the `io` module to be generic across output targets using a new `writer` type.
+* Improved the performance of the built-in VM by almost two orders of magnitude.
+
 ### v0.4.0 - 2026-12-31
 
 * Replaced the `time.begin`-`time.check` API with `time.measure` - a version that uses the locals suite to allow nesting.
@@ -53,7 +61,7 @@ As this project is in pre-release (versions below v1.0.0), these releases do not
 
 ### v0.3.0 - 2026-12-28
 
-* Machine definitions now support instruction categories: `custom`, `option` and `feature` which have semantic meaning: options have software fallbacks, features have defined behaviour but no software fallback, and custom instruction are completely target-specific.
+* Machine definitions now support instruction categories: `custom`, `option` and `feature` which have semantic meaning: options have software fallbacks, features have defined behaviour but no software fallback, and custom instructions are completely target-specific.
 * The existing lexer is now used to parse machine definitions, which means you can use either hexadecimal or decimal literals in them.
 * Because of the overhauled machine definition format, the compiler now validates various possible mistakes within them.
 * You can now create custom constants in machine definitions for hardware registers, etc.
@@ -82,7 +90,7 @@ As this project is in pre-release (versions below v1.0.0), these releases do not
 
 ### v0.2.0 - 2026-12-24
 
-* Introduced floating point support in the new `float` module, and added the relevant I/O functions to `io`. Also added float literals, which function similarly to string literals in that they allocate read-only memory in the binary.
+* Introduced floating-point support in the new `float` module, and added the relevant I/O functions to `io`. Also added float literals, which function similarly to string literals in that they allocate read-only memory in the binary.
 * Added the `type` keyword, for easy single-member structs.
 * Added static local variables with the `static` keyword.
 * Added 0b-prefixed binary integer literals.
