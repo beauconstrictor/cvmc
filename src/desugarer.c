@@ -1793,6 +1793,9 @@ bool import(Arena *arena, Tokens *toks, Symbols *imported,
       (int)len, name);
   if (path_len >= PATH_MAX) return false;
 
+  if (memchr(tok->start, '/', tok->length)  != NULL)
+    GIVE_ERROR("module names cannot include a slash", *tok);
+
   bool reimported = false;
   if (!append_symbol((Symbol) {
       .name = name,
