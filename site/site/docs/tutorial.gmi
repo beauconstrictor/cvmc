@@ -443,6 +443,6 @@ Then, that function can be accessed under the name `float.add` within the module
 
 That concludes the Jalec manual. Hopefully, you now have a deep enough understanding of the language that you can read through the documentation and demo programs, and start writing your own.
 
-If you would like to run Jalec code on your own platform (this is the intended purpose of Jalec, after all: to be a language that is easy to get running), you will need to implement the VM. Jalec is deliberately designed to make the VM simple, so this isn't too hard of a task, and you can continue to extend your VM after you've implemented it, to increase its performance and functionality.
+If you would like to run Jalec code on your own platform (this being the intended purpose of Jalec, after all), you will need to implement the VM. Jalec is deliberately designed to make the VM simple, so this isn't too hard of a task, and you can continue to extend your VM after you've implemented it, to increase its performance and functionality.
 
-=> vm.gmi See the VM overview for more information.
+=> porting.gmi See the Implementer's Guide for more information.

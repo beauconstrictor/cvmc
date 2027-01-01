@@ -364,7 +364,7 @@ import io
 
 By this point, it's probably obvious what we need to do next - add this line to `vm.mach`:
 
-```
+```jalec
 custom randint = 0x43
 ```
 

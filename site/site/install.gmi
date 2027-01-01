@@ -28,6 +28,8 @@ $ cd jalec/
 $ make
 ```
 
+Note that this will use the latest version of Jalec available on github, which may contain experimental and in-development features which have not made it into a release yet. If you like to build a specific release, switch to that release's tag after cloning.
+
 If you use Vim, there is also a syntax highlighter included in the repo, called `jalec.vim`.
 
 Compilation has not been verified outside of POSIX systems so, if you are building on Windows, it may be wise to build under MSYS2 (this is tested to work correctly).
@@ -39,9 +41,9 @@ As this project is in pre-release (versions below v1.0.0), these releases do not
 ### v0.4.0 - 2026-12-31
 
 * Replaced the `time.begin`-`time.check` API with `time.measure` - a version that uses the locals suite to allow nesting.
-* Added the `-n` option for compiling without the stdlib. With this enabled, instructions from unimported modules are allowed, the prelude is automatically excluded, imports to stdlib modules are disabled and non-static local variables are disabled.
+* Added the `-n` option for compiling without the stdlib. With this enabled, instructions from unimported modules are allowed, the prelude is automatically excluded, imports to stdlib modules are disabled, and non-static local variables are disabled.
 * The `heap` module now uses an actual allocator, meaning you can finally free your allocations!
-* You can now inspect the current status of the heap with `hepa.getalloc` and `heap.getfree`.
+* You can now inspect the current status of the heap with `heap.getalloc` and `heap.getfree`.
 * Added the `rand.range` and `rand.float` functions.
 * The `-m` and `-r` options are no longer allowed together.
 * You can no longer use instructions from modules that are not imported, despite the instruction obviously not actually being implemented in that module.

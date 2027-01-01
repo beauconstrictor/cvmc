@@ -13,7 +13,7 @@
 #include "desugarer.h"
 
 #define USAGE "Usage: %s [OPTION]... [MODE] FILE \n" \
-              "Try passing '-h' for more information.\n"
+              "Try passing '-h' for more information."
 
 #define HELP "Usage: %s [OPTION]... [MODE] FILE \n" \
              "Compile Jalec (.jlec) programs.\n" \

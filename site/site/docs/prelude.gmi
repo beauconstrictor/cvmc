@@ -69,10 +69,12 @@ struct float: (mantissa: int, exponent: int)
 Exceptions are rarely used outside of the built-in structured exception-handling system. A function that may raise an exception should be annotated with an `<!exception-name>` annotation for each possible exception. This includes functions that call other functions that may raise. If there are too many to list, then `<!*>` may be used instead.
 
 * `exceptions.success` - This is a sentinel exception, so it is never raised and is only used internally to indicate that there is no currently active exception.
+* exceptions.not-implemented` - Not used by the standard library. Available as a helpful placeholder for user code.
+* `exceptions.small-buf` - Raised when buffer is too small to contain something (such as the source string in in `str.cpy`).
 
 ```jalec
 enum exceptions: (success, div-zero, root-neg, pow-neg,
-                  not-implemented)
+                  not-implemented, small-buf)
 ```
 
 #### `locals`

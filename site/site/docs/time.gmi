@@ -39,5 +39,5 @@ Returns the number of milliseconds that `f` takes to execute.
 Returns the number of milliseconds elapsed since the start of the innermost `measure` call. Will crash your program if used outside of a `measure`'s body.
 
 ```jalec
-{:check < -- ms> ...}
+{:check < -- ms|time-t|> ...}
 ```

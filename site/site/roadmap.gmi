@@ -16,9 +16,10 @@ These features are not listed in any particular order.
 
 ## And beyond...
 
-* Remove calls to empty subroutines.
 * Remove duplicated subroutines (binaries often include lots of subroutines that just push `true` or `false`, for example).
 * Omit calls to empty subroutines.
 * Fix miscellaneous memory leaks on error paths.
 * Redesign the heap to use smaller blocks and best-fit allocation.
 * Compile-time evaluation of constants for storage sizes.
+* Support constants that contain literals instead of just numbers. 
+* `collections` module containing useful generic heap-based types.

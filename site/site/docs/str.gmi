@@ -8,14 +8,6 @@ This function implements string-handling utilities for null-terminated (C-style)
 
 ### Enumerations
 
-#### `exceptions`
-
-* `small-buf` - Raised when a buffer is too small to contain a string.
-
-```jalec
-extend exceptions: (small-buf)
-```
-
 ## Functions
 
 The `end` function returns a pointer to the null-terminator of a string. The `len` function returns the number of characters in the string, so is effectively equivalent to `s - end(s)`.
