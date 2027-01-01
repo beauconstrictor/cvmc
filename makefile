@@ -1,10 +1,10 @@
 SANITIZERS = # -fsanitize=address,undefined,leak
 SANITIZER_FLAGS = # -fno-omit-frame-pointer
 
-CC = clang
+CC ?= clang
 WINCC = /ucrt64/bin/x86_64-w64-mingw32-gcc.exe
 CFLAGS = -Wall -Wextra -Werror -O3 $(SANITIZERS) $(SANITIZER_FLAGS)
-LDFLAGS = 
+LDFLAGS = -s
 DEPFLAGS = -MMD -MP
 TARGET = build/jalec
 
