@@ -6,7 +6,7 @@ Jalec is designed with the express goal of being quick and easy to port to custo
 
 In this guide, we will learn how to write our own VM in Python, how to get `jalec`, the Jalec compiler to target it, and how to implement optional instructions. We will also touch on custom instructions, allowing you to expose your hardware's unique functionality.
 
-_Note_: You might not need to implement a VM! There are ready-made implementations in Python, C and Javascript so, if your a platform that can run either of those langunages, you can just use those. However, they are intentionally small reference implementations that don't support any `option` instructions for optimisation; don't expect stellar performance. To compile for these VMs, use the built-in machine definition `ref`. You can find them here:
+_Note_: You might not need to implement a VM! There are ready-made implementations in Python, C and JavaScript so, if your on a platform that can run any of those languages, you can just use those. However, they are intentionally small reference implementations that don't support any `option` instructions for optimisation; don't expect stellar performance. To compile for these VMs, use the built-in machine definition `ref`. You can find them here:
 
 => https://github.com/beauconstrictor/jalec/tree/main/vms Jalec's reference VMs on GitHub.
 
@@ -33,7 +33,7 @@ stack: list[int] = []
 Next, we will need to load our bytecode program into this array. The file isn't simply a raw binary dump; it is a plaintext format, so we will need to parse it. Luckily, the format is extremely simple. It has a few specific structural guarantees to make it easier to parse without sophisticated string-handling, but we don't need to worry about any of that in Python. For the most part, we can just treat it as a series of whitespace-separated commands to interpret:
 
 * We can ignore the commands, `T` and `;`.
-* Commands starting with `:` will move to a new address
+* Commands starting with `:` will move to a new address.
 * Commands starting with `!` will execute a function at an address.
 * Other commands are 2-digit hex bytes to write into memory.
 
@@ -111,7 +111,7 @@ Jalec bytecode is very simple. All we need to do is read the byte in memory at `
         opcode = memory[pc]
 ```
 
-Next, we will use python's `match` statement to perform an action based on the opcode. To start, opcode `0x00` returns from the function:
+Next, we will use Python's `match` statement to perform an action based on the opcode. To start, opcode `0x00` returns from the function:
 
 ```python
         match opcode:
@@ -228,7 +228,7 @@ Together, these instructions implement the _base_ instruction set: essentially t
 
 Now that we've created our own VM, we need to tell `jalec` how to compile for it. To do this, we write a _machine definition file_, which essentially tells the compiler everything that is unique about our implementation.
 
-First we need to specify two memory regions for the compiler to place code and data. Since our VM doesn't treat either of these specially, we can use a 50/50 split. However, it's important not to include address 0x0000 or 0x0001, since they are invalid addresses for code to access, according to the spec.
+First we need to specify two memory regions for the compiler to place code and data. Since our VM doesn't treat either of these specially, we can use a 50/50 split. However, it's important not to include address `0x0000` or `0x0001`, since they are invalid addresses for code to access, according to the spec.
 
 Create a file named `vm.mach`, and add these lines:
 
@@ -265,7 +265,7 @@ $ jalec -m vm.mach -o hello hello.jlec
 $
 ```
 
-This will create the file `hello`, for us to execute. Now for the main event! Assuming everything has gone smoothly, you should see this when you pass that file into our vm:
+This will create the file `hello`, for us to execute. Now for the main event! Assuming everything has gone smoothly, you should see this when you pass that file into our VM:
 
 ```
 $ python3 vm.py hello
@@ -298,11 +298,11 @@ Notice that the process is still running, so there is no prompt in our shell; th
 Luckily, we can fix that! All we need to do is implement the instruction in our VM. We can really make it behave however we want, as long as it has the right contract: it needs to accept a pointer to a null-terminated string to print, and it should never return to the program. We can add this opcode handler to our `match` statement to do just that:
 
 ```python
-        case 0x42: # any opcode will work
-            ptr = stack.pop()
-            s   = memory[ptr:memory.index(0, ptr)].decode("ascii")
-            print(f"Uh oh! Abort: {s}")
-            sys.exit(1)
+          case 0x42: # any opcode will work
+              ptr = stack.pop()
+              s   = memory[ptr:memory.index(0, ptr)].decode("ascii")
+              print(f"Uh oh! Abort: {s}")
+              sys.exit(1)
 ```
 
 However, if you were to compile the program and run it again, we would get the same output as before. That's because the compiler doesn't actually know this instruction is implemented, let alone which opcode we chose for it, so it still uses the software fallback. We need to explicitly tell it about any extra instructions we support in the machine definition. Add this line to `vm.mach`:

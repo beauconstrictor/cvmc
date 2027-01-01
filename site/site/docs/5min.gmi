@@ -7,7 +7,7 @@ Jalec is a low-level systems programming language defined by low-cost higher-lev
 -- basics --
 --        --
 
--- single-lines comments start with a double hyphen.
+-- single-line comments start with a double hyphen.
 
 < multi-line comments are delimited with angled-brackets, and can
   be nested. multi-line comments are usually used for annotations,
@@ -32,8 +32,8 @@ const x = 5
 
 type number: 2 -- here, 2 indicates the size, in bytes, of the new
                -- type. you rarely specify sizes exactly, and instead
-               -- create types in terms of other types.
--- or: type number: int
+               -- create types in terms of other types:
+type better-number: int
 
 -- it can also be used to create types that are arrays of existing
 -- types. for instance, number could also be defined like this:
@@ -98,7 +98,7 @@ struct person: (
 -- module-name.double
 
 -- module names do not need to include the '.jlec' file extension.
--- there are some modules that are built-in to lec, which contain
+-- there are some modules that are built-in to Jalec, which contain
 -- essential functionality that is commonly used across all kinds of
 -- programs, like this one:
 
@@ -120,7 +120,7 @@ import io -- (this module lets your program output data, and read
 
   "Hello, world!\n" io.puts
 
-  -- because the 'puts' functions came from the module 'io', we have
+  -- because the 'puts' function came from the module 'io', we have
   -- to prefix its name with 'io.'. it could also be written like
   -- this:
 
@@ -329,7 +329,7 @@ import io -- (this module lets your program output data, and read
   -- io.gets <buf size -- > (like c's fgets, writes into a buffer)
 
   -- parsing functions (these read a single item of a given type from
-  -- a string. they return the parsed item, as well as where the
+  -- a string) return the parsed item, as well as where the
   -- parsing stopped.
 
   -- io.getc <buf -- buf+1 char>
@@ -373,7 +373,7 @@ import io -- (this module lets your program output data, and read
   (io.puti (len   person.favourite-fruits)) io.putl
   (io.puti (width person.favourite-fruits)) io.putl
 
-  -- to use them on types, suffix the type name with '.type.'. this
+  -- to use them on types, suffix the type name with '.type'. this
   -- is because types are actually just structs, with a single
   -- member, called 'type'.
 }

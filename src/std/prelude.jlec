@@ -37,7 +37,7 @@ var __reraise: bool
 {:unless* <condition false -- > (if-else {} swap)}
 {:do-while* <body -- > (while {})}
 {:do* <op r[2] -- > (get dup) (call rot) (put swap)}
-{:doc* <op r[1] -- > (load dup) (call rot) (store swap)}
+{:do8* <op r[1] -- > (load dup) (call rot) (store swap)}
 {:forever* <body -- /> (while (swap {true}))}
 {:icall <*func(...) -- (...)> get call}
 
@@ -130,7 +130,7 @@ var __reraise: bool
 
 {:norm* <a -- not not a> (if-else {true} {false})}
 {:not* <a -- not a>      (if-else {false} {true})}
-{:and* <a b -- a or b>  (eq (add norm (norm swap)) 2)}
+{:and* <a b -- a and b>  (eq (add norm (norm swap)) 2)}
 {:or* <a b -- a or b>   (gt (add norm (norm swap)) 0)}
 {:xor* <a b -- a xor b> (eq (add norm (norm swap)) 1)}
 {:nand* <a b -- a nand b> (not and)}

@@ -12,7 +12,7 @@ The size of the heap is controlled by the constant, `heap-size`, which is define
 
 #### `exceptions`
 
-* `no-mem` - Raised the if heap is exhausted. Allocations return `nil` on failure, so this can be used to distinguish an out-of-memory error from an invalid allocation request (i.e. an allocation of 0 size).
+* `no-mem` - Raised if the heap is exhausted. Allocations return `nil` on failure, so this can be used to distinguish an out-of-memory error from an invalid allocation request (i.e. an allocation of 0 size).
 
 ```jalec
 extend exceptions: (no-mem)
@@ -42,7 +42,7 @@ var occupied[255]: bool
 
 ## Functions
 
-Allocates `size` bytes on the heap. Since the heap uses fixed 256-byte blocks, the actual allocated size is rounded up to the nearest full block. Also, since this size is a signed integer, you cannot allocate more than 32767 bytes in a single allocation, even if the total heap size is larger. Non-positive sizes return `nil`. If the requested size cannot be allocated, `no-mem` is raised, `nil` is returned, and the heap is left untouched.
+Allocates `size` bytes on the heap. Since the heap uses fixed 256-byte blocks, the actual allocated size is rounded up to the nearest full block. Also, since this size is a signed integer, you cannot allocate more than 32767 bytes in a single allocation, even if the total heap size is larger. Non-positive sizes return `nil`. If the requested size cannot be allocated, `no-mem` is raised, `nil` is returned, and the heap is left untouched. Also note that allocations of a multiple of the block size will actually allocate an extra block, as allocations include a one-byte header.
 
 ```jalec
 {:alloc <size|int| -- ptr/nil> <!no-mem> ...}
@@ -51,7 +51,7 @@ Allocates `size` bytes on the heap. Since the heap uses fixed 256-byte blocks, t
 Frees a heap allocation. The pointer must be a value returned from `alloc`, as arbitrary pointers may corrupt the heap. Attempting to free `nil` has no effect.
 
 ```jalec
-{:free <ptr/nil -- > <!no-mem> ...}
+{:free <ptr/nil -- > ...}
 ```
 
 These return the total number of allocated and unallocated bytes on the heap, respectively. The returned value will always be a multiple of the block size.

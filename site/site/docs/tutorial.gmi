@@ -48,11 +48,11 @@ When importing a module, the module's name is relative to the importing module. 
     └── z.jlec
 ```
 
-A `import y` within the file `a/x.jlec` would resolve to the file `a/y.jlec`, while an `import y` within the file `b/z.jlec` would resolve to the file `b/y.jlec`.
+An `import y` within the file `a/x.jlec` would resolve to the file `a/y.jlec`, while an `import y` within the file `b/z.jlec` would resolve to the file `b/y.jlec`.
 
 ### Annotations
 
-As with all programming languages, Jalec also has comments. Single line comments use `--`, like this:
+As with all programming languages, Jalec also has comments. Single-line comments use `--`, like this:
 
 ```jalec
 -- this is a comment!
@@ -63,7 +63,7 @@ You can create multiline comments using angled brackets. These can be nested. Us
 For example, you mark the inputs and outputs of a function using an annotation, like this:
 
 ```jalec
-{:add <a b -- a+b ...}
+{:add <a b -- a+b> ...}
 ```
 
 You can also use annotations to signify which exceptions a function may raise:
@@ -171,11 +171,11 @@ The desugarer makes several other transformations to your program, and their ord
 * 8. Deinclusion; function definitions are created containing the inline bytes of included files.
 * 9. Deliteralisation; wide literals like strings and floats are converted into function definitions of inline bytes.
 * 10. Dereflectification; `size`, `const` and `len` calls are evaluated at compile time. 
-* 11. Deglobalisation; Space is statically allocated for global and static local variables, and their addresses are substituted in.
+* 11. Deglobalisation; space is statically allocated for global and static local variables, and their addresses are substituted in.
 * 12. Deanonymification; anonymous functions are extracted into placeholder-named functions.
-* 13. Delocalisation; Non-static local variables are transformed into calls to the `prelude`'s local-variable suite.
+* 13. Delocalisation; non-static local variables are transformed into calls to the `prelude`'s local-variable suite.
  
- By the end of this process, your program has been transformed into what is effectively an assembly language for the Jalec VM, which happens to still be valid perfectly valid (if unusual) source code.
+ By the end of this process, your program has been transformed into what is effectively an assembly language for the Jalec VM, which happens to still be perfectly valid (if unusual) source code.
 
 ### Other definitions
 
@@ -234,7 +234,7 @@ const fruits.pear = 3
 
 There must be exactly one `enum` definition for a given enum, and zero or more `extend` definitions.
 
-There is one final feature of enums, the `nameof` function. For each enum, the compiler will create a function definition that accepts a value for the enum and returns a string literal. This function will also handle any extended members, which is why you can't create a function like this through normal source code. If the value if not a valid member of the enum, it will return `"unknown"`. Since the compiler only allocates functions that are actually used in the program, this function does not consume space in your binary unless you explicitly use it.
+There is one final feature of enums, the `nameof` function. For each enum, the compiler will create a function definition that accepts a value for the enum and returns a string literal. This function will also handle any extended members, which is why you can't create a function like this through normal source code. If the value is not a valid member of the enum, it will return `"unknown"`. Since the compiler only allocates functions that are actually used in the program, this function does not consume space in your binary unless you explicitly use it.
 
 Since exceptions in Jalec are registered in the `exceptions` enum, it is possible to print the currently active exception. This is exposed through the function `exception-name`, which is used internally when an exception causes the program to crash and the error is printed.
 
@@ -252,7 +252,7 @@ struct person: (
 
 As you can see, enums and structs share a similar syntax. However, structs additionally encode a type for each of their members, as well as an optional array length, which multiplies the size of the base type (the _width_), creating the final size.
 
-However, unlike with enums, which compile into a series of symbols and a single function, structs compile into a series of functions, and a single symbol. The symbol contains the struct's size, allowing you to use it as a type. For the above enum, its size would be 8, meaning a declaration like this:
+However, unlike with enums, which compile into a series of symbols and a single function, structs compile into a series of functions, and a single symbol. The symbol contains the struct's size, allowing you to use it as a type. For the above struct, its size would be 8, meaning a declaration like this:
 
 ```jalec
 var me: person
@@ -300,7 +300,7 @@ Locals are similar to globals, in that they represent storage available to your 
 
 One of Jalec's most unique features is that control flow is expressed using ordinary functions. For instance, there is no `if` keyword in the language's grammar. Instead, `if` is a function, defined using regular Jalec code.
 
-To write an if statement in Jalec, you call the `if` function, and pass it a condition and two anonymous functions, like this:
+To write an if statement in Jalec, you call the `if` function, and pass it a condition and an anonymous function, like this:
 
 ```jalec
 (if 5 (gt 3) {
@@ -319,7 +319,7 @@ var i: int
 })
 ```
 
-This example simply prints from 0 to 4. It also introduces another higher-order function, `do`. Unlike the control flow functions, do always executes the same function, so it is primarily a convenience. The same line could have been written like this:
+This example simply prints from 0 to 4. It also introduces another higher-order function, `do`. Unlike the control flow functions, `do` always executes the same function, so it is primarily a convenience. The same line could have been written like this:
 
 ```jalec
 (put (inc (get i)) i)
@@ -395,7 +395,7 @@ import heap
 
 ## Import and Include
 
-As we saw before, you can import modules using the `import` keyword, which makes their definitions available in your program using qualified names. Currently, you should not use imports for modules in a different directory to the importing module, like this, although this restriction will be lifted in a future version of the compiler:
+As we saw before, you can import modules using the `import` keyword, which makes their definitions available in your program using qualified names. Currently, you cannot use imports for modules in a different directory to the importing module, like this, although this restriction will be lifted in a future version of the compiler:
 
 ```jalec
 -- do NOT do this:
@@ -404,7 +404,7 @@ import ../a
 import dir/a
 ```
 
-There is also another type of statement, conceptually similar to an import: the `include ... as` statement. This is another type of sugar that is removed the desugarer, and it allows you to create static arrays containing the contents of another file, like this:
+There is also another type of statement, conceptually similar to an import: the `include ... as` statement. This is another type of sugar that is removed by the desugarer, and it allows you to create static arrays containing the contents of another file, like this:
 
 ```jalec
 import io
@@ -437,7 +437,7 @@ Within the module that creates these definitions however, it can still access th
 }
 ```
 
-Then, that function can be accessed under the name `float.add` within the module, as well as outside, and the normal `add` function is still accessible within the module. This is a common technique which the Jalec standard library uses a lot, as it generally uses short single-word definition names which can easily collide. Note that this is only a problem when colliding with built-in definitions however - if module `a` and module `b` both defined a function `c`, they would not have to worry about collisions, as they access the original name is itself qualified.
+Then, that function can be accessed under the name `float.add` within the module, as well as outside, and the normal `add` function is still accessible within the module. This is a common technique which the Jalec standard library uses a lot, as it generally uses short single-word definition names which can easily collide. Note that this is only a problem when colliding with built-in definitions however - if module `a` and module `b` both defined a function `c`, they would not have to worry about collisions, as the name used to access the original module's definition is itself qualified.
 
 ## Conclusion
 

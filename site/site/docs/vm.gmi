@@ -162,7 +162,7 @@ This instruction is exposed in the language under the name `get`.
 
 #### `PUT` (`0x0b`) `<a b -- >`
 
-The `PUT` instruction consumes two values from the data stack. It stores the value `a`, big-endian at address `b`.
+The `PUT` instruction consumes two values from the data stack. It stores the value `a`, big-endian, at address `b`.
 
 If this address is `0xffff` or `0x0000`, the VM should treat this as an error.
 
@@ -172,15 +172,15 @@ This instruction is exposed in the language under the name `put`.
 
 The `LOAD` instruction consumes one value from the data stack. It reads the byte at address `a` and pushes it to the data stack.
 
-If this address is `0xffff` or `0x0000`, the VM should treat this as an error.
+If this address is or `0x0000`, the VM should treat this as an error.
 
 This instruction is exposed in the language under the name `load`.
 
 #### `STORE` (`0x0d`) `<a b -- >`
 
-The `STORE` instruction consumes one value from the data stack. It stores the byte `a` (the high byte of the value should be ignored) into address `b`.
+The `STORE` instruction consumes two values from the data stack. It stores the byte `a` (the high byte of the value should be ignored) into address `b`.
 
-If this address is `0xffff` or `0x0000`, the VM should treat this as an error.
+If this address is `0x0000`, the VM should treat this as an error.
 
 This instruction is exposed in the language under the name `store`.
 
@@ -192,21 +192,21 @@ This stream may be a hardware serial port, `stdout`, or a graphical display, dep
 
 This instruction should not use buffered I/O, so the implementation should not wait for a newline before sending characters.
 
-This instruction is exposed in the language under the name `putc`.
+This instruction is exposed in the language under the name `io.putc`.
 
 #### `GETS` (`0x0f`) `<a b -- >`
 
 The `GETS` instruction consumes two values from the data stack.
 
-This instruction reads a single, null-terminated line of input from the serial input stream, without a trailing newline. It then writes the string into memory, starting at `a`. No more than `b` bytes will be written and the string will be truncated if necessary. The size, `,`, includes the null-terminator (i.e. it is a buffer size, not a string length).
+This instruction reads a single, null-terminated line of input from the serial input stream, without a trailing newline. It then writes the string into memory, starting at `a`. No more than `b` bytes will be written and the string will be truncated if necessary. The size, `b`, includes the null-terminator (i.e. it is a buffer size, not a string length).
 
 This stream may be a hardware serial port, `stdin`, or whatever other input facility the VM has available.
 
-This instruction is exposed in the language under the name `gets`.
+This instruction is exposed in the language under the name `io.gets`.
 
 ### Additional instructions
 
-These options and features are defined. Their opcodes are not specified, and are decided by each VM implementation. To reduce duplication in these docs, the semantics of these instructions is also not defined here, but in the relevant standard library documentation, which implementers and Jalec programmers alike should reference.
+These options and features are defined. Their opcodes are not specified, and are decided by each VM implementation. To reduce duplication in these docs, the semantics of these instructions are also not defined here, but in the relevant standard library documentation, which implementers and Jalec programmers alike should reference.
 
 #### Options
 

@@ -2,15 +2,11 @@
 
 => https://github.com/beauconstrictor/jalec/blob/main/src/std/str.jlec This module is implemented in `/src/std/str.jlec`.
 
-This function implements string-handling utilities for null-terminated (C-style) strings.
-
-## Types
-
-### Enumerations
+This module implements string-handling utilities for null-terminated (C-style) strings.
 
 ## Functions
 
-The `end` function returns a pointer to the null-terminator of a string. The `len` function returns the number of characters in the string, so is effectively equivalent to `s - end(s)`.
+The `end` function returns a pointer to the null-terminator of a string. The `len` function returns the number of characters in the string, so it is effectively equivalent to `s - end(s)`.
 
 ```jalec
 {:end <s|str| -- s'|str|> ...}

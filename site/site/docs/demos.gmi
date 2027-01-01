@@ -20,7 +20,7 @@ $(DEMO_FIBONACCI)
 
 ## FizzBuzz
 
-All the numbers from 1 to 100, where multiples of 3 are printed as `"Fizz"`, multiples of 5 are printed as `"Buzz"` and multiples of both become `"FizzBuzz"`. This problem is commonly found in programming interviews.
+All the numbers from 1 to 100, where multiples of 3 are printed as `"Fizz"`, multiples of 5 are printed as `"Buzz"`, and multiples of both become `"FizzBuzz"`. This problem is commonly found in programming interviews.
 
 ```jalec
 $(DEMO_FIZZBUZZ)
@@ -62,7 +62,7 @@ $(DEMO_PRIMES)
 
 ## RPN Calculator
 
-This is a calculator that uses _reverse polish notation_, where both operands come before their operators, like this:
+This is a calculator that uses _Reverse Polish Notation_, where both operands come before their operators, like this:
 
 ```
 1 + 2 * 3   -> 1 2 3 * +
@@ -80,10 +80,10 @@ The program evaluates postfix (RPN) syntax using a stack: the calculator reads y
 This program demonstrates the `bind` function. This function has this signature:
 
 ```
-<[a b c ... n items] n f>
+<[a b c ... * n] n f -- f'>
 ```
 
-So, you pass it any number of values, then n, where n is the number of values passed, and then a function. Bind then returns a newly created function which remembers those values and automatically pushes them before calling the original function. This allows you to create a function that, say, multiplies a number by a fixed constant, for example.
+So, you pass it any number of values, then `n`, where `n` is the number of values passed, and then a function. `bind` then returns a newly created function which remembers those values and automatically pushes them before calling the original function. This allows you to create a function that, say, multiplies a number by a fixed constant.
 
 => https://en.wikipedia.org/wiki/Partial_application This is called _partial application_, and it is a well-studied topic in functional programming. Jalec isn't really a functional language, but it borrows quite a few concepts from functional programming.
 

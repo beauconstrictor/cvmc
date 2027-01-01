@@ -2,6 +2,8 @@
 
 => https://github.com/beauconstrictor/jalec/blob/main/src/std/time.jlec This module is implemented in `/src/std/time.jlec`.
 
+This module implements basic timing and benchmarking functionality.
+
 ## Types
 
 ### Enumerations

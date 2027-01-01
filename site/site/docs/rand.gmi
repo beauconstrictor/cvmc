@@ -2,7 +2,7 @@
 
 => https://github.com/beauconstrictor/jalec/blob/main/src/std/rand.jlec This module is implemented in `/src/std/rand.jlec`.
 
-This module implements pseudo-random number generation using a linear congruential generator (LCG), so is not cryptographically secure.
+This module implements pseudo-random number generation using a linear congruential generator (LCG), so it is not cryptographically secure.
 
 ## Globals
 
@@ -20,7 +20,7 @@ This function sets the LCG's state to a new value. Since the state is initialise
 {:seed <n -- > ...}
 ```
 
-This function calculates the next state of the LCG, updates the global variable, `state`, to this new value, and then returns the new state.
+This function calculates the next state of the LCG, updates the global variable `state` to this new value, and then returns the new state.
 
 ```jalec
 {:next < -- n> ...}
@@ -38,7 +38,7 @@ This function returns a random number in the range [lo, hi). Certain ranges may 
 {:range <lo hi -- n> ...}
 ```
 
-This function puts a random floating point value in the range [0, 1) in `f`. The value will have 4 decimal places of precision and, as with `range`, the distribution of values created by this function is not prefectly uniform.
+This function puts a random floating-point value in the range [0, 1) in `f`. The value will have 4 decimal places of precision and, as with `range`, the distribution of values created by this function is not perfectly uniform.
 
 ```jalec
 {:float <*f -- > require float ...}
