@@ -235,6 +235,9 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
   if (stack_depth > max_depth)
     THROW("call stack exhausted");
 
+  if (addr <= 1)
+    THROW("nil pointer dereference (call)");
+
   bool single_step = false;
 
   Instruction inst = {

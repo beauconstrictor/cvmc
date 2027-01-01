@@ -1,9 +1,17 @@
-import float/asdf
+import float
+import heap
 import io
 
 {:main
-  var a: float
+  var buf[32]: char
+  var i: int
+  var w: writer (put (io.buffer buf (dec (size buf)) i) w)
 
-  (float.mul -10.0 2.0 a)
-  (io.putf a)
+  (ignore {
+    (io.writef float.pi (get w))
+  })
+
+  (heap.free (get w))
+
+  (io.puts buf)
 }

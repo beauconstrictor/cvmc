@@ -15,7 +15,9 @@ number by a constant, k.\n")
 
   var multiplier: func<n -- k*n>
   -- bind 1 argument to (mul): the number read from buf
-  (put (bind (nip (io.geti buf)) 1 {mul}) multiplier)
+  (catch {
+    (put (bind (nip (io.geti buf)) 1 {mul}) multiplier)
+  } {})
 
   (forever {
     (io.puts "n  = ")
