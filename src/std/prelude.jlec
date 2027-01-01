@@ -396,28 +396,35 @@ var __locals-len: int
   require heap
  
   var n: int (put swap inc n)
-  var f: func (put f (heap.alloc (add (mul (get n) 3) 2) dup) dec add)
+  var f: func (put (add (dec (heap.alloc (add (mul (get n) 3) 2) dup))) f)
+
+  (raise exceptions.no-mem)
 
   -- we traverse in reverse order to counteract the fact that we
   -- read from the stack in reverse order.
 
-  (store 0x00 (get f))    -- ret instruction
-  (do {dec} f)
-  (store 0x01 (get f))    -- call instruction 
-  (do {dec} f)
+  (if-else raised {
+    (times nil (get n) {drop})
+    nil
+  } {
+    (store 0x00 (get f))    -- ret instruction
+    (do {dec} f)
+    (store 0x01 (get f))    -- call instruction 
+    (do {dec} f)
 
-  -- because of the inc above, this pushes n+1 things from the stack,
-  -- so f gets pushed too.
-  (while {(get n)} {
-    (do {dec} f)          -- word
-    (put (get f))
-    (do {dec} f)
-    (store 0x02 (get f))  -- push instruction
-    (do {dec} f)
-    (do {dec} n)
+    -- because of the inc above, this pushes n+1 things from the stack,
+    -- so f gets pushed too.
+    (while {(get n)} {
+      (do {dec} f)          -- word
+      (put (get f))
+      (do {dec} f)
+      (store 0x02 (get f))  -- push instruction
+      (do {dec} f)
+      (do {dec} n)
+    })
+
+    (inc (get f))
   })
-
-  (inc (get f))
 }
 
 -- functions for use by the compiler only:
