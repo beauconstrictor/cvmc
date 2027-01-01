@@ -14,6 +14,7 @@ type str: word
 type func: word
 type size-t: word
 type time-t: uint
+type writer: func<c -- >
 
 struct float: (mantissa: int, exponent: int)
 

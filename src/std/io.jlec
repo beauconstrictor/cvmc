@@ -1,31 +1,137 @@
-{:putc <c -- > __putc}
-{:puts <s -- > __puts}
-{:putb <b -- > (if-else {(puts "true")} {(puts "false")})}
-{:putl < -- > (putc '\n')}
+{:writec <c w -- > call}
 
-{:puti <n -- >
+{:writeb <b w -- > (if-else swap { (writes "true" swap) } { (writes "false" swap) })}
+{:writel <w -- > (writec '\n' swap)}
+
+{:writes <s w -- >
+  var w: writer (put w)
+  (while {(dup __getc)} (get w)) drop drop
+}
+
+{:writei <n w -- >
+  var w: writer (put w)
+
   (if (lt dup 0) {
-    (putc '-')
+    (icall (w '-'))
   })
 
   (if-else (eq dup -32768) {
-    (puts "32768") -- doesn't fit when abs'd, so we have to do it
-                   -- directly
+    (writes "32768" (get w)) -- doesn't fit when abs'd, so we have to
+                             -- do it directly
   } {
     abs
     (if (gt dup 9) {
-      (puti (div dup 10))
+      (writei (div dup 10) (get w))
     })
-    (putc (add (mod 10) '0'))
+    (icall (w (add (mod 10) '0')))
   })
 }
 
-{:putu <n -- >
+{:writeu <n w -- >
+  var w: writer (put w)
+
   (if (gt (ucmp dup 9)) {
-    (putu (udiv dup 10))
+    (writeu (udiv dup 10) (get w))
   })
-  (putc (add (umod 10) '0'))
+
+  (icall (w (add (umod 10) '0')))
 }
+
+{:writef <*f w -- >
+  require float
+
+  var w: writer (put w)
+  var f: ptr<float> (put f)
+
+  (float.norm (get f))
+
+  (if (not raised) {
+    (if-else (float.__is-zero (get f)) {
+      (writec '0' (get w))
+    } {
+      (if-else (gt (abs (get (get f) float.exponent)) 7) {
+        -- e notation
+        var place: int (put 100 place)
+
+        (if (lt (get (get f) float.mantissa) 0) {
+          (writec '-' (get w))
+        })
+
+        (div (abs (get (get f) float.mantissa)) 1000)
+        (writei dup (get w))
+        (writec '.' (get w))
+        (mul 1000)
+        (sub (abs (get (get f) float.mantissa)) swap)
+        var remainder: int (put remainder)
+
+        (while {(gt (get place) 0)} {
+          var digit: int (put (div (get remainder) (get place)) digit)
+          (writei (get digit) (get w))
+          (do {(sub (mul (get digit) (get place)))} remainder)
+          (do {(div 10)} place)
+        })
+        
+        (writec 'e' (get w))
+        (writei (add (get (get f) float.exponent) 3) (get w))
+      } {
+        -- regular notation
+        (if-else (lt (get (get f) float.exponent) 0) {
+          (if (lt (get (get f) float.mantissa) 0) {
+            (writec '-' (get w))
+          })
+          (if-else (lt (get (get f) float.exponent) -4) {
+            (writes "0." (get w))
+            (while -4 {(gt dup (get (get f) float.exponent))} {
+              (writec '0' (get w))
+              dec
+            }) drop
+            (writei (abs (get (get f) float.mantissa)) (get w))
+          } {
+            var shift: int
+
+            (put (pow 10 (abs (get (get f) float.exponent))) shift)
+
+            (div (abs (get (get f) float.mantissa)) (get shift))
+            (writei dup (get w))
+            (writec '.' (get w))
+
+            var place: int (put (div (get shift) 10) place)
+            var remainder: int
+
+            (mul (get shift))
+            (sub (abs (get (get f) float.mantissa)) swap)
+            (put remainder)
+
+            (while {(gt (get place) 0)} {
+              var digit: int
+              (put (div (get remainder) (get place)) digit)
+              (writei (get digit) (get w))
+              (do {(sub (mul (get digit) (get place)))} remainder)
+              (do {(div 10)} place)
+            })
+          })
+        } {
+          (writei (get (get f) float.mantissa) (get w))
+          (while 0 {(lt dup (get (get f) float.exponent))} {
+            (writec '0' (get w))
+            inc
+          }) drop
+        })
+      })
+    })
+  })
+}
+
+{:serial {__putc}}
+
+{:putc <c -- > __putc}
+{:puts <s -- > __puts}
+{:putl < -- > (putc '\n')}
+
+{:putb <b -- > (writeb serial)}
+{:puti <i -- > (writei serial)}
+{:putu <u -- > (writeu serial)}
+{:putf <*f -- > (writef serial)}
 
 {:__isdigit <c -- c'> (and (ge dup '0') (le over '9')) nip}
 
@@ -61,90 +167,6 @@
   })
 
   (get acc)
-}
-
-{:putf <*float -- >
-  require float
-
-  var f: ptr<float> (put f)
-
-  (float.norm (get f))
-
-  (if (not raised) {
-    (if-else (float.__is-zero (get f)) {
-      (io.putc '0')
-    } {
-      (if-else (gt (abs (get (get f) float.exponent)) 7) {
-        -- e notation
-        var place: int (put 100 place)
-
-        (if (lt (get (get f) float.mantissa) 0) {
-          (io.putc '-')
-        })
-
-        (div (abs (get (get f) float.mantissa)) 1000)
-        (io.puti dup)
-        (io.putc '.')
-        (mul 1000)
-        (sub (abs (get (get f) float.mantissa)) swap)
-        var remainder: int (put remainder)
-
-        (while {(gt (get place) 0)} {
-          var digit: int (put (div (get remainder) (get place)) digit)
-          (io.puti (get digit))
-          (do {(sub (mul (get digit) (get place)))} remainder)
-          (do {(div 10)} place)
-        })
-        
-        (io.putc 'e')
-        (io.puti (add (get (get f) float.exponent) 3))
-      } {
-        -- regular notation
-        (if-else (lt (get (get f) float.exponent) 0) {
-          (if (lt (get (get f) float.mantissa) 0) {
-            (io.putc '-')
-          })
-          (if-else (lt (get (get f) float.exponent) -4) {
-            (io.puts "0.")
-            (while -4 {(gt dup (get (get f) float.exponent))} {
-              (io.putc '0')
-              dec
-            }) drop
-            (io.puti (abs (get (get f) float.mantissa)))
-          } {
-            var shift: int
-
-            (put (pow 10 (abs (get (get f) float.exponent))) shift)
-
-            (div (abs (get (get f) float.mantissa)) (get shift))
-            (io.puti dup)
-            (io.putc '.')
-
-            var place: int (put (div (get shift) 10) place)
-            var remainder: int
-
-            (mul (get shift))
-            (sub (abs (get (get f) float.mantissa)) swap)
-            (put remainder)
-
-            (while {(gt (get place) 0)} {
-              var digit: int
-              (put (div (get remainder) (get place)) digit)
-              (io.puti (get digit))
-              (do {(sub (mul (get digit) (get place)))} remainder)
-              (do {(div 10)} place)
-            })
-          })
-        } {
-          (io.puti (get (get f) float.mantissa))
-          (while 0 {(lt dup (get (get f) float.exponent))} {
-            (io.putc '0')
-            inc
-          }) drop
-        })
-      })
-    })
-  })
 }
 
 {:getf <s *f -- after>
