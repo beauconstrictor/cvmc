@@ -38,7 +38,7 @@ var __reraise: bool
 {:do-while* <body -- > (while {})}
 {:do* <op r[2] -- > (get dup) (call rot) (put swap)}
 {:doc* <op r[1] -- > (load dup) (call rot) (store swap)}
-{:forever* <body -- /> (while (swap {true}))}
+{:forever* <body -- ?/> (while (swap {(not raised)}))}
 {:icall <*func(...) -- (...)> get call}
 
 {:range <*?counter start exclusive-end block -- >
@@ -49,8 +49,9 @@ var __reraise: bool
 
   (push-local locals.stop bool)
 
-  (while {(and (lt (get i) (get end))
-               (not (load (ref-local locals.stop))))} {
+  (while {(lt (get i) (get end))
+          (and (not (load (ref-local locals.stop))))
+          (and (not raised))} {
     (if (get counter) {(put (get i) (get counter))})
     (icall block)
     (do {inc} i)

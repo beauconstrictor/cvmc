@@ -2,7 +2,10 @@ import float
 import io
 
 {:main
-  (io.puti -35) io.putl
-  (io.putu -1) io.putl
-  (io.putf float.pi) io.putl
+  (forever {
+    (io.puti -35) io.putl
+    (io.putu -1) io.putl
+    (io.putf float.pi) io.putl
+    (raise 1)
+  })
 }

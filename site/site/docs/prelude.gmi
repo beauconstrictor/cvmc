@@ -131,7 +131,12 @@ Where functions are marked as having no return values, this is only true if the 
 ```jalec
 {:while* <condition|func< -- bool>| body|func|> ...}
 {:do-while* <body|func< -- bool>| -- > ...>
-{:forever* <body|func| -- /> ...>
+```
+
+The `forever` function will usually never return, except in the case when the body raises an exception. This will cause the loop to stop at the end of the iteration that raised.
+
+```jalec
+{:forever* <body|func| -- ?/> ...>
 ```
 
 These two functions are essentially Jalec's equivalent of the compound assignment operators in imperative languages. To increment a variable _x_, you could write `(put (inc (get x)) x)`, but `(do {inc} x)` is clearer, for example. Unlike most of these higher-order functions, `do` and `do8` are not tolerant of different stack effects. The operation that is passed in must have exactly the stack effect specified in the signatures below.
@@ -141,13 +146,13 @@ These two functions are essentially Jalec's equivalent of the compound assignmen
 {:do8* <op|func<before|byte| -- after|byte|>| v|*byte|> ...}
 ```
 
-These two functions use exclusive endpoints. `range` uses an inclusive start and `times` implicitly starts at 0. The nillable index pointer is written at the start of each iteration, and its value is not restored at the end of the loop.
+These two functions use exclusive endpoints. `range` uses an inclusive start and `times` implicitly starts at 0. The nillable index pointer is written at the start of each iteration, and its value is not restored at the end of the loop. If the body raises an exception, the loop will stop after the iteration that raised.
 
-The `stop` function tells the innermost active `range` or `times` loop to finish at the end of the current iteration. It does not break immediately, and should not be used outside of a range or times loop (it will crash your program at runtime). After a loop, the index will contain the next index that would have been executed, if the loop was longer. So, in a `(range i 3 5)` loop, `i` will contain 5. If the loop instead stopped during the iteration where `i` contained 3, it will contain 4 after the loop returns.
+The `stop` function tells the innermost active `range` or `times` loop to finish at the end of the current iteration. It does not break immediately, and should not be used outside of a range or times loop (it will crash your program at runtime). After a loop, the index will contain the next index that would have been executed, if the loop was longer. So, in a `(range i 3 5)` loop, `i` will contain 5. If the loop instead stopped during the iteration where `i` contained 3, it will contain 4 after the loop returns. 
 
 ```jalec
-{:range <index|*int/nil| start|int| end|int| block|func|> -- > ...}
-{:times <index|*int/nil| end|int| block|func|> -- > ...}
+{:range <index|*int/nil| start|int| end|int| block|func<!*>|> -- > ...}
+{:times <index|*int/nil| end|int| block|func<!*>|> -- > ...}
 
 {:stop < -- > ...}
 ```
