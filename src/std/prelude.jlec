@@ -39,7 +39,7 @@ var __reraise: bool
 {:do* <op r[2] -- > (get dup) (call rot) (put swap)}
 {:do8* <op r[1] -- > (load dup) (call rot) (store swap)}
 {:forever* <body -- /> (while (swap {true}))}
-{:icall <*func(...) -- (...)> get call}
+{:icall* <*func(...) -- (...)> get call}
 
 {:range <*?counter start exclusive-end block -- >
   var block: func (put block)
@@ -141,7 +141,7 @@ var __reraise: bool
 {:lt* <a b -- a lt b> (gt swap)}
 {:le* <a b -- a le b> (not gt)}
 {:ge* <a b -- a ge b> (not lt)}
-{:bw  <a b c -- b le a lt c> rot dup rot lt rot rot le and}
+{:bw* <a b c -- b le a lt c> rot dup rot lt rot rot le and}
 
 {:ucmp* <a b -- a' b'> (sub 32768) swap (sub 32768) swap}
 
@@ -157,8 +157,8 @@ var __reraise: bool
   drop
 }
 
-{:set <addr -- > (store true swap)}
-{:unset <addr -- > (store false swap)}
+{:set* <addr -- > (store true swap)}
+{:unset* <addr -- > (store false swap)}
 
 {:swap* <a b -- b a> dup rot rot drop}
 {:over* <a b -- a b a> swap dup rot swap}
@@ -313,7 +313,7 @@ var __reraise: bool
   })
 }
 
-{:div-mod <a b -- a/b a%b> <!div-zero>
+{:div-mod* <a b -- a/b a%b> <!div-zero>
   (div over over)
   rot
   rot
@@ -392,7 +392,7 @@ var __locals-len: int
   (ref-local locals.alloc)
 }
 
-{:bind <[a b c .. * n] n f -- f'> <!no-mem>
+{:bind* <[a b c .. * n] n f -- f'> <!no-mem>
   require heap
  
   var n: int (put swap inc n)

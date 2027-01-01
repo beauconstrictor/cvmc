@@ -4,7 +4,7 @@ The Jalec documentation is still very new, so you may not be able to find what y
 
 ## Learning Jalec
 
-=> 5min.gmi Learn Jalec in 5 minutes - A source-code only tour through Jalec.
+=> 5min.gmi Learn Jalec in 5 minutes - A source-code-only tour through Jalec.
 => demos.gmi Demo Programs - A suite of simple demos exercising various language features.
 => tutorial.gmi The Jalec Manual - A comprehensive guide to the Jalec language.
 => porting.gmi Implementer's Guide - An implementer's guide to porting Jalec.

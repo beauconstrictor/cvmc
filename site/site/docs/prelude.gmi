@@ -37,7 +37,7 @@ type func: word
 type size-t: word
 ```
 
-This represents a duration in miilliseconds. If the duration is guaranteed to be below 32768, then signed operations are fine to use here.
+This represents a duration in milliseconds. If the duration is guaranteed to be below 32768, then signed operations are fine to use here.
 
 ```jalec
 type time-t: uint
@@ -69,8 +69,8 @@ struct float: (mantissa: int, exponent: int)
 Exceptions are rarely used outside of the built-in structured exception-handling system. A function that may raise an exception should be annotated with an `<!exception-name>` annotation for each possible exception. This includes functions that call other functions that may raise. If there are too many to list, then `<!*>` may be used instead.
 
 * `exceptions.success` - This is a sentinel exception, so it is never raised and is only used internally to indicate that there is no currently active exception.
-* exceptions.not-implemented` - Not used by the standard library. Available as a helpful placeholder for user code.
-* `exceptions.small-buf` - Raised when buffer is too small to contain something (such as the source string in in `str.cpy`).
+* `exceptions.not-implemented` - Not used by the standard library. Available as a helpful placeholder for user code.
+* `exceptions.small-buf` - Raised when the buffer is too small to contain something (such as the source string in in `str.cpy`).
 
 ```jalec
 enum exceptions: (success, div-zero, root-neg, pow-neg,
@@ -91,7 +91,7 @@ enum locals: (sentinel, alloc, stop)
 
 ### Other types
 
-* `char` - only for actual characters, not arbitrary bytes, like in C
+* `char` - only for actual characters, not arbitrary bytes, like in C.
 * `bool` - may have any value between 0..255. 0 is _falsy_, and any other value is _truthy_.
 
 ```jalec
@@ -118,7 +118,7 @@ const false = 0  <bool>
 
 Function definitions ending with an `*` are pseudo-instructions. The character is a signal to the compiler (and reader) and is not used at call-sites. Pseudo-instructions represent functions that may be implemented as primitive VM instructions in some implementations, so should not be taken to have a valid address. 
 
-Note that if you chose to export a symbol table with `jalec`, it will include the `*` in pseudo-instruction names.
+Note that if you choose to export a symbol table with `jalec`, it will include the `*` in pseudo-instruction names.
 
 ### Higher-order functions
 
@@ -132,8 +132,8 @@ Where functions are marked as having no return values, this is only true if the 
 
 ```jalec
 {:while* <condition|func< -- bool>| body|func|> ...}
-{:do-while* <body|func< -- bool>| -- > ...>
-{:forever* <body|func| -- /> ...>
+{:do-while* <body|func< -- bool>| -- > ...}
+{:forever* <body|func| -- /> ...}
 ```
 
 These two functions are essentially Jalec's equivalent of the compound assignment operators in imperative languages. To increment a variable _x_, you could write `(put (inc (get x)) x)`, but `(do {inc} x)` is clearer, for example. Unlike most of these higher-order functions, `do` and `do8` are not tolerant of different stack effects. The operation that is passed in must have exactly the stack effect specified in the signatures below.
@@ -161,7 +161,7 @@ The returned (_bound_) function is a thin wrapper of the original, and does not 
 The bound arguments will be passed to the original function in the same order they are passed to `bind`. This means that the return value of `(bind 5 3 2 {sub})` will behave like `{(sub 5 3)}`. If you need to change the order of arguments, for instance to create a function that divides a number by a fixed constant, you can pass an anonymous function that rearranges the stack, so the return value of `(bind 5 1 {swap div})` will divide a number by 5. Without the swap, it would divide 5 by the argument.
 
 ```jalec
-{:bind* <[a b c ... * n]|word| n|int| f|func| -- f'|func| -- > <!no-mem>
+{:bind* <[a b c ... * n]|word| n|int| f|func| -- f'|func|> <!no-mem>
   require heap
   ...
 }
@@ -186,7 +186,7 @@ The `raise` function raises a new exception, but `reraise` explicitly propagates
 {:ignore <protected|func<!*>| -- > ...}
 
 {:raise <e|exception| -- > ...}
-{:reraise <e|exception| -- > ...}
+{:reraise < -- > ...}
 ```
 
 These functions are for handling errors. `raised` is used to check if there is any exception currently active, allowing you to stop execution within a protected block after a potentially-raising function. `drop-exception` allows you to catch and remove an error within the protected block before it reaches the catch block.
@@ -371,7 +371,7 @@ These functions operate on a stack (the _locals stack_), separate to the return 
 
 The compiler uses these functions internally, and it is useful to know how to prevent mistakes.
 
-When a function includes local variables (`var` without the `static` specifier), a call to `push-frame` is automatically inserted at the start of the function, and `drop-frame` is inserted at the end. Since execution within a block is always sequential in Jalec and there are no early returns, this ties the frame's lifetime to the function's. This means that you cannot create a function that allocates in the locals parent function's frame and use compiler-supported locals at the same time; either use static locals, or manage your function's locals manually.
+When a function includes local variables (`var` without the `static` specifier), a call to `push-frame` is automatically inserted at the start of the function, and `drop-frame` is inserted at the end. Since execution within a block is always sequential in Jalec and there are no early returns, this ties the frame's lifetime to the function's. This means that you cannot create a function that allocates in the parent function's locals frame and use compiler-supported locals at the same time; either use static locals, or manage your function's locals manually.
 
 For each local in a function, a call to `push-local` with its size and UID (how these are allocated is explained below) is inserted at the start of the function, immediately after its `push-frame` call. How these calls are ordered is unspecified (and inconsequential). This means that you can reference locals before their declarations.
 

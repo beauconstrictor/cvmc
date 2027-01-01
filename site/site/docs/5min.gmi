@@ -73,7 +73,7 @@ struct person: (
 )
 
 -- this struct has a size of 8, the sum of each of its members (str
--- int have a size of 2, and fruits is an enum, so it also has a size
+-- and int have a size of 2, and fruits is an enum, so it also has a size
 -- of 2, and there are two of those enums in the array).
 
 
@@ -200,7 +200,7 @@ import io -- (this module lets your program output data, and read
   -- le    <a b -- a le b>
 
   -- finally, there are logical functions. these check if a
-  -- combination of boolean values are true.
+  -- combination of boolean values is true.
   -- a boolean value is considered false if it is equal to 0.
   -- otherwise, it is considered true.
 
@@ -209,7 +209,7 @@ import io -- (this module lets your program output data, and read
   -- and   <a b -- a!=0 AND b!=0>
   -- nand  <a b -- not (a and b)>
   -- or    <a b -- a, b or both>
-  -- nor   <a b -- neither a or b>
+  -- nor   <a b -- neither a nor b>
   -- xor   <a b -- either a or b, but not both>
 
   --               --
