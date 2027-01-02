@@ -817,7 +817,7 @@ bool delocalise(Arena *arena, Tokens *toks, Symbols *syms,
       Token tok = toks->items[i];
 
       if (tok.kind == TOKEN_VAR) {
-        GIVE_ERROR("all local variables must be marked with 'static' when the '-n' option is set", tok);
+        GIVE_ERROR("all local variables must be marked with 'static' when the '-nostdlib' option is set", tok);
       }
     }
   } else {
@@ -1579,7 +1579,7 @@ char *read_module(Arena *arena, const char *name, const char *from,
       if (!is_std && strcmp(name, #module ".jlec") == 0) { \
         if (nostdlib) { \
           static char buf[256]; \
-          GIVE_ERROR_WITH_LEXEME("cannot import module '%.*s' with the '-n' option set", *tok); \
+          GIVE_ERROR_WITH_LEXEME("cannot import module '%.*s' with the '-nostdlib' option set", *tok); \
         } \
         buf = (char *)CONCAT3(src_std_, module, _jlec); \
         len = CONCAT3(src_std_, module, _jlec_len); \

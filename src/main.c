@@ -19,24 +19,27 @@
              "Compile Jalec (.jlec) programs.\n" \
              "\n" \
              "Options:\n" \
-             "\t-h     Show this message and exit\n" \
-             "\t-v     Show version number and license information\n" \
-             "\t-V     Enable ouptut\n" \
-             "\t-t     When displaying IR, format as raw tokens\n" \
-             "\t-s:    File to write a table of symbols values, sizes and lengths and assembled function addresses to\n" \
-             "\t-o:    File to write binary/IR to\n" \
-             "\t-d     Set simulator's maximum call stack depth\n" \
-             "\t-m:    Machine definition file to use. Defaults to 'sim' if unspecified.\n" \
+             "\t-h         Show this message and exit\n" \
+             "\t-v         Show version number and license information\n" \
+             "\t-V         Enable ouptut\n" \
+             "\t-t         When displaying IR, format as raw tokens\n" \
+             "\t-s:        File to write a table of symbols values, sizes and lengths and assembled function addresses to\n" \
+             "\t-o:        File to write binary/IR to\n" \
+             "\t-d         Set simulator's maximum call stack depth\n" \
+             "\t-m:        Machine definition file to use. Defaults to 'sim' if unspecified.\n" \
              "Modes:\n" \
-             "\t-l     Stop compilation after lexing\n" \
-             "\t-pX    Stop compilation after a specific desugaring stage (0 for all)\n" \
-             "\t-r     Run program after compilation, in the built-in VM\n" \
-             "\t-n     Compile without the stdlib. You must use '__start' instead of 'main'.\n" \
+             "\t-l         Stop compilation after lexing\n" \
+             "\t-pX        Stop compilation after a specific desugaring stage (0 for all)\n" \
+             "\t-r         Run program after compilation, in the built-in VM\n" \
+             "\t-no:       Disable an optional feature to reduce binary size.\n" \
              "\n" \
              "Built-in definitions:\n" \
-             "\t'sim'  Targets the built-in VM implementation\n" \
-             "\t's6'   Targets the Ozpex S6's VM implementation\n" \
-             "\t'ref'  Targets any of the included reference VMs.\n" \
+             "\t'sim'      Targets the built-in VM implementation\n" \
+             "\t's6'       Targets the Ozpex S6's VM implementation\n" \
+             "\t'ref'      Targets any of the included reference VMs.\n" \
+             "\n" \
+             "Optiona lfeatures:\n" \
+             "\t'nostdlib' Compile without the stdlib. All locals must be static, and '__start' is the entry point, not 'main'.  \n" \
              "\n" \
              "Use '-' in place of paths to use the standard output.\n" \
 
@@ -132,7 +135,7 @@ int main(int argc, char **argv) {
   Symbols extra_opcodes = {0};
   char *machine_path = NULL;
 
-  while ((opt = getopt(argc, argv, "hvo:tp:ld:rs:m:Vn")) != -1) {
+  while ((opt = getopt(argc, argv, "hvo:tp:ld:rs:m:Vn:")) != -1) {
     switch (opt) {
       case 'h': {
         show_help(argv[0]);
@@ -178,7 +181,10 @@ int main(int argc, char **argv) {
         machine_path = optarg;
       } break;
       case 'n': {
-        nostdlib = true;
+        if (strcmp(optarg, "ostdlib") == 0)
+          nostdlib = true;
+        else
+          cli_error(USAGE, argv[0]);
       } break;
     }
   }

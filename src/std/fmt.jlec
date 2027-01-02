@@ -26,9 +26,7 @@ import float
         (do {inc} s)
       } {
         drop
-        (if (load c) (eq '{') {
-          (io.writec '{' (get w))
-        })
+        (io.writec '{' (get w))
       })
     } {
       (if (load c) (eq '}') {

@@ -13,7 +13,7 @@ The `end` function returns a pointer to the null-terminator of a string. The `le
 {:len <s|str| -- n|int|> ...}
 ```
 
-This function raises `exceptions.small-buf` when the length of `src`, plus one, is greater than the size of the destination buffer. In that case, nothing will be written into `dst`.
+This function raises `exceptions.small-buf` when the length of `src`, plus one, is greater than the size of the destination buffer. In that case, nothing will be written into `dst`. Note that `src` and `dst` _cannot_ overlap in memory.
 
 ```jalec
 {:cpy <src|str| dst|str| dst-size|size-t|> <!small-buf> ...}
