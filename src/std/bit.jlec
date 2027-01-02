@@ -18,8 +18,8 @@
     })
 
     (do {(add dup)} weight)
-    (do {(shr 1)} a)
-    (do {(shr 1)} b)
+    (do {(bit.shr 1)} a)
+    (do {(bit.shr 1)} b)
     (do {inc} i)
   })
 
