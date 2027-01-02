@@ -1,15 +1,6 @@
-import heap
-import fmt
-import io
+import bit
 
 {:main
-  var buf[32]: char
-  var i: int
-  var w: writer (put (io.buffer buf (dec (size buf)) i) w)
-
-  (ignore {
-    (fmt.write 5 "here is {{an}} int: {i}, wow!" (get w))
-  })
-
-  (io.puts buf)
+  5 (bit.xor -1)
+  drop
 }

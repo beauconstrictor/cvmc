@@ -19,23 +19,24 @@
              "Compile Jalec (.jlec) programs.\n" \
              "\n" \
              "Options:\n" \
-             "\t-h         Show this message and exit\n" \
-             "\t-v         Show version number and license information\n" \
-             "\t-V         Enable ouptut\n" \
-             "\t-t         When displaying IR, format as raw tokens\n" \
-             "\t-s:        File to write a table of symbols values, sizes and lengths and assembled function addresses to\n" \
-             "\t-o:        File to write binary/IR to\n" \
-             "\t-d         Set simulator's maximum call stack depth\n" \
+             "\t-h         Show this message and exit.\n" \
+             "\t-v         Show version number and license information.\n" \
+             "\t-V         Enable ouptut.\n" \
+             "\t-t         When displaying IR, format as raw tokens.\n" \
+             "\t-s:        File to write a table of symbols values, sizes and lengths and assembled function addresses to.\n" \
+             "\t-o:        File to write binary/IR to.\n" \
+             "\t-d         Set simulator's maximum call stack depth.\n" \
              "\t-m:        Machine definition file to use. Defaults to 'sim' if unspecified.\n" \
              "Modes:\n" \
-             "\t-l         Stop compilation after lexing\n" \
-             "\t-pX        Stop compilation after a specific desugaring stage (0 for all)\n" \
-             "\t-r         Run program after compilation, in the built-in VM\n" \
+             "\t-l         Stop compilation after lexing.\n" \
+             "\t-pX        Stop compilation after a specific desugaring stage (0 for all).\n" \
+             "\t-r         Run program after compilation, in the built-in VM.\n" \
              "\t-no:       Disable an optional feature to reduce binary size.\n" \
+             "\t-i         Count total executed instructions when built-in VM exits.\n" \
              "\n" \
              "Built-in definitions:\n" \
-             "\t'sim'      Targets the built-in VM implementation\n" \
-             "\t's6'       Targets the Ozpex S6's VM implementation\n" \
+             "\t'sim'      Targets the built-in VM implementation.\n" \
+             "\t's6'       Targets the Ozpex S6's VM implementation.\n" \
              "\t'ref'      Targets any of the included reference VMs.\n" \
              "\n" \
              "Optiona lfeatures:\n" \
@@ -130,12 +131,13 @@ int main(int argc, char **argv) {
   bool dump_syms  = false;
   bool verbose    = false;
   bool nostdlib   = false;
+  bool count_inst = false;
   int pp_stage   = 0;
   size_t call_stack_depth = DEFAULT_CALL_STACK_DEPTH;
   Symbols extra_opcodes = {0};
   char *machine_path = NULL;
 
-  while ((opt = getopt(argc, argv, "hvo:tp:ld:rs:m:Vn:")) != -1) {
+  while ((opt = getopt(argc, argv, "hvo:tp:ld:rs:m:Vn:i")) != -1) {
     switch (opt) {
       case 'h': {
         show_help(argv[0]);
@@ -186,6 +188,9 @@ int main(int argc, char **argv) {
         else
           cli_error(USAGE, argv[0]);
       } break;
+      case 'i': {
+        count_inst = true;
+      } break;
     }
   }
 
@@ -206,6 +211,9 @@ int main(int argc, char **argv) {
     show_ir(&toks, mode, raw_tokens, dump_syms, argv[0], verbose);
     return 0;
   }
+
+  if (count_inst && mode != MODE_INTERPRET)
+    cli_error("'-i' option requires '-r'", argv[0]);
 
   Symbols unsupported_features = {0};
   Symbols features = {0};
@@ -279,7 +287,8 @@ int main(int argc, char **argv) {
   if (mode == MODE_INTERPRET) {
     char *tape = read_file(&arena, output);
     if (tape == NULL) cli_error("no such file", argv[0]);
-    if (!simulate(&arena, tape, &syms, &vars, call_stack_depth)) return 1;
+    if (!simulate(&arena, tape, &syms, &vars, call_stack_depth,
+          count_inst)) return 1;
   }
 
   arena_free(&arena);

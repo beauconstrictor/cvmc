@@ -165,6 +165,8 @@ DebuggerMode debugger(Arena *arena, Instruction inst, DStack *dstack,
   }
 }
 
+long inst_count = 0;
+
 const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
     uint8_t *memory, int memsize, Symbols *syms, Symbols *vars,
     size_t stack_depth, size_t max_depth, Colours cols) {
@@ -252,6 +254,8 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
   };
 
   for (;;) {
+    inst_count++;
+
     if (addr >= memsize) return "segmentation fault";
     uint8_t opcode = memory[addr];
 
@@ -568,8 +572,17 @@ const char *execute(Arena *arena, DStack *dstack, uint16_t addr,
   #undef THROW
 }
 
+void print_big_number(FILE *f, unsigned long long n) {
+    if (n >= 1000) {
+        print_big_number(f, n / 1000);
+        fprintf(f, ",%03llu", n % 1000);
+    } else {
+        fprintf(f, "%llu", n);
+    }
+}
+
 bool simulate(Arena *arena, const char *s, Symbols *syms,
-    Symbols *vars, size_t depth) {
+    Symbols *vars, size_t depth, bool count_inst) {
   int addr = -1;
 
   uint8_t memory[65536] = {0};
@@ -608,6 +621,13 @@ bool simulate(Arena *arena, const char *s, Symbols *syms,
         "%s%sjalec: %s%zu values remained on stack at program exit\n",
         cols.red, cols.bold, cols.reset, dstack.head);
     return false;
+  }
+
+  if (count_inst) {
+    fprintf(stderr, "%s%sjalec: %sprogram executed a total of ",
+        cols.yellow, cols.bold, cols.reset);
+    print_big_number(stderr, inst_count);
+    fprintf(stderr, " instructions\n");
   }
 
   return true;
