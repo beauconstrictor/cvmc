@@ -1,34 +1,34 @@
 # Demo Programs
 
-These programs roughly increase in complexity, from top to bottom, so you can read until you feel you understand enough to get started.
+These demo programs gently introduce concepts of the Jalec language, and features of the standard library. They are ordered roughly by increasing complexity, so you can stop once you feel you understand enough to get started.
 
-## Hello, world!
+## Modules
 
-A mandatory demo program.
+A mandatory demo program. This demonstrates the `import` syntax, which is how you bring the reusable functionality provided by the Jalec standard library into your program.
 
 ```jalec
 $(DEMO_HELLO_WORLD)
 ```
 
-## Fibonacci
+## Iteration
 
-A mathematical sequence, where each term is the sum of the previous two terms.
+This program prints the Fibonacci sequence (each term is the sum of the previous two terms) using iteration (looping).
 
 ```jalec
 $(DEMO_FIBONACCI)
 ```
 
-## FizzBuzz
+## Variables
 
-All the numbers from 1 to 100, where multiples of 3 are printed as `"Fizz"`, multiples of 5 are printed as `"Buzz"`, and multiples of both become `"FizzBuzz"`. This problem is commonly found in programming interviews.
+This program demonstrates selection, using the `if` function, and variables, which are how you store named data - they are much easier to manage than the stack.
 
 ```jalec
 $(DEMO_FIZZBUZZ)
 ```
 
-## Factorial
+## Recursion
 
-Another mathematical sequence, this time where each term is the product of all the terms before it:
+This time, we are printing the factorial sequence, where each term is the product of all natural numbers up to that term's index, like this:
 
 ```
 0: 1             = 1
@@ -38,31 +38,35 @@ Another mathematical sequence, this time where each term is the product of all t
 4: ...
 ```
 
+This program introduces recursion, another technique for repeating code, by using functions that call themselves. Here, we compute `n!` as `n * (n-1)!`, until we reach 0.
+
 ```jalec
 $(DEMO_FACTORIAL)
 ```
 
-## Guessing Game
+## User input
 
-This program picks a random number between 1 and 10, and gives you 5 attempts to guess it correctly.
+This program picks a random number between 1 and 10, and gives you 5 attempts to guess it correctly. This is the first interactive program; it reads input using the `io.gets` function. It also uses the `rand` module to generate random numbers, and the `time` module to seed the RNG.
 
 ```jalec
 $(DEMO_RAND)
 ```
 
-## Prime Numbers
+## Benchmarking
 
 This program prints out all the prime numbers below 1000, and times how long that calculation took. This program uses the Sieve of Eratosthenes, an ancient yet still extremely fast algorithm for finding primes below a given limit.
 
 => https://en.wikipedia.org/wiki/Sieve_of_Eratosthenes Find out more about the Sieve of Eratosthenes on Wikipedia.
 
+This program introduces the `time` module's second use case: benchmarking your programs. Just wrap some code in `time.measure` and it will execute it and return the number of milliseconds that it took to run. Also, this program uses the `fmt` module, which wraps the functions from `io` so that you don't have to make loads of `io.puts` and `io.puti` calls to print formatted text.
+
 ```jalec
 $(DEMO_PRIMES)
 ```
 
-## RPN Calculator
+## Bringing it all together
 
-This is a calculator that uses _Reverse Polish Notation_, where both operands come before their operators, like this:
+This is a simple calculator that uses _Reverse Polish Notation_, where both operands come before their operators, like this:
 
 ```
 1 + 2 * 3   -> 1 2 3 * +
@@ -73,9 +77,19 @@ RPN is popular because it doesn't require parentheses, and is easier to parse th
 
 The program evaluates postfix (RPN) syntax using a stack: the calculator reads your input from left to right and pushes numbers once it finds them. When it finds an operator, it consumes the top two numbers and pushes the result of the operation, applied to those two values.
 
+This program brings together all the features we've seen so far, as well as a few more:
+
+* Exceptions - Jalec allows you to handle when code goes wrong using exceptions, without having to add special return values to every function that may fail. Here, it uses `try` to decide whether to print the result or an error message, depending on if something went wrong.
+* Structs - Structs allow you to create a single type containing multiple subtypes, which makes it easier to create complex data structures like this program's operand stack.
+* Higher-order functions - Just like how `if` takes a function as an argument and only runs it conditionally, we can create generalised functions that accept smaller functions as arguments, helping to reduce repetition. Here, we use that in the `binary-operator` and `unary-operator` functions.
+
 => https://github.com/beauconstrictor/jalec/blob/main/demos/rpn-calculator.jlec This program is too large to fit in a code block, so it is linked here.
 
-## Bind
+## Extra features
+
+Jalec includes a few more helpful features. You won't use these as often, but they are invaluable when you do find you need them - no one wants to reinvent floating-point formatting just so they can print numbers in a graphical window!
+
+### Bind
 
 This program demonstrates the `bind` function. This function has this signature:
 
@@ -83,12 +97,34 @@ This program demonstrates the `bind` function. This function has this signature:
 <[a b c ... * n] n f -- f'>
 ```
 
-So, you pass it any number of values, then `n`, where `n` is the number of values passed, and then a function. `bind` then returns a newly created function which remembers those values and automatically pushes them before calling the original function. This allows you to create a function that, say, multiplies a number by a fixed constant.
+`bind` allows you to create a function, _at runtime_, based on another function. Here, we take the existing `mul` function and use it to create a new function, `multiplier`, that multiplies numbers by a fixed value.
 
 => https://en.wikipedia.org/wiki/Partial_application This is called _partial application_, and it is a well-studied topic in functional programming. Jalec isn't really a functional language, but it borrows quite a few concepts from functional programming.
 
-This new function is allocated on the heap, so you should free it with the `heap.free` function. Bind also declares a dependency on the heap module, meaning you must `import heap` if you want to use it.
+This new function is allocated on the heap, so you should usually free it with the `heap.free` function. Bind also declares a dependency on the heap module, meaning you must `import heap` if you want to use it. Since this program never exits, there is nowhere to put a `free`, but keep in mind that omitting it can cause your program to leak memory.
 
 ```jalec
 $(DEMO_BIND)
+```
+
+### Writers
+
+Recent versions of Jalec introduced the concept of _writers_, which are essentially unbuffered, writable streams of bytes. Under the hood, writers are used whenever you print text to the screen, allowing you to trivially redirect your output to a string buffer, or potentially a custom output target that your VM supports.
+
+In this case, we are using the `io.buffer` function, which wraps a separately-managed buffer in a writer, so we can pass it to `fmt.write`. This writer raises `exceptions.small-buf` if the buffer runs out of space. Since that is intentional in this program (we are trying to truncate a string), we simply `ignore` the exception. Printing the resulting string shows that only the first part of the formatted message made it into the buffer.
+
+Note that we `dec` the size of the buffer before passing it to `io.buffer`. This means the last byte of the buffer won't get written to, so that acts as our null-terminator when printing to `io.puts`.
+
+```jalec
+$(DEMO_TRUNC)
+```
+
+### `include ... as`
+
+Brainfuck is an esoteric programming language meant to have the smallest possible compiler. Hence, it makes a nice, short demo of Jalec's `include ... as` syntax, which loads the contents of a file into your binary at compile-time.
+
+=> https://github.com/beauconstrictor/jalec/blob/main/demos/mandelbrot.bf Here is a program you can use to test the interpreter. It prints a low-resolution render of the mandelbrot set into your terminal.
+
+```jalec
+$(DEMO_BRAIN)
 ```
