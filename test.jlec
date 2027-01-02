@@ -1,0 +1,12 @@
+import time
+import bit
+import fmt
+import io
+
+{:main
+  (time.measure {
+    5 (bit.xor -1)
+  })
+
+  (fmt.print swap "calculated 5 ^ -1 = {i} in {i}ms.\n")
+}

@@ -41,7 +41,7 @@ clean:
 run: $(TARGET)
 	ASAN_SYMBOLIZER_PATH=/usr/bin/llvm-symbolizer \
 	ASAN_OPTIONS=symbolize=1:fast_unwind_on_malloc=0 \
-	$(TARGET) -ri example.jlec
+	time $(TARGET) -ri demos/brain.jlec
 
 .PHONY: msys2
 msys2: clean

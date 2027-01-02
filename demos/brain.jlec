@@ -1,3 +1,46 @@
-static cells[2048]: byte
+import io
 
+include "mandelbrot.bf" as program
 
+var cells[2048]: byte
+
+var pc: int
+var i: int
+var c: char
+
+var nesting: int
+
+{:main
+  (while {(get pc) (lt (size program))} {
+     (store (load program (add (get pc))) c)
+
+     (if (load c) (eq '>') {(do {inc} i)})
+     (if (load c) (eq '<') {(do {dec} i)})
+
+     (if (load c) (eq '+') {(do8 {inc} cells (add (get i)))})
+     (if (load c) (eq '-') {(do8 {dec} cells (add (get i)))})
+
+     (if (load c) (eq '.') {(io.putc (load cells (add (get i))))})
+     (assert (load c) (ne ',') "input not implemented")
+
+    (if (load c) (eq '[') (and (not (load cells (add (get i))))) {
+      (put 1 nesting)
+      (while {(get nesting)} {
+        (do {inc} pc)
+        (if (load program (add (get pc))) (eq '[') {(do {inc} nesting)})
+        (if (load program (add (get pc))) (eq ']') {(do {dec} nesting)})
+      })
+    })
+
+    (if (load c) (eq ']') (and (load cells (add (get i)))) {
+      (put 1 nesting)
+      (while {(get nesting)} {
+        (do {dec} pc)
+        (if (load program (add (get pc))) (eq '[') {(do {dec} nesting)})
+        (if (load program (add (get pc))) (eq ']') {(do {inc} nesting)})
+      })
+    })
+
+     (do {inc} pc)
+  })
+}
