@@ -1,0 +1,33 @@
+# `fmt`
+
+=> https://github.com/beauconstrictor/jalec/blob/main/src/std/fmt.jlec This module is implemented in `/src/std/fmt.jlec`.
+
+This module wraps `io`'s output functions in a variadic string formatter.
+
+## Dependencies
+
+Since this module is mostly a helpful wrapper of what `io` provides, it is an explicit dependency.
+
+```jalec
+require io
+```
+
+Unlike most stdlib modules, this one actually imports the `float` module directly. Since this module does not allocate any static memory, this isn't as important to consider as a `heap` dependency, for example.
+
+```jalec
+import float
+```
+
+## Functions
+
+The `write` function writes the string, `format`, to `w`. When it encounters a `{i}`, instead of writing those 3 characters verbatim, it pops an integer from the stack and writes that using `io.writei`. It supports all of the type-letters that the `io` writer functions support. This stack-popping behaviour has the consequence that arguments must be listed in reverse order in the source code to the order that they appear in the format string. To save on binary size and runtime overhead, the validity of format strings is not checked at runtime. As such, an invalid format string may produce incorrect results, or even corrupt memory.
+
+```jalec
+{:write <[a b c ...] format|str| w|writer| -- > ...}
+```
+
+This function simply wraps `write` by implicitly using the `io.serial` writer.
+
+```jalec
+{:print <[a b c ...] format|str| -- > ...}
+```

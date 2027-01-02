@@ -6,6 +6,8 @@ This module implements a simple first-fit allocator for a fixed-size heap with 2
 
 The size of the heap is controlled by the constant, `heap-size`, which is defined in the machine definition file. The actual available size is rounded down to the nearest 256 (as per the block size).
 
+Unlike local and global variables, the storage returned by `heap.alloc` is _not_ guaranteed to be zero-initialised.
+
 ## Types
 
 ### Enumerations

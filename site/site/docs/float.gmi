@@ -1,0 +1,61 @@
+# `float`
+
+=> https://github.com/beauconstrictor/jalec/blob/main/src/std/float.jlec This module is implemented in `/src/std/float.jlec`.
+
+This module implements basic decimal floating-point arithmetic. It is currently very barebones, and the format itself is quite inaccurate, so this module is mostly for demonstration purposes.
+
+Since floats are wider than the stack's word size (they are 32-bit), these functions all accept and return _pointers_ to floats. This does make the API more verbose to use, but it removes the need for a separate floating-point stack consuming static memory.
+
+### Enumerations
+
+#### `exceptions`
+
+* `exceptions.invalid-float` - This exception is raised when you pass an invalid float to a floating-point operation.
+
+## Functions
+
+Since Jalec constants can only be integer values, these are defined as functions that push floating-point literals.
+
+```jalec
+{:pi 3.142}
+{:e  2.718}
+```
+
+This function prints the raw integer mantissa and exponent values of a float, in the format `[mantissa][exponent]`, for debugging.
+
+```jalec
+{:repr <f|*float| -- > ...}
+```
+
+This function normalises a float into its canonical representation (by setting the exponent to zero if the value is zero), and raises an exception on invalid floats.
+
+```jalec
+{:norm <f|*float| -- > <!invalid-float> ...}
+```
+
+This function negates the value of a float.
+
+```jalec
+{:neg <f|*float| -- > <!invalid-float> ...}
+```
+
+These functions mirror the behaviour of the built-in operations with the same name. Note that the result float (`c`) cannot alias either of the input floats. Also, the `mul` and `div` functions here are particularly imprecise, as they round both values down to two significant figures internally before performing the operation, due to 16-bit arithmetic limitations.
+
+```jalec
+{:add <a|*float| b|*float| c|*float| -- > <!invalid-float> ...}
+{:sub <a|*float| b|*float| c|*float| -- > <!invalid-float> ...}
+{:mul <a|*float| b|*float| c|*float| -- > <!invalid-float> ...}
+{:div <a|*float| b|*float| c|*float| -- > <!invalid-float> <!div-zero> ...}
+```
+
+This function copies float `a`'s value into float `b`.
+
+```jalec
+{:put <a|*float| b|*float| -- > ...}
+```
+
+The `from-int` function converts an integer into a float. It may truncate its value first. Note that there is currently no function for performing the opposite action, as the range of a Jalec float is enormous (the difference between the smallest and biggest allowed floats is 19998 × 10³²⁷⁶⁷), and the integer range is comparatively minuscule.
+
+```jalec
+{:from-int <i|int| f|*float| -- > ...}
+```

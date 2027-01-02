@@ -14,12 +14,14 @@ The Jalec documentation is still very new, so you may not be able to find what y
 => prelude.gmi `prelude` (builtins)
 => time.gmi `time`
 => io.gmi `io`
+=> fmt.gmi `fmt`
 => limits.gmi `limits`
 => rand.gmi `rand`
 => bit.gmi `bit`
 => is.gmi `is`
 => heap.gmi `heap`
 => str.gmi `str`
+=> float.gmi `float`
 
 ## `jalec` compiler features
 
