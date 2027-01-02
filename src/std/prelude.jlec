@@ -113,14 +113,14 @@ var __reraise: bool
 {:catch <block if-err -- > (try {})}
 {:ignore <block -- > (catch {})}
 
-{:reraise < -- >
+{:reraise* < -- >
   (set __reraise)
   (if (and (eq (get __try-depth) 0) raised) {
     (abort exception-name)
   })
 }
 
-{:raise <err -- > (put __exception) reraise}
+{:raise* <err -- > (put __exception) reraise}
 {:raised < -- exception!=0> (ne (get __exception) exceptions.success)}
 {:exception-was <exception -- was> (eq (get __exception))}
 {:drop-exception < -- exception=0> (put exceptions.success __exception)}
