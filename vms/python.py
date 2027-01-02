@@ -79,8 +79,10 @@ def call(pc: int) -> None:
                 size = stack.pop()
                 buf = stack.pop()
                 size = max(0, min(size, len(memory) - buf))
-                s = (input() + '\0')[:size].encode("ascii")
-                memory[buf:buf + len(s)] = s
+                line = input()
+                if size > 0:
+                    s = (line[:size - 1] + '\0').encode("ascii")
+                    memory[buf:buf + len(s)] = s
             case _:
                 parser.error(f"unsupported instruction: {memory[pc]:02x}")
         

@@ -6,7 +6,7 @@ Jalec is designed with the express goal of being quick and easy to port to custo
 
 In this guide, we will learn how to write our own VM in Python, how to get `jalec`, the Jalec compiler to target it, and how to implement optional instructions. We will also touch on custom instructions, allowing you to expose your hardware's unique functionality.
 
-_Note_: You might not need to implement a VM! There are ready-made implementations in Python, C and JavaScript so, if your on a platform that can run any of those languages, you can just use those. However, they are intentionally small reference implementations that don't support any `option` instructions for optimisation; don't expect stellar performance. To compile for these VMs, use the built-in machine definition `ref`. You can find them here:
+_Note_: You might not need to implement a VM! There are ready-made implementations in Python, C and JavaScript so, if you're on a platform that can run any of those languages, you can just use those. However, they are intentionally small reference implementations that don't support any `option` instructions for optimisation; don't expect stellar performance. To compile for these VMs, use the built-in machine definition `ref`. You can find them here:
 
 => https://github.com/beauconstrictor/jalec/tree/main/vms Jalec's reference VMs on GitHub.
 
@@ -158,8 +158,11 @@ Finally, there is the `GETS` instruction. This is how we read input in Jalec pro
                 size = stack.pop()
                 buf = stack.pop()
                 size = max(0, min(size, len(memory) - buf))
-                s = (input() + '\0')[:size].encode("ascii")
-                memory[buf:buf + len(s)] = s
+                line = input()
+                if size > 0:
+                    s = (line[:size - 1] + '\0').encode("ascii")
+                    memory[buf:buf + len(s)] = s
+
 ```
 
 Here are the remainder of the instructions we need to implement:
@@ -314,7 +317,7 @@ option abort = 0x42
 There are 3 parts to this line:
 
 * 1. The category: `option` tells the compiler what type of instruction we are adding. An `option` is any instruction that has a software fallback.
-* 2. The instruction name: this just tells the compiler which instruction we've implemented
+* 2. The instruction name: this just tells the compiler which instruction we've implemented.
 * 3. The opcode: this is how the compiler knows which opcode to put in the bytecode that we execute.
 
 _Now_, when you run the program from before, you will see this:
@@ -330,7 +333,7 @@ It worked! The program successfully printed our custom message and exited, meani
 
 There are two more types of instruction:
 
-* `feature`: These are essentially the same as `option`s, but the compiler will crash if you use one of these and your VM doesn't support it, instead of simply falling back to an instruction.
+* `feature`: These are essentially the same as `option`s, but the compiler will crash if you use one of these and your VM doesn't support it, instead of simply falling back to a software implementation.
 * `custom`: The compiler lets you create whichever custom instructions you want, and use them freely in your programs.
 
 ### Custom instructions
