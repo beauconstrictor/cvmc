@@ -146,7 +146,7 @@ def tohtml(gem: str) -> tuple[str, str]:
             url = urlparse(parts[0])
             text = " ".join(parts[1:]) if len(parts) > 1 else url_str
             if is_relative(url) and url.path.endswith(".gmi"):
-                url_str = url_str[:-4] + ".html"
+                url_str = url_str[:-4]
             elif url.scheme == "gemini":
                 url_str = urljoin(urljoin(GEMINI_PROXY,
                                           quote(str(url.hostname))),
