@@ -1,10 +1,3 @@
--- TODO: should i switch to using a separate floating-point stack,
---       forth-style, or should i stick with this pointer system?
-
--- TODO: implement some kind of wide integer arithmetic library,
---       because we have to reduce the precision to TWO s.f. before
---       multiplying here, which is frankly unacceptable
-
 -- format:
 --   16-bit signed mantissa, between either 1000 and 9999 or -1000 and -9999
 --   16-bit signed exponent, any value is allowed
@@ -29,7 +22,6 @@ const __zero = 0
   (io.putc '[')
   (io.puti (get float.exponent))
   (io.putc ']')
-  io.putl
 }
 
 {:norm <*float -- > <!invalid-float>
@@ -37,7 +29,7 @@ const __zero = 0
   var m: int (put (abs (get (get f) float.mantissa)) m)
 
   (if-else (__is-zero (get f)) {
-    (put 0 (get f) float.mantissa)
+    (put 0 (get f) float.exponent)
   } {
     (if (get m) (not (bw 1000 10000)) {
       (raise exceptions.invalid-float)
@@ -62,7 +54,7 @@ const __zero = 0
   })
 }
 
-{:float.neg <*float -- >
+{:float.neg <*float -- > <!invalid-float>
   var f: ptr<float> (put f)
 
   (norm (get f))

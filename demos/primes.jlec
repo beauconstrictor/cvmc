@@ -37,7 +37,7 @@ const limit = 1000
 
   })
 
-  (fmt.print limit "\n\ncalculated all primes less than {i} in {i} ms:\n")
+  (fmt.print limit "\n\ncalculated all primes less than {i} in {u} ms:\n")
 
   var n: int
 
